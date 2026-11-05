@@ -33,6 +33,7 @@ Les titres sont tirés de **l'adresse des articles** (`.../ukrainian-nuclear-pla
 | `premier_jour`, `dernier_jour` | Période couverte |
 | `score_moyen`, `codes` | Score moyen et codes CAMEO les plus fréquents |
 | `relocalises` | Nombre d'événements déplacés depuis les États-Unis (voir [info_var.md](info_var.md)) |
+| `deplacement_refuse` | Nombre d'événements restés aux États-Unis faute de preuve (acteur sans conflit, ou adresse sans le pays) ; leur lieu alternatif est conservé dans `lieu_acteur_*` (voir [reprise/RELOCALISATION.md](../reprise/RELOCALISATION.md)) |
 | `resume` | Résumé du LLM, ou titres principaux |
 
 ## Résultat sur les 9 derniers jours (25/10 → 03/11/2026)

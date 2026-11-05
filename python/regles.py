@@ -209,8 +209,9 @@ def table_pays():
     if _PAYS is None:
         _PAYS = {}
         if FICHIER_PAYS.exists():
-            for l in _csv.DictReader(open(FICHIER_PAYS, encoding="utf-8")):
-                _PAYS[l["cameo"]] = l
+            with open(FICHIER_PAYS, encoding="utf-8") as f:
+                for l in _csv.DictReader(f):
+                    _PAYS[l["cameo"]] = l
     return _PAYS
 
 
@@ -242,17 +243,107 @@ def localiser(e):
     return lieu
 
 
-def relocaliser(e):
-    """Renvoie une copie de l'évènement dont les champs ActionGeo_* sont remplacés par le lieu corrigé."""
-    lieu = localiser(e)
+# --- Conditions pour déplacer un évènement (05/11/2026, branche modification-safa) --------------
+# Avant, tout évènement situé aux États-Unis avec un acteur étranger était déplacé. Or le fait peut
+# avoir lieu aux États-Unis, et un déplacement à tort peut faire passer l'évènement au-dessus du
+# seuil (article d'économie sur la Chine : 40 -> 57). Chaque condition se coupe séparément, pour
+# mesurer son effet (voir python/mesure_relocalisation.py).
+RELOC_EXIGE_CONFLIT = True      # A2 : acteur armé ou code de conflit, sinon on ne sait pas quoi déplacer
+RELOC_EXIGE_PAYS_DANS_URL = True  # A1 : l'adresse de l'article doit parler du pays de l'acteur
+# A2 élargi : deux pays différents en conflit (ex. RUSSIA contre UKRAINE, code 190) comptent aussi.
+# Mesuré le 05/11/2026 : l'A2 strict faisait perdre des frappes russes sur l'Ukraine codées 190.
+RELOC_CONFLIT_ELARGI_PAYS = True
+
+# Mots d'acteur trop génériques pour prouver qu'un article parle d'un pays
+MOTS_ACTEUR_GENERIQUES = {"president", "police", "government", "minister", "ministry", "official", "officials",
+                          "army", "military", "soldier", "soldiers", "forces", "force", "people", "leader",
+                          "leaders", "party", "court", "judge", "senator", "congress", "authorities",
+                          "citizen", "citizens", "civilian", "civilians", "foreign", "prime", "state", "states",
+                          "united", "republic", "democratic", "kingdom", "islands", "island", "national"}
+
+
+def _termes_pays(e, actor):
+    """Débuts de mots qui, dans l'adresse d'un article, indiquent qu'il parle du pays de l'acteur `actor` (1 ou 2).
+
+    Sources : nom du pays dans ref/pays.csv, mots du nom de l'acteur (« IRANIAN », « KREMLIN »),
+    lieu où GDELT situe l'acteur (« Tehran »). Un nom en -a ou -e perd sa dernière lettre pour que
+    « russia » trouve « russian » et « ukraine » « ukrainian ». Les mots de moins de 4 lettres sont ignorés.
+    """
+    mots = set()
+    p = table_pays().get(e[f"Actor{actor}CountryCode"])
+    sources = [p["nom"]] if p else []
+    sources += [e.get(f"Actor{actor}Name", ""), e.get(f"Actor{actor}Geo_FullName", "").split(",")[0]]
+    for texte in sources:
+        for m in _re.findall(r"[a-z]+", texte.lower()):
+            if len(m) >= 4 and m not in MOTS_ACTEUR_GENERIQUES:
+                mots.add(m[:-1] if len(m) >= 6 and m[-1] in "ae" else m)
+    return mots
+
+
+def article_parle_du_pays(e):
+    """Vrai si l'adresse de l'article contient un mot lié au pays d'un acteur étranger (condition A1)."""
+    domaine, chemin = _tokens_url(e["SOURCEURL"])
+    mots_url = _re.findall(r"[a-z]+", domaine + " " + chemin)
+    for a in ("1", "2"):
+        if e[f"Actor{a}CountryCode"] in ("", "USA"):
+            continue
+        if any(m.startswith(t) for t in _termes_pays(e, a) for m in mots_url):
+            return True
+    return False
+
+
+def a_un_conflit(e):
+    """Vrai si l'évènement a un acteur armé ou un vrai code de conflit (condition A2).
+
+    Avec RELOC_CONFLIT_ELARGI_PAYS, deux pays différents sans type d'acteur suffisent aussi."""
+    categories = ("arme", "pays") if RELOC_CONFLIT_ELARGI_PAYS else ("arme",)
+    return categorie_acteurs(e) in categories or e["EventCode"] in CODES_CONFLIT
+
+
+def decision_relocalisation(e, lieu):
+    """Motif de la décision : 'deplace', ou la raison du refus. `lieu` vient de localiser()."""
     if not lieu["corrige"]:
+        return "aucun"                                   # pas de lieu alternatif à proposer
+    if RELOC_EXIGE_CONFLIT and not a_un_conflit(e):
+        return "refus_pas_de_conflit"
+    if RELOC_EXIGE_PAYS_DANS_URL and not article_parle_du_pays(e):
+        return "refus_url_sans_pays"
+    return "deplace"
+
+
+def relocaliser(e):
+    """Renvoie une copie de l'évènement, avec les deux lieux conservés (option A4).
+
+    Quand un lieu alternatif existe (évènement aux États-Unis avec un acteur étranger) :
+      lieu_gdelt_*  : le lieu d'origine de GDELT ;
+      lieu_acteur_* : le lieu proposé d'après l'acteur étranger ;
+      lieu_motif    : 'deplace' ou la raison du refus.
+    Seul le motif 'deplace' remplace les champs ActionGeo_* (et met lieu_corrige à '1').
+    Sinon l'évènement reste où GDELT l'a mis, et l'interface peut quand même afficher le lieu alternatif.
+    """
+    lieu = localiser(e)
+    motif = decision_relocalisation(e, lieu)
+    if motif == "aucun":
         return e
     e = dict(e)
-    e.update({"ActionGeo_Lat": lieu["lat"], "ActionGeo_Long": lieu["lon"], "ActionGeo_CountryCode": lieu["pays"],
-              "ActionGeo_FullName": lieu["nom"], "ActionGeo_Type": lieu["type"],
-              "ActionGeo_ADM1Code": lieu.get("adm1") or lieu["pays"],
-              "lieu_corrige": "1"})
+    e.update({"lieu_gdelt_lat": e["ActionGeo_Lat"], "lieu_gdelt_lon": e["ActionGeo_Long"],
+              "lieu_gdelt_pays": e["ActionGeo_CountryCode"], "lieu_gdelt_nom": e["ActionGeo_FullName"],
+              "lieu_acteur_lat": lieu["lat"], "lieu_acteur_lon": lieu["lon"],
+              "lieu_acteur_pays": lieu["pays"], "lieu_acteur_nom": lieu["nom"],
+              "lieu_motif": motif})
+    if motif == "deplace":
+        e.update({"ActionGeo_Lat": lieu["lat"], "ActionGeo_Long": lieu["lon"], "ActionGeo_CountryCode": lieu["pays"],
+                  "ActionGeo_FullName": lieu["nom"], "ActionGeo_Type": lieu["type"],
+                  "ActionGeo_ADM1Code": lieu.get("adm1") or lieu["pays"],
+                  "lieu_corrige": "1"})
     return e
+
+
+def lieu_a_afficher(e, prefere="gdelt"):
+    """(lat, lon, nom) à afficher. prefere='acteur' montre le lieu alternatif quand il existe, même refusé."""
+    if prefere == "acteur" and e.get("lieu_acteur_lat"):
+        return e["lieu_acteur_lat"], e["lieu_acteur_lon"], e["lieu_acteur_nom"]
+    return e["ActionGeo_Lat"], e["ActionGeo_Long"], e["ActionGeo_FullName"]
 
 
 def nettoyer(e):

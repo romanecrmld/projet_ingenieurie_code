@@ -364,13 +364,28 @@ Les listes complètes sont dans `regles.py` (`MOTS_CRIME`, `MOTS_CONFLIT_ARME`).
 
 GDELT place souvent un événement là où il est **commenté**, pas là où il **se produit**. Exemple : « Iran's army claims it shot down US drone over southern Iran » est situé à Washington.
 
-**Règle** : si le lieu de l'action est aux États-Unis et qu'un acteur est d'un autre pays, l'événement est déplacé :
-1. vers le **lieu de cet acteur cité dans l'article** (colonnes `Actor1Geo_*`, `Actor2Geo_*`), s'il est hors des États-Unis ;
-2. sinon vers le **centre du pays de l'acteur**, lu dans [ref/pays.csv](../ref/pays.csv), avec la précision « pays » (type 1).
+**Règle** : si le lieu de l'action est aux États-Unis et qu'un acteur est d'un autre pays, `localiser` propose un lieu alternatif :
+1. le **lieu de cet acteur cité dans l'article** (colonnes `Actor1Geo_*`, `Actor2Geo_*`), s'il est hors des États-Unis ;
+2. sinon le **centre du pays de l'acteur**, lu dans [ref/pays.csv](../ref/pays.csv), avec la précision « pays » (type 1).
 
-L'événement relocalisé porte le champ `lieu_corrige = 1`.
+**Conditions pour déplacer** (05/11/2026, détail et mesures dans [reprise/RELOCALISATION.md](../reprise/RELOCALISATION.md)). Le lieu alternatif n'est appliqué que si :
+- **A2** : l'événement a un acteur armé, un code de conflit, ou deux pays différents (ex. RUSSIA contre UKRAINE) ;
+- **A1** : l'adresse de l'article contient un mot lié au pays de l'acteur (nom du pays, nom de l'acteur, lieu cité).
 
-**Table `ref/pays.csv`** : code CAMEO de l'acteur (3 lettres), code FIPS du lieu (2 lettres), nom, centre. Elle est construite à partir des données par `python/construire_ref_pays.py` : pour chaque code CAMEO, on prend le code FIPS le plus fréquent parmi les lieux de cet acteur. Elle contient 199 pays. Deux cas particuliers : la Palestine (PSE) est rattachée au centre d'Israël ; la RDC (COD) est bien rattachée à CG.
+Sinon l'événement **reste où GDELT l'a mis** : un fait qui a lieu aux États-Unis n'est plus déplacé à tort, et un déplacement ne peut plus faire passer un article hors sujet au-dessus du seuil.
+
+**Les deux lieux sont conservés (A4)** quand un lieu alternatif existe :
+
+| Champ | Contenu |
+|---|---|
+| `lieu_gdelt_lat`, `_lon`, `_pays`, `_nom` | Lieu d'origine de GDELT |
+| `lieu_acteur_lat`, `_lon`, `_pays`, `_nom` | Lieu proposé d'après l'acteur étranger |
+| `lieu_motif` | `deplace`, `refus_pas_de_conflit` ou `refus_url_sans_pays` |
+| `lieu_corrige` | `1` seulement si `deplace` (les champs `ActionGeo_*` sont alors remplacés) |
+
+`regles.lieu_a_afficher(e, prefere="gdelt" | "acteur")` renvoie le lieu à montrer.
+
+**Table `ref/pays.csv`** : code CAMEO de l'acteur (3 lettres), code FIPS du lieu (2 lettres), nom, centre. Elle est construite par `python/construire_ref_pays.py` : liste blanche des vrais pays (`ref/CAMEO.country.txt`), corrections manuelles (`ref/pays_corrections.csv`), statistique validée par le nom FIPS, alertes dans `ref/pays_a_verifier.csv` (voir [reprise/CORRECTION_PAYS.md](../reprise/CORRECTION_PAYS.md)). La Palestine (PSE) est rattachée à la Cisjordanie (WE).
 
 ---
 

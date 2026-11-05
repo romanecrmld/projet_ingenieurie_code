@@ -50,7 +50,7 @@ Conséquence : quand un événement est placé aux États-Unis avec un acteur «
 
 Piste : exclure les codes qui ne sont pas des pays (table officielle `CAMEO.country.txt`), ou comparer avec une table ISO de référence.
 
-### 1.2 Principe de la relocalisation [Lecture]
+### 1.2 Principe de la relocalisation [Lecture ; corrigé en partie sur la branche `modification-safa`, voir [RELOCALISATION.md](RELOCALISATION.md)]
 
 - Tout événement situé aux États-Unis avec un acteur non américain est déplacé, y compris quand le fait **a vraiment eu lieu** aux États-Unis (attentat commis par un étranger, différend commercial avec le Canada).
 - Le centre d'un pays est un point arbitraire (médiane des lieux cités, ou lieu « pays » de GDELT) : plusieurs événements se superposent exactement au même point. Pour la RDC, le centre est `0, 25`.

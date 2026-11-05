@@ -102,6 +102,7 @@ def foyers(dossier):
             "score_moyen": round(sum(s for s, _ in evts) / len(evts), 1),
             "codes": " ".join(c for c, _ in Counter(e["EventCode"] for e in es).most_common(3)),
             "relocalises": sum(1 for e in es if e.get("lieu_corrige")),
+            "deplacement_refuse": sum(1 for e in es if e.get("lieu_motif", "").startswith("refus")),
             "zone_active": round(part.get(cle, 0), 2),
             "type": "conflit_recurrent" if recurrent else "signal_isole",
             "titres": titres,
@@ -127,7 +128,7 @@ def main():
 
     sortie.parent.mkdir(parents=True, exist_ok=True)
     champs = ["zone", "pays", "lieu", "lat", "lon", "type", "zone_active", "evenements", "articles", "jours",
-              "premier_jour", "dernier_jour", "score_moyen", "codes", "relocalises", "resume"]
+              "premier_jour", "dernier_jour", "score_moyen", "codes", "relocalises", "deplacement_refuse", "resume"]
     with open(sortie, "w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=champs, extrasaction="ignore")
         w.writeheader()

@@ -1,0 +1,158 @@
+# Relocalisation : conditions A1 et A2, conservation des deux lieux (A4)
+
+Branche `modification-safa`, travail du 5 novembre 2026. Il traite le point 1.2 de [FRAGILITES.md](FRAGILITES.md) : la relocalisation déplaçait tout événement situé aux États-Unis dès qu'un acteur était étranger, même quand le fait avait vraiment eu lieu aux États-Unis, et un déplacement pouvait faire passer un article hors sujet au-dessus du seuil d'affichage.
+
+Les points B (centres de pays arbitraires) et C (limite de 500 lieux dans `construire_ref_pays.py`) du plan proposé ne sont **pas** traités ici.
+
+## 1. Ce qui a été fait
+
+| Option | Principe | Statut |
+|---|---|---|
+| **A1** | On ne déplace que si l'adresse de l'article contient un mot lié au pays de l'acteur | Fait |
+| **A2** | On ne déplace que s'il y a un acteur armé ou un code de conflit | Fait, en deux versions (strict et élargi, voir 3) |
+| **A4** | On garde les deux lieux au lieu de choisir | Fait |
+
+Fichiers :
+
+| Fichier | Rôle |
+|---|---|
+| [python/regles.py](../python/regles.py) | Les trois options, interrupteurs `RELOC_EXIGE_CONFLIT`, `RELOC_EXIGE_PAYS_DANS_URL`, `RELOC_CONFLIT_ELARGI_PAYS` |
+| [python/mesure_relocalisation.py](../python/mesure_relocalisation.py) | Compare cinq variantes sur les données et sur le calibrage manuel |
+| [tests/test_relocalisation.py](../tests/test_relocalisation.py) | 10 tests sur des événements fabriqués |
+| [python/synthese.py](../python/synthese.py) | Nouvelle colonne `deplacement_refuse` dans `foyers.csv` |
+| [docs/info_var.md](../docs/info_var.md), [docs/synthese_conflits.md](../docs/synthese_conflits.md), [README.md](../README.md) | Documentation mise à jour |
+
+## 2. Comment ça marche
+
+`localiser()` propose toujours un lieu alternatif quand un événement est aux États-Unis avec un acteur étranger (inchangé). Ce qui change, c'est la décision d'appliquer ce lieu, prise par `decision_relocalisation()` :
+
+```
+lieu aux États-Unis + acteur étranger ?  ── non ──► rien (pas de lieu alternatif)
+        │ oui
+A2 : acteur armé, ou code de conflit, ou deux pays différents ?  ── non ──► refus_pas_de_conflit
+        │ oui
+A1 : l'adresse contient un mot lié au pays de l'acteur ?          ── non ──► refus_url_sans_pays
+        │ oui
+      deplace
+```
+
+### A1 : l'adresse parle du pays
+
+Mots recherchés dans le domaine et le chemin de l'adresse, pour chaque acteur étranger :
+- le nom du pays (`ref/pays.csv`), le nom de l'acteur (« IRANIAN », « KREMLIN »), le lieu où GDELT situe l'acteur (« Tehran ») ;
+- un mot de plus de 6 lettres en `-a` ou `-e` perd sa dernière lettre : « russia » trouve « russian », « ukraine » trouve « ukrainian » ;
+- les mots de moins de 4 lettres et une liste de mots génériques (`president`, `police`, `army`, `united`, `republic`…) sont ignorés.
+
+Une adresse sans titre lisible (`/opinion/88795`) échoue forcément : le déplacement est refusé.
+
+### A2 : un conflit
+
+Il faut un acteur armé (`MIL`, `REB`, `INS`…), ou un code de conflit (attentats, artillerie, frappes aériennes, violence de masse), ou, dans la version élargie, deux pays différents sans type d'acteur (RUSSIA contre UKRAINE).
+
+### A4 : les deux lieux conservés
+
+Quand un lieu alternatif existe, l'événement porte :
+
+| Champ | Contenu |
+|---|---|
+| `lieu_gdelt_lat`, `_lon`, `_pays`, `_nom` | Lieu d'origine de GDELT |
+| `lieu_acteur_lat`, `_lon`, `_pays`, `_nom` | Lieu proposé d'après l'acteur |
+| `lieu_motif` | `deplace`, `refus_pas_de_conflit` ou `refus_url_sans_pays` |
+| `lieu_corrige` | `1` seulement quand le motif est `deplace` |
+
+Seul `deplace` remplace les champs `ActionGeo_*`, donc le score. Un événement refusé garde le lieu de GDELT (États-Unis, note de lieu 0), mais l'interface peut montrer le lieu alternatif avec `regles.lieu_a_afficher(e, prefere="acteur")`. La colonne `deplacement_refuse` de `foyers.csv` compte ces cas.
+
+## 3. Mesures
+
+Données : 216 fichiers GDELT du **27/10 au 05/11/2026** (9 956 événements après filtres) et l'échantillon de 100 annoté. Les 100 événements annotés ont tous été retrouvés dans ces fichiers. La composante « zone » est recalculée pour chaque variante.
+
+Commande : `python3 python/mesure_relocalisation.py data/analyse/recent calibrage/echantillon_100_annote.csv`.
+
+### 3.1 Sur les 9 956 événements
+
+| Variante | Déplacés | Refusés (pas de conflit) | Refusés (adresse sans pays) | Affichés (score ≥ 50) |
+|---|---|---|---|---|
+| Ancienne règle | 439 | 0 | 0 | 4 278 |
+| A2 strict seul | 116 | 323 | 0 | 4 178 |
+| A1 seul | 180 | 0 | 259 | 4 218 |
+| A1 + A2 strict | 46 | 323 | 70 | 4 171 |
+| **A1 + A2 élargi (retenu)** | **108** | 171 | 160 | **4 208** |
+
+Aucun événement n'est gagné : les conditions ne peuvent que retirer des déplacements, donc faire baisser des scores.
+
+### 3.2 Sur le calibrage manuel (classement révisé, 19 pertinents, seuil 50)
+
+| Variante | Gardés | Pertinents | Précision | Rappel |
+|---|---|---|---|---|
+| Ancienne règle | 26 | 15 | 58 % | 79 % |
+| Toutes les variantes avec A1 ou A2 | 25 | 14 | 56 % | 74 % |
+
+Les cinq variantes donnent le même résultat sur l'échantillon. Seules deux annotations changent :
+
+| N° | Pertinent ? | Score ancien → nouveau | Décision |
+|---|---|---|---|
+| 25 | Oui | 61,4 → 43,4 | Refusé : tribune sur l'Ukraine de `kyivpost.com/opinion/88795`, acteurs « THE US » et « NATO », sans conflit ni mot du pays dans l'adresse |
+| 21 | Non | 41,6 → 36,6 | Refusé : reste sous le seuil, sans effet |
+
+Je l'avais prévu avant de mesurer : le n°25 est le cas où le déplacement avait aidé (43 → 63 dans `analyse_gdelt.md`). **Le prix de A1 et A2 sur l'échantillon est un pertinent perdu sur 19** (rappel 79 % → 74 %, précision 58 % → 56 %). Avec 19 pertinents, un événement vaut environ 5 points de rappel : cet écart est dans le bruit, il ne départage pas les variantes.
+
+Le n°91 (article d'économie sur la Chine déplacé à Pékin, 40 → 57 dans la fenêtre de l'ancienne analyse) n'apparaît pas dans les événements qui changent sur cette fenêtre. Je n'ai pas vérifié son score dans l'ancienne règle ici.
+
+### 3.3 Lecture des événements qui disparaissent
+
+L'échantillon de 100 ne départage rien, j'ai donc lu à la main les **56 articles** (adresses) qui passent de « affiché » à « non affiché » entre l'ancienne règle et le réglage retenu. Lecture faite à partir des adresses seulement, par une seule personne.
+
+- **Environ 45 sont hors sujet**, par exemple : une série télévisée, les donateurs d'un musée, des orques au large de la Californie, un dividende d'entreprise, des revêtements industriels, une course au Sénat en Caroline du Sud, un incendie de bar en Suisse, des élections de mi-mandat.
+- **4 à 5 sont liés à un conflit réel** et sont perdus à tort :
+  - `iran-takes-evidence-of-us-israeli-attacks-on-maritime-facilities` (PressTV) et `us-warns-allies-to-prepare-for-possible-iran-strikes-retaliation` : un seul acteur étranger sans type, donc pas de « conflit » au sens de A2 ;
+  - `pakistan-bound-cargo-vessel-targeted-near-hormuz-strait` : l'adresse ne contient ni « iran » ni « israel » ;
+  - `tucker-carlson-trump-iran-nuclear-strike-claim` (Iran et Israël, mais sans type d'acteur ni mot-clé dans l'adresse reconnu par A2).
+- Le reste est ambigu (politique américaine liée à l'Iran, ex. `iran-us-midterm-elections`).
+
+Le tri est donc favorable : environ 4 articles sur 5 retirés sont du bruit (45 sur 56). L'étiquette faible donne 9 « conflit », 14 « fait divers », 45 « inconnu » sur les 70 événements concernés, ce qui va dans le même sens sans le prouver.
+
+### 3.4 Pourquoi A2 « élargi » est retenu au lieu de A2 « strict »
+
+Le réglage strict (acteur armé ou code de conflit seulement) retirait 47 événements affichés de plus que A1 seul. Parmi eux, des frappes russes sur l'Ukraine codées 190 avec deux pays sans type (`zelenskyy-says-13-killed-in-russian-strike-on-dnipro`, `russia-lavrov-zelenskyy-ukraine`) : un vrai conflit perdu.
+
+La version élargie accepte aussi « deux pays différents, sans type ». Cela garde ces cas, et A1 écarte tout de même les faits sans rapport (orques, dividendes), puisque leur adresse ne parle pas du pays.
+
+**C'est un écart avec A2 tel que je l'avais défini** (« acteur armé ou code de conflit »). La version stricte reste disponible : `RELOC_CONFLIT_ELARGI_PAYS = False`. Sur l'échantillon, les deux donnent le même résultat. Je ne peux pas les départager avec 100 annotations : le choix repose sur la lecture du 3.3.
+
+## 4. Tests
+
+`python3 -m unittest discover -s tests` : **18 tests, tous passent** (8 de la table des pays, 10 nouveaux). Les nouveaux vérifient :
+
+- déplacement quand l'acteur est armé et l'adresse parle du pays ;
+- conservation des deux lieux (`lieu_gdelt_*`, `lieu_acteur_*`) ;
+- refus si l'adresse ne parle pas du pays, sans déplacement mais avec lieu alternatif conservé ;
+- refus pour un article d'économie sans conflit ;
+- cas « RUSSIA contre UKRAINE » déplacé en mode élargi, refusé en mode strict ;
+- les deux conditions peuvent être coupées (ancien comportement) ;
+- aucun lieu alternatif pour un événement hors des États-Unis, ni pour un acteur américain seul ;
+- `lieu_a_afficher` ;
+- les mots recherchés pour l'Ukraine (`ukrain`, `kyiv`…).
+
+Sur la synthèse en foyers (`python/synthese.py`, même fenêtre) : 583 foyers dont 40 conflits récurrents, 92 événements déplacés et 67 refusés parmi les événements affichés.
+
+## 5. Limites
+
+- **Échantillon de calibrage trop petit pour conclure.** Deux annotations sur 100 changent. La justification de A1 et A2 repose sur la lecture de 56 adresses, par une seule personne et sans ouvrir les articles.
+- **A1 dépend de l'adresse.** Une adresse sans titre lisible (`/story/9381824/`, `/opinion/88795`) échoue même pour un vrai conflit. Une partie des 160 refus « adresse sans pays » sont de ce type, et le n°25 est dans ce cas.
+- **Mots de recherche heuristiques.** La liste des mots génériques est écrite à la main, la règle « perdre la dernière lettre » est grossière (`chin` n'est pas retenu, mais « china » ne trouve pas « chinese » sans le nom de l'acteur). Les noms d'acteurs sont ceux du codage automatique de GDELT.
+- **Un acteur étranger sans type n'est pas un conflit.** Les cas Iran seul (PressTV) sont perdus : on ne sait pas si l'événement est armé.
+- **Les événements refusés restent aux États-Unis.** Leur note de lieu est 0, donc ils passent rarement le seuil : un vrai fait américain n'est plus déplacé, mais il n'est pas non plus affiché s'il est mal noté.
+- **A4 n'est pas encore utilisée par une interface.** Les champs et la fonction `lieu_a_afficher` existent, l'application Streamlit n'est pas écrite. `carte.html` (prototype) n'utilise rien de tout cela.
+- **Fenêtre différente des documents.** Les chiffres de `analyse_gdelt.md` (25/10 → 03/11) ne se comparent pas directement à ceux d'ici (27/10 → 05/11). Dans les deux cas, l'ancienne règle donne environ 58 % de précision et 79 % de rappel sur le classement révisé.
+- **Pas de seconde échantillon.** Le plan du calibrage (100 nouveaux événements classés à la main) reste à faire pour confirmer que A1 et A2 ne coûtent pas trop de rappel.
+
+## 6. Rejouer
+
+```bash
+bash scripts/telecharger_echantillon.sh recent 9
+python3 python/mesure_relocalisation.py data/analyse/recent calibrage/echantillon_100_annote.csv
+python3 python/synthese.py data/analyse/recent data/synthese/foyers.csv
+python3 -m unittest discover -s tests
+```
+
+Pour retrouver l'ancien comportement : `RELOC_EXIGE_CONFLIT = False` et `RELOC_EXIGE_PAYS_DANS_URL = False` dans `python/regles.py`.

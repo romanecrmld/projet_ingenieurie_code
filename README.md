@@ -89,6 +89,7 @@ projet/
 │   ├── evaluer_calibrage.py      précision et rappel du score d'après le classement manuel
 │   ├── construire_ref_pays.py    construit ref/pays.csv (liste blanche officielle + corrections + alertes)
 │   ├── diagnostic_relocalisation.py   où partent les évènements relocalisés
+│   ├── mesure_relocalisation.py  compare les conditions de relocalisation (A1, A2) sur les données et le calibrage
 │   └── synthese.py               regroupe les événements en foyers de conflit et les résume
 ├── ref/
 │   ├── pays.csv                  pays : code CAMEO, code FIPS, nom, centre (relocalisation)
@@ -96,7 +97,8 @@ projet/
 │   ├── pays_a_verifier.csv       codes pays douteux à relire (vide si tout est cohérent)
 │   └── CAMEO.country.txt, FIPS.country.txt   tables officielles GDELT (copies)
 ├── tests/
-│   └── test_ref_pays.py          tests de la table des pays : python3 -m unittest discover -s tests
+│   ├── test_ref_pays.py          tests de la table des pays : python3 -m unittest discover -s tests
+│   └── test_relocalisation.py    tests des conditions de relocalisation (A1, A2) et des deux lieux (A4)
 ├── scripts/
 │   └── telecharger_echantillon.sh   téléchargement de fichiers GDELT pour l'analyse
 ├── calibrage/
