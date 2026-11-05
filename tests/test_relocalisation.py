@@ -28,11 +28,11 @@ IRAN_ARME = dict(Actor1CountryCode="IRN", Actor1Name="IRANIAN", Actor1Type1Code=
 
 class TestRelocalisation(unittest.TestCase):
     def setUp(self):
-        self.sauve = (R.RELOC_EXIGE_CONFLIT, R.RELOC_EXIGE_PAYS_DANS_URL, R.RELOC_CONFLIT_ELARGI_PAYS)
-        R.RELOC_EXIGE_CONFLIT, R.RELOC_EXIGE_PAYS_DANS_URL, R.RELOC_CONFLIT_ELARGI_PAYS = True, True, True
+        self.sauve = (R.RELOC_EXIGE_CONFLIT, R.RELOC_EXIGE_PAYS_DANS_URL, R.RELOC_CONFLIT_ELARGI_PAYS, R.RELOC_SECONDE_CHANCE)
+        R.RELOC_EXIGE_CONFLIT, R.RELOC_EXIGE_PAYS_DANS_URL, R.RELOC_CONFLIT_ELARGI_PAYS, R.RELOC_SECONDE_CHANCE = True, True, True, True
 
     def tearDown(self):
-        R.RELOC_EXIGE_CONFLIT, R.RELOC_EXIGE_PAYS_DANS_URL, R.RELOC_CONFLIT_ELARGI_PAYS = self.sauve
+        R.RELOC_EXIGE_CONFLIT, R.RELOC_EXIGE_PAYS_DANS_URL, R.RELOC_CONFLIT_ELARGI_PAYS, R.RELOC_SECONDE_CHANCE = self.sauve
 
     def test_deplace_si_conflit_et_adresse_sur_le_pays(self):
         e = R.relocaliser(evenement(SOURCEURL="https://x.com/iranian-drone-shot-down", **IRAN_ARME))
@@ -65,8 +65,36 @@ class TestRelocalisation(unittest.TestCase):
         ev = evenement(SOURCEURL="https://x.com/russian-strike-on-dnipro", Actor1CountryCode="RUS", Actor1Name="RUSSIA",
                        Actor2CountryCode="UKR", Actor2Name="UKRAINE")
         self.assertEqual(R.relocaliser(ev)["lieu_motif"], "deplace")
-        R.RELOC_CONFLIT_ELARGI_PAYS = False
+        R.RELOC_CONFLIT_ELARGI_PAYS = R.RELOC_SECONDE_CHANCE = False    # sans seconde chance, le mot « strike » sauverait le cas
         self.assertEqual(R.relocaliser(ev)["lieu_motif"], "refus_pas_de_conflit")
+
+    def test_seconde_chance(self):
+        """Iran seul (acteur d'État) : refusé par A2, mais l'adresse parle de l'Iran et de frappes -> déplacé."""
+        ev = evenement(SOURCEURL="https://x.com/us-strikes-iran-qeshm-island", Actor1CountryCode="IRN", Actor1Name="IRAN",
+                       Actor1Type1Code="GOV")
+        e = R.relocaliser(ev)
+        self.assertEqual(e["lieu_motif"], "deplace_seconde_chance")
+        self.assertEqual(e["lieu_corrige"], "1")
+        R.RELOC_SECONDE_CHANCE = False
+        self.assertEqual(R.relocaliser(ev)["lieu_motif"], "refus_pas_de_conflit")
+
+    def test_seconde_chance_exige_pays_et_mot_de_conflit(self):
+        sans_conflit = evenement(SOURCEURL="https://x.com/iran-us-midterm-elections", Actor1CountryCode="IRN",
+                                 Actor1Name="IRAN", Actor1Type1Code="GOV")
+        self.assertEqual(R.relocaliser(sans_conflit)["lieu_motif"], "refus_pas_de_conflit")
+        sans_pays = evenement(SOURCEURL="https://x.com/workers-strike-over-pay", Actor1CountryCode="IRN",
+                              Actor1Name="IRAN", Actor1Type1Code="GOV")
+        self.assertEqual(R.relocaliser(sans_pays)["lieu_motif"], "refus_pas_de_conflit")
+
+    def test_mot_de_conflit_entier(self):
+        """« award » ne contient pas « war » : les mots de conflit sont des mots entiers."""
+        self.assertFalse(R.url_a_mot_de_conflit(evenement(SOURCEURL="https://x.com/award-winning-film")))
+        self.assertTrue(R.url_a_mot_de_conflit(evenement(SOURCEURL="https://x.com/missile-launched")))
+
+    def test_indices_enregistres(self):
+        e = R.relocaliser(evenement(SOURCEURL="https://x.com/iranian-drone-shot-down", **IRAN_ARME))
+        self.assertEqual((e["lieu_cat_acteurs"], e["lieu_pays_url"], e["lieu_mot_conflit_url"], e["lieu_methode"]),
+                         ("arme", "1", "1", "centre_pays"))
 
     def test_conditions_coupables(self):
         R.RELOC_EXIGE_CONFLIT = R.RELOC_EXIGE_PAYS_DANS_URL = False

@@ -370,7 +370,8 @@ GDELT place souvent un événement là où il est **commenté**, pas là où il 
 
 **Conditions pour déplacer** (05/11/2026, détail et mesures dans [reprise/RELOCALISATION.md](../reprise/RELOCALISATION.md)). Le lieu alternatif n'est appliqué que si :
 - **A2** : l'événement a un acteur armé, un code de conflit, ou deux pays différents (ex. RUSSIA contre UKRAINE) ;
-- **A1** : l'adresse de l'article contient un mot lié au pays de l'acteur (nom du pays, nom de l'acteur, lieu cité).
+- **A1** : l'adresse de l'article contient un mot lié au pays de l'acteur (nom du pays, nom de l'acteur, lieu cité, lexique `ref/mots_pays.csv`) ;
+- **seconde chance** : un événement refusé par A2 est déplacé quand même si l'adresse parle du pays **et** contient un mot de conflit (`strike`, `missile`, `attack`…).
 
 Sinon l'événement **reste où GDELT l'a mis** : un fait qui a lieu aux États-Unis n'est plus déplacé à tort, et un déplacement ne peut plus faire passer un article hors sujet au-dessus du seuil.
 
@@ -380,7 +381,8 @@ Sinon l'événement **reste où GDELT l'a mis** : un fait qui a lieu aux États-
 |---|---|
 | `lieu_gdelt_lat`, `_lon`, `_pays`, `_nom` | Lieu d'origine de GDELT |
 | `lieu_acteur_lat`, `_lon`, `_pays`, `_nom` | Lieu proposé d'après l'acteur étranger |
-| `lieu_motif` | `deplace`, `refus_pas_de_conflit` ou `refus_url_sans_pays` |
+| `lieu_motif` | `deplace`, `deplace_seconde_chance`, `refus_pas_de_conflit` ou `refus_url_sans_pays` |
+| `lieu_methode`, `lieu_cat_acteurs`, `lieu_code_conflit`, `lieu_pays_url`, `lieu_mot_conflit_url` | Indices de la décision, pour construire plus tard un score de confiance |
 | `lieu_corrige` | `1` seulement si `deplace` (les champs `ActionGeo_*` sont alors remplacés) |
 
 `regles.lieu_a_afficher(e, prefere="gdelt" | "acteur")` renvoie le lieu à montrer.

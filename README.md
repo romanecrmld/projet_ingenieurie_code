@@ -89,6 +89,7 @@ projet/
 │   ├── evaluer_calibrage.py      précision et rappel du score d'après le classement manuel
 │   ├── construire_ref_pays.py    construit ref/pays.csv (liste blanche officielle + corrections + alertes)
 │   ├── diagnostic_relocalisation.py   où partent les évènements relocalisés
+│   ├── export_decisions_lieu.py  exporte les décisions de relocalisation et leurs indices, à annoter
 │   ├── mesure_relocalisation.py  compare les conditions de relocalisation (A1, A2) sur les données et le calibrage
 │   └── synthese.py               regroupe les événements en foyers de conflit et les résume
 ├── ref/

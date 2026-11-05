@@ -235,11 +235,13 @@ def localiser(e):
         g = f"Actor{a}Geo"
         if e[f"{g}_CountryCode"] not in ("", "US") and e[f"{g}_Lat"]:
             return {"lat": e[f"{g}_Lat"], "lon": e[f"{g}_Long"], "pays": e[f"{g}_CountryCode"],
-                    "nom": e[f"{g}_FullName"], "type": e[f"{g}_Type"], "adm1": e[f"{g}_ADM1Code"], "corrige": True}
+                    "nom": e[f"{g}_FullName"], "type": e[f"{g}_Type"], "adm1": e[f"{g}_ADM1Code"], "corrige": True,
+                    "methode": "acteur_geo"}
     for a in etrangers:                                   # 2. centre du pays de l'acteur
         p = table_pays().get(e[f"Actor{a}CountryCode"])
         if p and p["fips"] != "US":
-            return {"lat": p["lat"], "lon": p["lon"], "pays": p["fips"], "nom": p["nom"], "type": "1", "corrige": True}
+            return {"lat": p["lat"], "lon": p["lon"], "pays": p["fips"], "nom": p["nom"], "type": "1", "corrige": True,
+                    "methode": "centre_pays"}
     return lieu
 
 
@@ -253,6 +255,15 @@ RELOC_EXIGE_PAYS_DANS_URL = True  # A1 : l'adresse de l'article doit parler du p
 # A2 élargi : deux pays différents en conflit (ex. RUSSIA contre UKRAINE, code 190) comptent aussi.
 # Mesuré le 05/11/2026 : l'A2 strict faisait perdre des frappes russes sur l'Ukraine codées 190.
 RELOC_CONFLIT_ELARGI_PAYS = True
+# Seconde chance (activée le 05/11/2026 après mesure) : un évènement refusé par A2 est quand même déplacé si son
+# adresse parle du pays (A1) ET contient un mot de conflit (MOTS_CONFLIT_URL). Voir reprise/RELOCALISATION.md.
+RELOC_SECONDE_CHANCE = True
+# Mots entiers (pas de fragments : « war » ne doit pas trouver « award », ni « strike » « strikeout »)
+MOTS_CONFLIT_URL = {"war", "wars", "warfare", "airstrike", "airstrikes", "strike", "strikes", "missile", "missiles",
+                    "drone", "drones", "attack", "attacks", "attacked", "shelling", "shelled", "bombing", "bombed",
+                    "bombs", "ceasefire", "offensive", "invasion", "invade", "invaded", "troops", "militia", "militias",
+                    "militant", "militants", "insurgent", "insurgents", "rebel", "rebels", "clashes", "frontline",
+                    "hostilities", "retaliation", "retaliate", "retaliates", "intercepts", "intercepted", "shot-down"}
 
 # Mots d'acteur trop génériques pour prouver qu'un article parle d'un pays
 MOTS_ACTEUR_GENERIQUES = {"president", "police", "government", "minister", "ministry", "official", "officials",
@@ -323,11 +334,19 @@ def a_un_conflit(e):
     return categorie_acteurs(e) in categories or e["EventCode"] in CODES_CONFLIT
 
 
+def url_a_mot_de_conflit(e):
+    """Vrai si l'adresse contient un mot entier de MOTS_CONFLIT_URL."""
+    domaine, chemin = _tokens_url(e["SOURCEURL"])
+    return any(m in MOTS_CONFLIT_URL for m in _re.findall(r"[a-z]+", domaine + " " + chemin))
+
+
 def decision_relocalisation(e, lieu):
     """Motif de la décision : 'deplace', ou la raison du refus. `lieu` vient de localiser()."""
     if not lieu["corrige"]:
         return "aucun"                                   # pas de lieu alternatif à proposer
     if RELOC_EXIGE_CONFLIT and not a_un_conflit(e):
+        if RELOC_SECONDE_CHANCE and article_parle_du_pays(e) and url_a_mot_de_conflit(e):
+            return "deplace_seconde_chance"
         return "refus_pas_de_conflit"
     if RELOC_EXIGE_PAYS_DANS_URL and not article_parle_du_pays(e):
         return "refus_url_sans_pays"
@@ -341,7 +360,10 @@ def relocaliser(e):
       lieu_gdelt_*  : le lieu d'origine de GDELT ;
       lieu_acteur_* : le lieu proposé d'après l'acteur étranger ;
       lieu_motif    : 'deplace' ou la raison du refus.
-    Seul le motif 'deplace' remplace les champs ActionGeo_* (et met lieu_corrige à '1').
+    Seuls les motifs 'deplace' et 'deplace_seconde_chance' remplacent les champs ActionGeo_* (et mettent lieu_corrige à '1').
+    Les indices qui ont servi à décider sont aussi enregistrés (lieu_methode, lieu_cat_acteurs, lieu_code_conflit,
+    lieu_pays_url, lieu_mot_conflit_url) : ils serviront à construire un score de confiance géographique
+    à partir d'évènements évalués, au lieu de poids fixés à la main.
     Sinon l'évènement reste où GDELT l'a mis, et l'interface peut quand même afficher le lieu alternatif.
     """
     lieu = localiser(e)
@@ -353,8 +375,11 @@ def relocaliser(e):
               "lieu_gdelt_pays": e["ActionGeo_CountryCode"], "lieu_gdelt_nom": e["ActionGeo_FullName"],
               "lieu_acteur_lat": lieu["lat"], "lieu_acteur_lon": lieu["lon"],
               "lieu_acteur_pays": lieu["pays"], "lieu_acteur_nom": lieu["nom"],
-              "lieu_motif": motif})
-    if motif == "deplace":
+              "lieu_motif": motif, "lieu_methode": lieu.get("methode", ""),
+              "lieu_cat_acteurs": categorie_acteurs(e), "lieu_code_conflit": "1" if e["EventCode"] in CODES_CONFLIT else "0",
+              "lieu_pays_url": "1" if article_parle_du_pays(e) else "0",
+              "lieu_mot_conflit_url": "1" if url_a_mot_de_conflit(e) else "0"})
+    if motif.startswith("deplace"):
         e.update({"ActionGeo_Lat": lieu["lat"], "ActionGeo_Long": lieu["lon"], "ActionGeo_CountryCode": lieu["pays"],
                   "ActionGeo_FullName": lieu["nom"], "ActionGeo_Type": lieu["type"],
                   "ActionGeo_ADM1Code": lieu.get("adm1") or lieu["pays"],

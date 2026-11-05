@@ -19,6 +19,7 @@ Fichiers :
 | [ref/mots_pays.csv](../ref/mots_pays.csv) | Lexique de mots par pays pour A1 (démonymes, capitales, théâtres) |
 | [python/regles.py](../python/regles.py) | Les trois options, interrupteurs `RELOC_EXIGE_CONFLIT`, `RELOC_EXIGE_PAYS_DANS_URL`, `RELOC_CONFLIT_ELARGI_PAYS` |
 | [python/mesure_relocalisation.py](../python/mesure_relocalisation.py) | Compare cinq variantes sur les données et sur le calibrage manuel |
+| [python/export_decisions_lieu.py](../python/export_decisions_lieu.py) | Export des décisions et des indices, à annoter |
 | [tests/test_relocalisation.py](../tests/test_relocalisation.py) | 10 tests sur des événements fabriqués |
 | [python/synthese.py](../python/synthese.py) | Nouvelle colonne `deplacement_refuse` dans `foyers.csv` |
 | [docs/info_var.md](../docs/info_var.md), [docs/synthese_conflits.md](../docs/synthese_conflits.md), [README.md](../README.md) | Documentation mise à jour |
@@ -137,9 +138,61 @@ Effet mesuré sur les mêmes 9 956 événements :
 
 Limites : le lexique est écrit à la main et ne couvre que 46 pays. Un pays absent retombe sur l'ancienne règle (nom du pays + nom de l'acteur). Je l'ai rédigé après avoir lu les 56 adresses du 3.3 : « Ormuz » y figurait, d'où un risque d'ajustement à ces exemples, même si les mots ajoutés sont généraux.
 
+### 3.6 Seconde chance pour les refus de A2 (testée sur les 171 refus)
+
+Idée : un événement refusé parce qu'il n'a ni acteur armé ni code de conflit est quand même déplacé si son adresse contient **à la fois** un mot du pays (A1) **et** un mot de conflit entier (`strike`, `missile`, `attack`, `drone`, `ceasefire`, `troops`… liste `MOTS_CONFLIT_URL`, sans fragments : `award` ne contient pas `war`). Motif enregistré : `deplace_seconde_chance`. Interrupteur : `RELOC_SECONDE_CHANCE`.
+
+Demandée en test d'abord, sans généralisation immédiate, avec une condition : récupérer des conflits réels sans multiplier les relocalisations erronées.
+
+**Résultat sur les 171 refus (9 956 événements)**
+
+| Mesure | Valeur |
+|---|---|
+| Refus « pas de conflit » avant | 171 |
+| Récupérés (déplacés) | **22 événements, 13 articles** |
+| Affichés (score ≥ 50) grâce à elle | 3 (aucun avant) |
+| Affichés au total | 4 209 → 4 212 |
+| Calibrage manuel (seuil 50, 19 pertinents) | inchangé : 56 % de précision, 74 % de rappel |
+
+**Lecture des 13 articles** (adresses seulement, une seule personne) :
+
+| Nature | Nombre | Exemples |
+|---|---|---|
+| Événement de conflit réel | 7 | frappes américaines sur l'île de Qeshm, drone américain abattu par les Gardiens de la révolution, attaques américano-israéliennes sur des installations maritimes iraniennes, alerte américaine sur d'éventuelles frappes de représailles iraniennes |
+| Diplomatie ou commentaire sur la guerre | 5 | négociateur iranien, « 7 conditions de l'Iran », rôle diplomatique de Melania Trump dans un cessez-le-feu |
+| Lieu proposé douteux | 3 | des évacués d'Oleshky (Ukraine) envoyés en **Norvège**, un cessez-le-feu Russie–Ukraine envoyé à **Kherson**, une « guerre de Bukele en Haïti » envoyée au **Salvador** |
+
+Ces catégories se recoupent : les trois lieux douteux sont aussi comptés dans les deux premières lignes.
+
+Les trois événements qui passent le seuil (alerte américaine, PressTV, Tucker Carlson sur une frappe nucléaire iranienne) sont tous liés au conflit Iran–États-Unis. Aucune relocalisation douteuse ne touche un événement affiché : les trois lieux douteux restent sous 50.
+
+**Verdict : critère rempli, modestement.** Elle récupère de vrais conflits sans fabriquer de fausses alertes affichées. Je l'ai donc **activée par défaut** (`RELOC_SECONDE_CHANCE = True`), mais l'évidence est mince :
+- 13 articles seulement, **concentrés sur un seul conflit** (Iran–États-Unis, l'actualité de la semaine) ;
+- 5 articles sur 13 sont de la diplomatie, dont la pertinence dépend de la définition de « pertinent » (non tranchée, voir `analyse_gdelt.md`) ;
+- les lieux douteux montrent un défaut qui n'est **pas** nouveau : quand le lieu alternatif est celui que GDELT donne à l'acteur dans l'article, il peut être sans rapport avec le conflit (Norvège, Salvador). Il touche aussi les déplacements acceptés par A1 + A2.
+
+Pour revenir en arrière : `RELOC_SECONDE_CHANCE = False`.
+
+### 3.7 A4 en vue d'un score de confiance géographique
+
+L'objectif n'est plus seulement de décider oui ou non, mais de pouvoir **mesurer** la confiance dans un lieu. Chaque événement qui a un lieu alternatif enregistre donc, en plus des deux lieux et du motif, **les indices qui ont servi à décider** :
+
+| Champ | Valeurs | Signification |
+|---|---|---|
+| `lieu_methode` | `acteur_geo`, `centre_pays` | Le lieu proposé vient du lieu de l'acteur dans l'article, ou du centre de son pays |
+| `lieu_cat_acteurs` | `arme`, `pays`, `etat`, `autre`, `fait_divers`, `vide` | Catégorie des acteurs |
+| `lieu_code_conflit` | `0`, `1` | Le code CAMEO est un vrai code de conflit |
+| `lieu_pays_url` | `0`, `1` | L'adresse parle du pays |
+| `lieu_mot_conflit_url` | `0`, `1` | L'adresse contient un mot de conflit |
+| `lieu_motif` | `deplace`, `deplace_seconde_chance`, `refus_pas_de_conflit`, `refus_url_sans_pays` | Décision |
+
+[python/export_decisions_lieu.py](../python/export_decisions_lieu.py) écrit une ligne par décision avec tous ces champs et une colonne vide `lieu_correct` (`y` / `n` / `?`) à remplir à la main. Sur la fenêtre étudiée : **439 décisions** (113 déplacements, 22 secondes chances, 149 refus « pas de conflit », 155 refus « adresse sans pays » ; 239 lieux au centre d'un pays, 200 au lieu de l'acteur).
+
+La suite prévue, **non faite** : annoter un échantillon de ces lignes (par exemple 150 tirées au hasard avec `python3 python/export_decisions_lieu.py DOSSIER SORTIE.csv 150`), estimer pour chaque indice la part de lieux corrects, puis en tirer un score (régression logistique simple ou table de fiabilités) au lieu de poids écrits à la main. Il faut au moins quelques centaines de lignes annotées pour que le résultat ait un sens ; avec 22 secondes chances et 13 articles, on en est loin.
+
 ## 4. Tests
 
-`python3 -m unittest discover -s tests` : **21 tests, tous passent** (8 de la table des pays, 13 de la relocalisation dont 3 sur le lexique). Les nouveaux vérifient :
+`python3 -m unittest discover -s tests` : **25 tests, tous passent** (8 de la table des pays, 17 de la relocalisation : conditions, lexique, seconde chance, indices). Les nouveaux vérifient :
 
 - déplacement quand l'acteur est armé et l'adresse parle du pays ;
 - conservation des deux lieux (`lieu_gdelt_*`, `lieu_acteur_*`) ;
@@ -160,7 +213,7 @@ Sur la synthèse en foyers (`python/synthese.py`, même fenêtre) : 583 foyers d
 - **Mots de recherche heuristiques.** La liste des mots génériques est écrite à la main, la règle « perdre la dernière lettre » est grossière (`chin` n'est pas retenu, mais « china » ne trouve pas « chinese » sans le nom de l'acteur). Les noms d'acteurs sont ceux du codage automatique de GDELT.
 - **Un acteur étranger sans type n'est pas un conflit.** Les cas Iran seul (PressTV) sont perdus : on ne sait pas si l'événement est armé.
 - **Les événements refusés restent aux États-Unis.** Leur note de lieu est 0, donc ils passent rarement le seuil : un vrai fait américain n'est plus déplacé, mais il n'est pas non plus affiché s'il est mal noté.
-- **A4 n'est pas encore utilisée par une interface.** Les champs et la fonction `lieu_a_afficher` existent, l'application Streamlit n'est pas écrite. `carte.html` (prototype) n'utilise rien de tout cela.
+- **A4 n'est pas encore utilisée par une interface et aucune décision n'a encore été annotée.** Les champs et la fonction `lieu_a_afficher` existent, l'application Streamlit n'est pas écrite. `carte.html` (prototype) n'utilise rien de tout cela.
 - **Fenêtre différente des documents.** Les chiffres de `analyse_gdelt.md` (25/10 → 03/11) ne se comparent pas directement à ceux d'ici (27/10 → 05/11). Dans les deux cas, l'ancienne règle donne environ 58 % de précision et 79 % de rappel sur le classement révisé.
 - **Pas de seconde échantillon.** Le plan du calibrage (100 nouveaux événements classés à la main) reste à faire pour confirmer que A1 et A2 ne coûtent pas trop de rappel.
 

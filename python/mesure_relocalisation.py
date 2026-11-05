@@ -20,12 +20,14 @@ import regles as R                       # noqa: E402
 import evaluer_calibrage as EC           # noqa: E402
 from analyse_gdelt import lire           # noqa: E402
 
-VARIANTES = [("ancienne", False, False, False), ("A2 strict seul", True, False, False), ("A1 seul", False, True, False),
-             ("A1 + A2 strict", True, True, False), ("A1 + A2 élargi", True, True, True)]
+VARIANTES = [("ancienne", False, False, False, False), ("A2 strict seul", True, False, False, False),
+             ("A1 seul", False, True, False, False), ("A1 + A2 strict", True, True, False, False),
+             ("A1 + A2 élargi", True, True, True, False), ("A1 + A2 élargi + 2e chance", True, True, True, True)]
 
 
-def reglages(a2, a1, elargi):
+def reglages(a2, a1, elargi, chance):
     R.RELOC_EXIGE_CONFLIT, R.RELOC_EXIGE_PAYS_DANS_URL, R.RELOC_CONFLIT_ELARGI_PAYS = a2, a1, elargi
+    R.RELOC_SECONDE_CHANCE = chance
 
 
 def sur_evenements(cand):
@@ -66,15 +68,15 @@ if __name__ == "__main__":
     evts = EC.retrouver({a["event_id"] for a in annot}, dossier)
 
     resultats = {}
-    for nom, a2, a1, el in VARIANTES:
-        reglages(a2, a1, el)
+    for nom, a2, a1, el, ch in VARIANTES:
+        reglages(a2, a1, el, ch)
         resultats[nom] = (sur_evenements(cand), sur_echantillon(annot, evts, dossier))
 
     print("## Évènements (après filtres)\n")
-    print("| Variante | Évènements | Déplacés | Refusés (pas de conflit) | Refusés (adresse sans pays) | Affichés (score >= 50) |")
+    print("| Variante | Évènements | Déplacés (dont 2e chance) | Refusés (pas de conflit) | Refusés (adresse sans pays) | Affichés (score >= 50) |")
     print("|---|---|---|---|---|---|")
     for nom, ((n, m, aff), _) in resultats.items():
-        print(f"| {nom} | {n} | {m['deplace']} | {m['refus_pas_de_conflit']} | {m['refus_url_sans_pays']} | {aff} |")
+        print(f"| {nom} | {n} | {m['deplace'] + m['deplace_seconde_chance']} ({m['deplace_seconde_chance']}) | {m['refus_pas_de_conflit']} | {m['refus_url_sans_pays']} | {aff} |")
     # Avec la variante « ancienne » les refus sont comptés comme déplacés
     for col in ("Opinion", "opinion_revisee"):
         print(f"\n## Calibrage manuel ({col}, {resultats['ancienne'][1][0][col][0]} pertinents)\n")
@@ -84,11 +86,11 @@ if __name__ == "__main__":
             for seuil in (40, 50, 60):
                 g, vp, pr, ra = sortie[col][1][seuil]
                 print(f"| {nom} | {seuil} | {g} | {vp} | {pr} | {ra} |")
-    print("\n## Annotations dont le score ou la décision change (ancienne -> A1 + A2 élargi)\n")
+    print("\n## Annotations dont le score ou la décision change (ancienne -> A1 + A2 élargi + 2e chance)\n")
     print("| N° | Opinion révisée | Score ancien | Score nouveau | Décision nouvelle |")
     print("|---|---|---|---|---|")
     lab = {a["num"]: a.get("opinion_revisee") or a.get("Opinion") for a in annot}
-    anc, nou = resultats["ancienne"][1][1], resultats["A1 + A2 élargi"][1][1]
+    anc, nou = resultats["ancienne"][1][1], resultats["A1 + A2 élargi + 2e chance"][1][1]
     for num in anc:
         if anc[num][0] != nou[num][0] or anc[num][1] != nou[num][1]:
             print(f"| {num} | {lab[num]} | {anc[num][0]} | {nou[num][0]} | {nou[num][1]} |")
