@@ -87,6 +87,25 @@ class TestRelocalisation(unittest.TestCase):
         self.assertEqual(R.lieu_a_afficher(e)[2], "Washington, District of Columbia, United States")
         self.assertEqual(R.lieu_a_afficher(e, "acteur")[2], "Iran")
 
+    def test_lexique_pays_demonymes_et_theatres(self):
+        """ref/mots_pays.csv : un article sur le détroit d'Ormuz ou sur Gaza parle bien de l'Iran ou de la Palestine."""
+        iran = evenement(SOURCEURL="https://x.com/cargo-vessel-targeted-near-hormuz-strait", **IRAN_ARME)
+        self.assertTrue(R.article_parle_du_pays(iran))
+        gaza = evenement(SOURCEURL="https://x.com/hamas-rafah-ceasefire", Actor1CountryCode="PSE", Actor1Name="PALESTINIAN")
+        self.assertTrue(R.article_parle_du_pays(gaza))
+
+    def test_lexique_evite_les_homonymes(self):
+        """Pas de « georgia », « niger » ou « jordan » dans le lexique : États-Unis, Nigeria et basketteur."""
+        self.assertNotIn("georgia", R.mots_pays().get("GEO", []))
+        self.assertNotIn("niger", R.mots_pays().get("NER", []))
+        self.assertNotIn("jordan", R.mots_pays().get("JOR", []))
+
+    def test_mot_court_doit_etre_entier(self):
+        israel = evenement(SOURCEURL="https://x.com/idf-strikes-south-lebanon", Actor1CountryCode="ISR", Actor1Type1Code="MIL")
+        self.assertTrue(R.article_parle_du_pays(israel))                    # « idf » entier
+        autre = evenement(SOURCEURL="https://x.com/idfa-documentary-festival", Actor1CountryCode="ISR", Actor1Type1CountryCode="")
+        self.assertFalse(R.article_parle_du_pays(autre))                    # « idfa » n'est pas « idf »
+
     def test_termes_pays(self):
         t = R._termes_pays({"Actor1CountryCode": "UKR", "Actor1Name": "UKRAINIAN", "Actor1Geo_FullName": "Kyiv, Ukraine"}, "1")
         self.assertTrue({"ukrain", "ukrainian", "kyiv"} <= t)

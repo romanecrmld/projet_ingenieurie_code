@@ -262,6 +262,24 @@ MOTS_ACTEUR_GENERIQUES = {"president", "police", "government", "minister", "mini
                           "united", "republic", "democratic", "kingdom", "islands", "island", "national"}
 
 
+FICHIER_MOTS_PAYS = _Path(__file__).resolve().parent.parent / "ref" / "mots_pays.csv"
+_MOTS_PAYS = None
+
+
+def mots_pays():
+    """Code CAMEO -> mots qui, dans une adresse, indiquent le pays (démonymes, capitale, théâtre d'opérations),
+    lus dans ref/mots_pays.csv. Un mot de moins de 4 lettres doit être entier ; les autres peuvent être
+    suivis d'autres lettres (« palestin » trouve « palestinian »)."""
+    global _MOTS_PAYS
+    if _MOTS_PAYS is None:
+        _MOTS_PAYS = {}
+        if FICHIER_MOTS_PAYS.exists():
+            with open(FICHIER_MOTS_PAYS, encoding="utf-8") as f:
+                for l in _csv.DictReader(f):
+                    _MOTS_PAYS[l["cameo"]] = l["mots"].split()
+    return _MOTS_PAYS
+
+
 def _termes_pays(e, actor):
     """Débuts de mots qui, dans l'adresse d'un article, indiquent qu'il parle du pays de l'acteur `actor` (1 ou 2).
 
@@ -269,7 +287,7 @@ def _termes_pays(e, actor):
     lieu où GDELT situe l'acteur (« Tehran »). Un nom en -a ou -e perd sa dernière lettre pour que
     « russia » trouve « russian » et « ukraine » « ukrainian ». Les mots de moins de 4 lettres sont ignorés.
     """
-    mots = set()
+    mots = set(mots_pays().get(e[f"Actor{actor}CountryCode"], []))
     p = table_pays().get(e[f"Actor{actor}CountryCode"])
     sources = [p["nom"]] if p else []
     sources += [e.get(f"Actor{actor}Name", ""), e.get(f"Actor{actor}Geo_FullName", "").split(",")[0]]
@@ -283,12 +301,17 @@ def _termes_pays(e, actor):
 def article_parle_du_pays(e):
     """Vrai si l'adresse de l'article contient un mot lié au pays d'un acteur étranger (condition A1)."""
     domaine, chemin = _tokens_url(e["SOURCEURL"])
-    mots_url = _re.findall(r"[a-z]+", domaine + " " + chemin)
+    texte = domaine + " " + chemin
+    mots_url = _re.findall(r"[a-z]+", texte)
     for a in ("1", "2"):
         if e[f"Actor{a}CountryCode"] in ("", "USA"):
             continue
-        if any(m.startswith(t) for t in _termes_pays(e, a) for m in mots_url):
-            return True
+        for t in _termes_pays(e, a):
+            if "-" in t:                                      # expression : « west-bank », « red-sea »
+                if t in texte:
+                    return True
+            elif any((m == t) if len(t) < 4 else m.startswith(t) for m in mots_url):
+                return True
     return False
 
 

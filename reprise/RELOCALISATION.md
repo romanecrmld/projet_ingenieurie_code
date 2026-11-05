@@ -16,6 +16,7 @@ Fichiers :
 
 | Fichier | Rôle |
 |---|---|
+| [ref/mots_pays.csv](../ref/mots_pays.csv) | Lexique de mots par pays pour A1 (démonymes, capitales, théâtres) |
 | [python/regles.py](../python/regles.py) | Les trois options, interrupteurs `RELOC_EXIGE_CONFLIT`, `RELOC_EXIGE_PAYS_DANS_URL`, `RELOC_CONFLIT_ELARGI_PAYS` |
 | [python/mesure_relocalisation.py](../python/mesure_relocalisation.py) | Compare cinq variantes sur les données et sur le calibrage manuel |
 | [tests/test_relocalisation.py](../tests/test_relocalisation.py) | 10 tests sur des événements fabriqués |
@@ -119,9 +120,26 @@ La version élargie accepte aussi « deux pays différents, sans type ». Cela g
 
 **C'est un écart avec A2 tel que je l'avais défini** (« acteur armé ou code de conflit »). La version stricte reste disponible : `RELOC_CONFLIT_ELARGI_PAYS = False`. Sur l'échantillon, les deux donnent le même résultat. Je ne peux pas les départager avec 100 annotations : le choix repose sur la lecture du 3.3.
 
+### 3.5 Mise à jour : lexique de mots par pays (`ref/mots_pays.csv`)
+
+Demande : une liste de mots plus générale pour A1, afin de ne pas sur-filtrer. A1 s'appuyait sur le nom du pays et le nom de l'acteur ; le lexique ajoute, pour 46 pays liés à des conflits, des démonymes, des capitales, des chefs d'État et des lieux d'opérations (Ormuz, Rafah, Donbass, Darfour, Kivu…). Un mot de moins de 4 lettres doit être entier (`idf` mais pas `idfa`), une expression avec tiret (`west-bank`) est cherchée telle quelle.
+
+Les homonymes sont volontairement exclus : `georgia` (État américain), `niger` (début de `nigeria`), `jordan` (basketteur), `india` (début de `indiana`), `gang` et `cartel` (criminalité locale, déjà traitée par le filtre « criminalité »). Un test vérifie ces exclusions.
+
+Effet mesuré sur les mêmes 9 956 événements :
+
+| Variante | Déplacés avant le lexique | Après | Affichés avant → après |
+|---|---|---|---|
+| A1 seul | 180 | 187 | 4 218 → 4 219 |
+| **A1 + A2 élargi (retenu)** | 108 | 113 | 4 208 → 4 209 |
+
+**L'effet est faible : +5 à +7 événements déplacés.** Le lexique récupère le cargo visé près d'Ormuz (Iran–Israël, adresse sans « iran » ni « israel »), mais pas les autres pertinents perdus. Le sur-filtrage vient surtout de **A2** : sur les 171 refus « pas de conflit », il y a 66 événements sans acteur, 42 acteurs d'État seuls, 36 « autres » et 27 de type police ou civils. A1 refuse 155 événements (103 d'entre eux « deux pays »). Le calibrage manuel ne change pas (mêmes deux annotations touchées, n°25 et n°21).
+
+Limites : le lexique est écrit à la main et ne couvre que 46 pays. Un pays absent retombe sur l'ancienne règle (nom du pays + nom de l'acteur). Je l'ai rédigé après avoir lu les 56 adresses du 3.3 : « Ormuz » y figurait, d'où un risque d'ajustement à ces exemples, même si les mots ajoutés sont généraux.
+
 ## 4. Tests
 
-`python3 -m unittest discover -s tests` : **18 tests, tous passent** (8 de la table des pays, 10 nouveaux). Les nouveaux vérifient :
+`python3 -m unittest discover -s tests` : **21 tests, tous passent** (8 de la table des pays, 13 de la relocalisation dont 3 sur le lexique). Les nouveaux vérifient :
 
 - déplacement quand l'acteur est armé et l'adresse parle du pays ;
 - conservation des deux lieux (`lieu_gdelt_*`, `lieu_acteur_*`) ;
