@@ -14,7 +14,7 @@ Légende :
 |---|---|---|---|---|
 | 1 | `ref/pays.csv` contient des correspondances fausses (Palestine → Israël, « Occident » → Russie…) | Haute | Relocalisation | **Corrigé** ([CORRECTION_PAYS.md](CORRECTION_PAYS.md)) |
 | 1b | La relocalisation déplace trop (faits réellement aux États-Unis, fausses alertes), centres de pays arbitraires | Haute | Relocalisation | **Partiel** : déplacements corrigés ([RELOCALISATION.md](RELOCALISATION.md)), centres et limite de 500 lieux non traités |
-| 2 | Filtre « criminalité locale » : recherche par fragments de mots, il retire de vrais conflits (gangs en Haïti, enlèvements au Nigeria) | Haute | Filtres | Non traité |
+| 2 | Filtre « criminalité locale » : recherche par fragments de mots, il retire de vrais conflits (gangs en Haïti, enlèvements au Nigeria) | Haute | Filtres | **Corrigé** (2.1, [FILTRE_CRIME.md](FILTRE_CRIME.md)) ; 2.2 (mots de conflit) non traité |
 | 3 | Le seuil de 50 a été réglé et évalué sur le même échantillon de 100 (19 pertinents) | Haute | Calibrage | Non traité |
 | 4 | La composante « zone » dépend de la taille de la fenêtre : inutilisable telle quelle sur 15 minutes de données | Haute | Score | Non traité |
 | 5 | Les statuts `corrobore` / `non_verifie` ne correspondent pas à la définition du cahier des charges | Moyenne | Score | Non traité |
@@ -64,7 +64,9 @@ Piste : exclure les codes qui ne sont pas des pays (table officielle `CAMEO.coun
 
 ## 2. Filtres de nettoyage
 
-### 2.1 Filtre « criminalité locale » trop large [Vérifié]
+### 2.1 Filtre « criminalité locale » trop large [Vérifié ; corrigé sur la branche `modification-safa`, voir [FILTRE_CRIME.md](FILTRE_CRIME.md)]
+
+> **Correction du 05/11/2026** : mots entiers avec leurs terminaisons, mots ambigus (`gang`, `cartel`, `kidnap`, `drug`…) ignorés dans les pays de violence armée si l'événement a aussi un acteur armé ou un code de conflit, trace du motif de retrait, 34 tests. Les quatre adresses du tableau ci-dessous ne sont plus retirées. Coût mesuré : voir section 10.8. Le texte ci-dessous décrit l'état **avant** correction.
 
 [regles.py](../python/regles.py) (`MOTS_CRIME`) cherche des **fragments** dans l'adresse, sans limite de mot. Résultats de test :
 
@@ -77,7 +79,7 @@ Piste : exclure les codes qui ne sont pas des pays (table officielle `CAMEO.coun
 
 Le filtre retire aussi `cartel` et `drug` (guerre de la drogue au Mexique) sauf si un mot de conflit apparaît. Les 35 événements « tous non pertinents » retirés dans l'échantillon sont corrects, mais l'échantillon ne contenait pas ces cas.
 
-### 2.2 Les mots de conflit qui annulent le filtre sont aussi des fragments [Vérifié]
+### 2.2 Les mots de conflit qui annulent le filtre sont aussi des fragments [Vérifié ; **non corrigé**, deux tests en « échec attendu »]
 
 `MOTS_CONFLIT_ARME` contient `coup`, `isis`, `war`, `idf`, `rsf`… Ils se trouvent dans des mots ordinaires :
 
@@ -243,11 +245,22 @@ La version « deux pays comptent comme conflit » conserve des frappes russes su
 - Les modifications sont **uniquement sur la branche** `modification-safa` : la branche `main` garde l'ancienne table et l'ancienne relocalisation. Les commits sont signés « Safaa » avec l'adresse de l'utilisateur, sans changer la configuration git.
 - Aucune décision de relocalisation n'a encore été annotée : le score de confiance géographique n'existe pas.
 
+### 10.8 Filtre « criminalité locale » corrigé : ce que la correction coûte et ce qu'elle laisse [Vérifié]
+
+Voir [FILTRE_CRIME.md](FILTRE_CRIME.md).
+
+- **Le filtre cachait des faiblesses du score.** L'ancien filtre écartait par accident des articles sans rapport (`injury` contenait `jury`, `Sussex` et `Sensex` contenaient `sex-`, `industrial` contenait `trial`). Ils reviennent : sur 19 articles regagnés, 5 sont de vrais conflits et 14 sont du bruit. C'est au score de les écarter. Dans l'échantillon, le n°78 (soirée électorale d'un cabinet nommé Sussex) revient à 56,2 et est affiché : **précision 56 % → 54 %** au seuil 50, rappel inchangé.
+- **Le rappel n'est pas mesurable.** L'ancien filtre ne retirait aucun pertinent de l'échantillon : on ne peut pas chiffrer les conflits qu'il faisait perdre.
+- **Liste de pays écrite à la main** (`ZONES_VIOLENCE_ARMEE_CRIMINELLE`, 18 codes) : le Nigeria mêle banditisme armé et criminalité de droit commun. La condition « acteur armé ou code de conflit » (2b) dépend du codage automatique de GDELT.
+- **Le point 2.2 reste ouvert** : `couple-charged-with-theft` et `man-arrested-after-crisis-talks` passent le filtre.
+- **Chiffres de [RELOCALISATION.md](RELOCALISATION.md) légèrement dépassés** : établis avec l'ancien filtre (30 événements de plus passent maintenant).
+
 ## 9. Ordre de correction conseillé
 
 1. ~~Corriger `ref/pays.csv` (§1.1)~~ **fait sur la branche** ; relocalisation (§1.2) : déplacements corrigés, centres et limite de 500 lieux restent à faire. Autres étapes ci-dessous : non faites.
 1. (historique) Corriger `ref/pays.csv` (§1.1) : exclure les codes non-pays, retester la relocalisation. Petit chantier, effet direct sur les cartes.
-2. Rendre les expressions de `regles.py` robustes (§2.1, §2.2) : limites de mots, retrait de `gang`/`kidnap`/`cartel` quand le lieu est dans une zone de conflit, test sur une liste d'URL.
+2. ~~Rendre les expressions de `regles.py` robustes (§2.1)~~ **fait pour 2.1** ; reste le §2.2 (mots de conflit en fragments)
+2. (historique) Rendre les expressions de `regles.py` robustes (§2.1, §2.2) : limites de mots, retrait de `gang`/`kidnap`/`cartel` quand le lieu est dans une zone de conflit, test sur une liste d'URL.
 3. Fixer ce que veut dire une « zone active » dans le pipeline (§3.1) : fenêtre de 30 jours persistée sur disque, au lieu du corpus du moment.
 4. Renommer les statuts ou les calculer comme prévu (§3.3) avant d'écrire l'interface.
 5. Classer un deuxième échantillon de 100 événements tirés **à une autre date**, **sans** modifier les règles avant de mesurer (§4.1).

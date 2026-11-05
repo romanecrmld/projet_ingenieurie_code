@@ -353,12 +353,15 @@ Ne sont **pas** retirés :
 ### Criminalité locale et faits divers (`est_crime_local`)
 
 Un article est retiré si son titre (lu dans l'adresse) contient un mot de **criminalité** et **aucun** mot de **conflit armé**.
-- **Criminalité** : plead, guilty, sexual, rape, porn, abuse, murder, homicide, stabbing, robbery, arrest, charged, sentenced, jail, prison, court, trial, suspect, sheriff, deputy, gang, cartel, drug, trafficking, kidnap, domestic, crash, accident, obituary…
-- **Conflit armé (protège l'article)** : war, military, army, troops, soldier, airstrike, missile, drone, rebel, militant, insurgent, jihad, terror, ceasefire, shelling, bomb, IDF, Hamas, Hezbollah, Houthi, ISIS, ISWAP, Boko Haram, al-Shabaab, RSF, junta, militia, invasion, frontline, offensive, occupation, Gaza, Ukraine, genocide, massacre, coup, armed.
+- **Criminalité sûre** (`CRIME_SURS`) : plead, guilty, sexual, rape, porn, abuse, murder, homicide, stabbing, robbery, arrest, charged, sentenced, jail, prison, court, trial, suspect, sheriff, deputy, accident, domestic-violence, obituary…
+- **Criminalité ambiguë** (`CRIME_AMBIGUS`) : gang, cartel, narco, drug, trafficking, smuggling, kidnap. Ces mots désignent aussi des violences armées : ils ne retirent **rien** dans les pays de `ZONES_VIOLENCE_ARMEE_CRIMINELLE` (Haïti, Mexique, Colombie, Nigeria, Sahel…) quand l'événement a aussi un acteur armé ou un code de conflit.
+- **Conflit armé (protège l'article)** : war, military, army, troops, soldier, airstrike, missile, drone, rebel, militant, insurgent, jihad, terror, ceasefire, shelling, bomb, IDF, Hamas, Hezbollah, Houthi, ISIS, ISWAP, Boko Haram, al-Shabaab, RSF, junta, militia, invasion, frontline, offensive, occupation, Gaza, Ukraine, genocide, massacre, coup, armed. **Cette liste est encore cherchée par fragments** (`coup` trouve `couple`) : point 2.2 de `reprise/FRAGILITES.md`.
+
+Les mots de criminalité sont cherchés comme **mots entiers** avec leurs terminaisons (05/11/2026) : `industrial` ne contient plus `trial`, `injury` ne contient plus `jury`. Chaque événement écarté garde son motif (`motif_ecartement`) ; `python/export_filtre.py` les exporte pour relecture. Détail et mesures dans [reprise/FILTRE_CRIME.md](../reprise/FILTRE_CRIME.md).
 
 Exemples retirés : « Mexican cops search for child porn in storage unit… », « Cape Breton man pleads not guilty to sexually assaulting… », « St. Paul man charged in Green Line shooting ».
 
-Les listes complètes sont dans `regles.py` (`MOTS_CRIME`, `MOTS_CONFLIT_ARME`).
+Les listes complètes sont dans `regles.py` (`CRIME_SURS`, `CRIME_AMBIGUS`, `MOTS_CONFLIT_ARME`).
 
 ### Relocalisation (`localiser`, `relocaliser`)
 

@@ -158,7 +158,7 @@ CHEMINS_BLOG = _re.compile(r"/(blogs?|columns?|columnists?|commentary|editorials
 LIVE_BLOG = _re.compile(r"live-?blog|liveblog")
 
 # Faits divers et criminalité locale, repérés dans le titre (adresse de l'article).
-MOTS_CRIME = _re.compile(
+MOTS_CRIME_ANCIEN = _re.compile(
     r"(plead|guilty|sexual|sex-|rape|porn|abus|murder|homicide|stabb|robber|burglar|theft|stolen|"
     r"arrest|charged|sentenc|jail|prison|inmate|court|trial|jury|lawsuit|suspect|manhunt|"
     r"police-say|sheriff|deputy|gang|cartel|narco|drug|traffick|smuggl|kidnap|domestic|"
@@ -185,10 +185,80 @@ def est_blog(e):
     return bool(PLATEFORMES_BLOG.search(domaine) or domaine.startswith("blog.") or CHEMINS_BLOG.search(chemin))
 
 
-def est_crime_local(e):
-    """Vrai si le titre parle de criminalité locale (procès, agression, gang…) sans mot de conflit armé."""
+# --- Filtre « criminalité locale » corrigé (05/11/2026, point 2.1 de reprise/FRAGILITES.md) ---------------
+# Piste 1 : mots ENTIERS (avec leurs terminaisons), et non fragments. « trial » ne trouve plus « industrial »,
+# « court » ne trouve plus « courtesy ». L'adresse est lue en minuscules, les non-lettres deviennent des tirets.
+_FIN = r"(?<![a-z])(?:%s)(?![a-z])"
+CRIME_SURS = (r"plead(?:s|ed|ing)?|guilty|sexual(?:ly)?|sex|rap(?:e|es|ed|ist|ists)|porn(?:ography)?|"
+              r"abus(?:e|es|ed|er|ers|ing)|murder(?:s|ed|er|ers|ing|ous)?|homicides?|stabb(?:ed|ing|ings)|"
+              r"robber(?:y|ies)|robbers?|burglar(?:y|ies|s)?|theft|thefts|stolen|arrest(?:s|ed|ing)?|charged|"
+              r"sentenc(?:e|es|ed|ing)|jails?|jailed|prison(?:s|er|ers)?|inmates?|court(?:s|room|house)?|"
+              r"trials?|retrials?|jury|juries|lawsuits?|suspect(?:s|ed|ing)?|manhunt|imprison(?:ed|ment)|police-(?:say|says|said)|sheriffs?|deputy|deputies|"
+              r"domestic-(?:violence|abuse|dispute|assault|shooting|killing|homicide)|suffocat(?:e|ed|ion|ing)|strangl(?:e|ed|ing|ation)|"
+              r"carjack(?:s|ed|ing|er|ers|ings)?|crash(?:es|ed|ing)?|accidents?|accidental(?:ly)?|overturn(?:s|ed)?|obituar(?:y|ies)")
+# Piste 2 : mots ambigus, appliqués seulement hors des pays où les gangs et les enlèvements sont des violences armées.
+CRIME_AMBIGUS = (r"gangs?|gangland|gangster|gangsters|cartels?|narco(?:s|tics|trafficking)?|drugs?|drugged|traffick(?:ing|er|ers|ed)?|"
+                 r"smuggl(?:e|es|ed|er|ers|ing)|kidnap(?:s|ped|ping|per|pers)?")
+MOTS_CRIME_SURS = _re.compile(_FIN % CRIME_SURS)
+MOTS_CRIME_AMBIGUS = _re.compile(_FIN % CRIME_AMBIGUS)
+MOTS_CRIME = MOTS_CRIME_SURS            # nom conservé : mots qui retirent toujours
+
+# Pays (codes FIPS) où gangs, cartels et enlèvements relèvent de la violence armée : les mots ambigus n'y retirent rien.
+# Choix à la main, à relire : Amérique latine (gangs et cartels armés), Nigeria, Sahel, Somalie, RDC, Centrafrique.
+ZONES_VIOLENCE_ARMEE_CRIMINELLE = {"HA", "MX", "CO", "EC", "ES", "HO", "GT", "BR", "VE",
+                                   "NI", "NG", "ML", "UV", "CM", "SO", "CG", "CT", "LY"}
+
+CRIME_MOTS_ENTIERS = True          # piste 1 : coupée = ancien comportement (fragments)
+CRIME_ZONES_ARMEES = True          # piste 2 : coupée = les mots ambigus retirent partout
+CRIME_AMBIGUS_EXIGE_CONFLIT = True # piste 2b : dans ces pays, les mots ambigus ne sont ignorés que si l'évènement
+                                   # a aussi un acteur armé ou un code de conflit (sinon « gouverneur contre kidnappeurs » passe)
+
+
+def _texte_chemin(e):
+    """Chemin de l'adresse en minuscules, sans lettres accentuées : « /Man-Charged_in/ » -> « -man-charged-in- »."""
     _, chemin = _tokens_url(e["SOURCEURL"])
-    return bool(MOTS_CRIME.search(chemin)) and not MOTS_CONFLIT_ARME.search(chemin)
+    return _re.sub(r"[^a-z]+", "-", chemin)
+
+
+def pays_concernes(e):
+    """Codes FIPS des pays liés à l'évènement : lieu de l'action, lieux et pays des acteurs."""
+    pays = {e["ActionGeo_CountryCode"], e["Actor1Geo_CountryCode"], e["Actor2Geo_CountryCode"]}
+    for a in ("1", "2"):
+        p = table_pays().get(e[f"Actor{a}CountryCode"])
+        if p:
+            pays.add(p["fips"])
+    return pays - {""}
+
+
+def motif_crime_local(e):
+    """(motif, mot) : pourquoi le filtre « criminalité locale » retire l'évènement, ou (None, None) s'il le garde.
+
+    motif : 'crime' (mot sûr), 'crime_ambigu' (gang, kidnap… hors zone de violence armée), ou
+    'crime_ancien' (ancien filtre par fragments, si CRIME_MOTS_ENTIERS est coupé).
+    Un mot de conflit armé dans l'adresse annule le retrait, comme avant (voir le point 2.2 pour ses limites)."""
+    _, chemin = _tokens_url(e["SOURCEURL"])
+    if MOTS_CONFLIT_ARME.search(chemin):
+        return None, None
+    if not CRIME_MOTS_ENTIERS:
+        m = MOTS_CRIME_ANCIEN.search(chemin)
+        return ("crime_ancien", m.group(0)) if m else (None, None)
+    texte = _texte_chemin(e)
+    m = MOTS_CRIME_SURS.search(texte)
+    if m:
+        return "crime", m.group(0)
+    m = MOTS_CRIME_AMBIGUS.search(texte)
+    if m:
+        en_zone = CRIME_ZONES_ARMEES and bool(pays_concernes(e) & ZONES_VIOLENCE_ARMEE_CRIMINELLE)
+        if en_zone and CRIME_AMBIGUS_EXIGE_CONFLIT:
+            en_zone = categorie_acteurs(e) == "arme" or e["EventCode"] in CODES_CONFLIT
+        if not en_zone:
+            return "crime_ambigu", m.group(0)
+    return None, None
+
+
+def est_crime_local(e):
+    """Vrai si le titre parle de criminalité locale (procès, agression, gang hors zone armée…) sans mot de conflit armé."""
+    return motif_crime_local(e)[0] is not None
 
 
 def passe_filtres_source(e):
@@ -392,6 +462,20 @@ def lieu_a_afficher(e, prefere="gdelt"):
     if prefere == "acteur" and e.get("lieu_acteur_lat"):
         return e["lieu_acteur_lat"], e["lieu_acteur_lon"], e["lieu_acteur_nom"]
     return e["ActionGeo_Lat"], e["ActionGeo_Long"], e["ActionGeo_FullName"]
+
+
+def motif_ecartement(e):
+    """(motif, mot) : pourquoi l'évènement est écarté par le nettoyage, ou ('garde', '') (piste 3 : garder une trace).
+
+    Motifs : 'code_non_conflit' (filtre strict), 'blog', 'crime', 'crime_ambigu' (ou 'crime_ancien')."""
+    if not passe_filtre_strict(e):
+        return "code_non_conflit", e["EventCode"]
+    if est_blog(e):
+        return "blog", ""
+    motif, mot = motif_crime_local(e)
+    if motif:
+        return motif, mot
+    return "garde", ""
 
 
 def nettoyer(e):
