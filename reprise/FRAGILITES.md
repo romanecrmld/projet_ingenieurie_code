@@ -5,22 +5,25 @@ Complément de [REPRISE.md](REPRISE.md), écrit le 5 novembre 2026 après relect
 Légende :
 - **[Vérifié]** : constaté en exécutant le code ou en lisant les données du dépôt.
 - **[Lecture]** : déduit du code ou des documents, non exécuté.
+- Statut sur la branche `modification-safa` : **Corrigé**, **Partiel**, **Non traité**, **Nouveau** (introduit ou révélé par les corrections).
 - Gravité : **Haute** (fausse des résultats ou bloque la suite), **Moyenne**, **Faible**.
 
 ## Synthèse
 
-| # | Fragilité | Gravité | Zone |
-|---|---|---|---|
-| 1 | `ref/pays.csv` contient des correspondances fausses (Palestine → Israël, « Occident » → Russie…) | Haute | Relocalisation |
-| 2 | Filtre « criminalité locale » : recherche par fragments de mots, il retire de vrais conflits (gangs en Haïti, enlèvements au Nigeria) | Haute | Filtres |
-| 3 | Le seuil de 50 a été réglé et évalué sur le même échantillon de 100 (19 pertinents) | Haute | Calibrage |
-| 4 | La composante « zone » dépend de la taille de la fenêtre : inutilisable telle quelle sur 15 minutes de données | Haute | Score |
-| 5 | Les statuts `corrobore` / `non_verifie` ne correspondent pas à la définition du cahier des charges | Moyenne | Score |
-| 6 | Un foyer = une région, pas un conflit ; faux positifs (Toronto, Pékin, Séoul) | Moyenne | Synthèse |
-| 7 | Tout repose sur l'adresse de l'article (titre tiré de l'URL) | Moyenne | Filtres, synthèse |
-| 8 | Les conflits mal couverts par GDELT sont absents, sans solution à ce jour | Haute | Données |
-| 9 | Prototype : pas de portabilité Linux (`open`), pas d'échappement HTML, pas de verrou | Moyenne | Prototype |
-| 10 | Aucun test automatisé, `data/` non versionné : les chiffres des docs ne sont pas rejouables immédiatement | Moyenne | Méthode |
+| # | Fragilité | Gravité | Zone | Statut |
+|---|---|---|---|---|
+| 1 | `ref/pays.csv` contient des correspondances fausses (Palestine → Israël, « Occident » → Russie…) | Haute | Relocalisation | **Corrigé** ([CORRECTION_PAYS.md](CORRECTION_PAYS.md)) |
+| 1b | La relocalisation déplace trop (faits réellement aux États-Unis, fausses alertes), centres de pays arbitraires | Haute | Relocalisation | **Partiel** : déplacements corrigés ([RELOCALISATION.md](RELOCALISATION.md)), centres et limite de 500 lieux non traités |
+| 2 | Filtre « criminalité locale » : recherche par fragments de mots, il retire de vrais conflits (gangs en Haïti, enlèvements au Nigeria) | Haute | Filtres | Non traité |
+| 3 | Le seuil de 50 a été réglé et évalué sur le même échantillon de 100 (19 pertinents) | Haute | Calibrage | Non traité |
+| 4 | La composante « zone » dépend de la taille de la fenêtre : inutilisable telle quelle sur 15 minutes de données | Haute | Score | Non traité |
+| 5 | Les statuts `corrobore` / `non_verifie` ne correspondent pas à la définition du cahier des charges | Moyenne | Score | Non traité |
+| 6 | Un foyer = une région, pas un conflit ; faux positifs (Toronto, Pékin, Séoul) | Moyenne | Synthèse | Non traité |
+| 7 | Tout repose sur l'adresse de l'article (titre tiré de l'URL) | Moyenne | Filtres, synthèse | **Nouveau** : A1 et la seconde chance en dépendent aussi (voir 10) |
+| 8 | Les conflits mal couverts par GDELT sont absents, sans solution à ce jour | Haute | Données | Non traité |
+| 9 | Prototype : pas de portabilité Linux (`open`), pas d'échappement HTML, pas de verrou | Moyenne | Prototype | Non traité |
+| 10 | Aucun test automatisé, `data/` non versionné | Moyenne | Méthode | **Partiel** : 25 tests unitaires (table des pays, relocalisation), rien sur les filtres, le score ni les scripts bash ; `data/` toujours non versionné |
+| 11 | Fragilités propres aux corrections de la branche | Moyenne | Relocalisation | **Nouveau** : voir section 10 |
 
 ---
 
@@ -52,12 +55,12 @@ Piste : exclure les codes qui ne sont pas des pays (table officielle `CAMEO.coun
 
 ### 1.2 Principe de la relocalisation [Lecture ; corrigé en partie sur la branche `modification-safa`, voir [RELOCALISATION.md](RELOCALISATION.md)]
 
-- Tout événement situé aux États-Unis avec un acteur non américain est déplacé, y compris quand le fait **a vraiment eu lieu** aux États-Unis (attentat commis par un étranger, différend commercial avec le Canada).
-- Le centre d'un pays est un point arbitraire (médiane des lieux cités, ou lieu « pays » de GDELT) : plusieurs événements se superposent exactement au même point. Pour la RDC, le centre est `0, 25`.
-- L'événement est un « acteur 1 fait X à acteur 2 » : le lieu de l'acteur 2 n'est pas forcément celui de l'action.
-- Un article d'économie sur la Chine est déplacé à Pékin et passe de 40 à 57 : **une fausse alerte créée par la relocalisation** (n°91, documenté dans `analyse_gdelt.md`).
-- Les points de `construire_ref_pays.py` sont limités aux 500 premiers par pays (`len(points[...]) < 500`) : l'échantillon dépend de l'ordre des fichiers.
-- La table est déduite de 9 jours de données : les petits pays sont mal ou pas représentés (199 lignes).
+- Tout événement situé aux États-Unis avec un acteur non américain est déplacé, y compris quand le fait **a vraiment eu lieu** aux États-Unis (attentat commis par un étranger, différend commercial avec le Canada). **Corrigé en grande partie** : conditions A1 (adresse) et A2 (conflit) et seconde chance, déplacements 439 → 135 sur 9 956 événements. Reste un risque résiduel (voir section 10).
+- Le centre d'un pays est un point arbitraire (médiane des lieux cités, ou lieu « pays » de GDELT) : plusieurs événements se superposent exactement au même point. Pour la RDC, le centre est `0, 25`. **Non traité** (point B : centroïdes de référence). Seul le centre de Maurice, faux (îles Mariannes), a été corrigé à la main.
+- L'événement est un « acteur 1 fait X à acteur 2 » : le lieu de l'acteur 2 n'est pas forcément celui de l'action. **Partiel** : A2 exige un conflit, mais le lieu alternatif pris dans l'article peut rester sans rapport (voir 10.4).
+- Un article d'économie sur la Chine est déplacé à Pékin et passe de 40 à 57 : **une fausse alerte créée par la relocalisation** (n°91, documenté dans `analyse_gdelt.md`). **Traité par A2** ; sur la fenêtre du 27/10 au 05/11, ce cas précis n'apparaît pas parmi les événements qui changent, je n'ai pas vérifié son score.
+- Les points de `construire_ref_pays.py` sont limités aux 500 premiers par pays (`len(points[...]) < 500`) : l'échantillon dépend de l'ordre des fichiers. **Non traité** (point C).
+- La table est déduite de 9 jours de données : les petits pays sont mal ou pas représentés (199 lignes). **Partiel** : liste blanche de pays officiels et 18 corrections manuelles (195 lignes), mais le lien CAMEO → FIPS reste déduit des données.
 
 ## 2. Filtres de nettoyage
 
@@ -199,9 +202,51 @@ Le filtre rate donc des faits divers, et en retire des vrais conflits : les deux
 - **Dates** : la documentation parle d'actions « du 4 novembre », alors que les commits sont du 03 et du 05/11 : la chronologie est à vérifier.
 - **Pas de journal des décisions** : les raisons de chaque règle sont dans `analyse_gdelt.md`, mais éparpillées.
 
+## 10. Fragilités introduites ou révélées par les corrections (branche `modification-safa`)
+
+Ajout du 5 novembre 2026, après [CORRECTION_PAYS.md](CORRECTION_PAYS.md) et [RELOCALISATION.md](RELOCALISATION.md).
+
+### 10.1 La relocalisation dépend encore de l'adresse de l'article [Vérifié]
+
+A1 refuse tout déplacement si l'adresse ne contient pas de mot du pays. Une adresse sans titre lisible (`/opinion/88795`, `/story/9381824/`) échoue même pour un vrai conflit. Sur l'échantillon de 100, le seul pertinent perdu (n°25) l'est pour cette raison : **rappel 79 % → 74 %, précision 58 % → 56 %** au seuil 50. Le coût est mesuré sur un seul événement, donc dans le bruit.
+
+### 10.2 Lexiques écrits à la main [Lecture]
+
+- `ref/mots_pays.csv` couvre 46 pays. Un pays absent retombe sur l'ancienne règle (nom du pays et nom de l'acteur).
+- Les mots dérivés du nom du pays restent des débuts de mots : « mexico » trouve « new-mexico », « india » trouve « indiana », « turkey » trouve la dinde. Les homonymes ont été évités seulement dans le fichier, pas dans la règle générale.
+- `MOTS_CONFLIT_URL` est une liste manuelle ; `strike` désigne aussi une grève, `attack` une crise cardiaque.
+- J'ai rédigé le lexique après avoir lu les 56 adresses perdues par A1 + A2 : risque d'ajustement à ces exemples.
+
+### 10.3 La seconde chance repose sur peu d'évidence [Vérifié]
+
+22 événements, 13 articles, concentrés sur un seul conflit (Iran–États-Unis) ; 5 articles sur 13 sont de la diplomatie dont la pertinence n'est pas tranchée. Activée par défaut sur cette base (`RELOC_SECONDE_CHANCE`). Aucune mesure sur une autre semaine ni sur un autre conflit.
+
+### 10.4 Le lieu alternatif peut être faux, même quand la décision est bonne [Vérifié]
+
+Quand le lieu vient du lieu de l'acteur dans l'article (`lieu_methode = acteur_geo`, 200 cas sur 439), il peut être sans lien avec le conflit : évacués d'Oleshky envoyés en Norvège, cessez-le-feu Russie–Ukraine envoyé à Kherson, guerre en Haïti envoyée au Salvador. Les trois restent sous le seuil, mais la fiabilité du lieu n'est pas mesurée.
+
+### 10.5 A2 élargi : un choix non départagé [Lecture]
+
+La version « deux pays comptent comme conflit » conserve des frappes russes sur l'Ukraine que la version stricte perdait, mais l'échantillon de 100 donne le même résultat pour les deux. Le choix repose sur la lecture de quelques adresses par une seule personne.
+
+### 10.6 Table des pays : dépendances nouvelles [Lecture]
+
+- La liste blanche repose sur l'**ordre** du fichier officiel (non-pays d'abord, puis pays à partir de `AFG`). Un changement de structure de `CAMEO.country.txt` casserait la règle (un test le détecterait).
+- Les fichiers officiels de GDELT contiennent eux-mêmes des erreurs (Soudan du Sud absent, `GV` nommé « Equatorial Guinea », « Columbia ») : 18 corrections manuelles à maintenir. Une reconstruction sur d'autres données peut produire de nouvelles alertes (`ref/pays_a_verifier.csv`).
+- Le seuil de ressemblance des noms (0,9) est choisi à la main.
+- Les centres de pays ne sont pas vérifiés un par un.
+
+### 10.7 Mesures et chronologie [Vérifié]
+
+- Les chiffres de la branche viennent de la fenêtre du 27/10 au 05/11/2026, retéléchargée ; ceux des documents de la branche principale viennent du 25/10 au 03/11. Ils ne se comparent pas directement.
+- `evaluer_calibrage.py` a été rejoué sur les fichiers retéléchargés, pas sur `data/calibrage/brut` (absent) : les 100 événements ont tous été retrouvés, mais la composante « zone » vient d'une autre fenêtre.
+- Les modifications sont **uniquement sur la branche** `modification-safa` : la branche `main` garde l'ancienne table et l'ancienne relocalisation. Les commits sont signés « Safaa » avec l'adresse de l'utilisateur, sans changer la configuration git.
+- Aucune décision de relocalisation n'a encore été annotée : le score de confiance géographique n'existe pas.
+
 ## 9. Ordre de correction conseillé
 
-1. Corriger `ref/pays.csv` (§1.1) : exclure les codes non-pays, retester la relocalisation. Petit chantier, effet direct sur les cartes.
+1. ~~Corriger `ref/pays.csv` (§1.1)~~ **fait sur la branche** ; relocalisation (§1.2) : déplacements corrigés, centres et limite de 500 lieux restent à faire. Autres étapes ci-dessous : non faites.
+1. (historique) Corriger `ref/pays.csv` (§1.1) : exclure les codes non-pays, retester la relocalisation. Petit chantier, effet direct sur les cartes.
 2. Rendre les expressions de `regles.py` robustes (§2.1, §2.2) : limites de mots, retrait de `gang`/`kidnap`/`cartel` quand le lieu est dans une zone de conflit, test sur une liste d'URL.
 3. Fixer ce que veut dire une « zone active » dans le pipeline (§3.1) : fenêtre de 30 jours persistée sur disque, au lieu du corpus du moment.
 4. Renommer les statuts ou les calculer comme prévu (§3.3) avant d'écrire l'interface.

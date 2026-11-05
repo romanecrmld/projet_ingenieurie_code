@@ -1,5 +1,8 @@
 # Reprise du projet « Carte des conflits »
 
+> **Mise à jour du 5 novembre 2026 (soir).** Ce document décrit l'état de la branche `main`. La branche `modification-safa` va plus loin :
+> table des pays corrigée (195 lignes, liste blanche, corrections, alertes : [CORRECTION_PAYS.md](CORRECTION_PAYS.md)), relocalisation à conditions avec les deux lieux conservés ([RELOCALISATION.md](RELOCALISATION.md)), 25 tests dans `tests/`. Les fragilités restantes et nouvelles sont dans [FRAGILITES.md](FRAGILITES.md). Les chiffres de ce document (199 pays, 439 déplacements…) sont ceux d'avant ces corrections.
+
 Document de passation, écrit le 5 novembre 2026 d'après la lecture complète du dépôt et de son historique git. Il permet de reprendre le travail sans relire toute la documentation : ce qui existe, ce qui a été décidé, ce qui reste à faire.
 
 ## 1. Le projet en bref
