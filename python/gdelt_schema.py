@@ -47,6 +47,8 @@ TABLES_CAMEO = {
     "type": "https://www.gdeltproject.org/data/lookups/CAMEO.type.txt",
     "eventcodes": "https://www.gdeltproject.org/data/lookups/CAMEO.eventcodes.txt",
     "knowngroup": "https://www.gdeltproject.org/data/lookups/CAMEO.knowngroup.txt",
+    "country": "https://www.gdeltproject.org/data/lookups/CAMEO.country.txt",
+    "fips": "https://www.gdeltproject.org/data/lookups/FIPS.country.txt",
 }
 
 URL_FICHIER = "https://data.gdeltproject.org/gdeltv2/{horodatage}.export.CSV.zip"

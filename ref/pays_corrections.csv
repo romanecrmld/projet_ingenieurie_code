@@ -1,0 +1,19 @@
+cameo,fips,nom,lat,lon,commentaire
+PSE,WE,Palestine,31.95,35.25,GDELT géocode surtout les Palestiniens en Israël (IS) : on les place en Cisjordanie (choix du 05/11/2026)
+WSB,WE,West Bank,31.95,35.25,Code CAMEO propre à la Cisjordanie
+GZS,GZ,Gaza Strip,31.4,34.35,Code CAMEO propre à la bande de Gaza
+KNA,SC,Saint Kitts and Nevis,17.33,-62.75,La statistique donnait BF (Bahamas) : FIPS officiel SC
+MDV,MV,Maldives,3.2,73.2,La statistique donnait US : FIPS officiel MV
+VAT,VT,Vatican City,41.9,12.45,La statistique donnait US : FIPS officiel VT
+CIV,IV,Ivory Coast,7.54,-5.55,Nom officiel CAMEO « Ivory Coast » et nom FIPS « Cote dIvoire » : même pays
+HKG,HK,Hong Kong,22.3,114.2,La statistique donnait US (4 occurrences seulement)
+MRT,MR,Mauritania,20,-12,La statistique donnait IZ (1 occurrence seulement)
+GIN,GV,Guinea,11,-10,Le fichier FIPS de GDELT nomme GV « Equatorial Guinea » (erreur de GDELT) ; FIPS officiel de la Guinée = GV
+MUS,MP,Mauritius,-20.25,57.55,La statistique donnait le centre 16/146 (îles Mariannes) : centre corrigé
+VNM,VM,Vietnam,16,106,Nom FIPS « Vietnam, Democratic Republic of » : même pays (vérifié à la main)
+COL,CO,Colombia,4,-72,Faute dans le fichier CAMEO officiel (« Columbia ») : même pays
+COG,CF,Congo,-1,15,Nom CAMEO « People's Republic of the Congo » = Congo-Brazzaville (FIPS CF) ; la RDC est COD -> CG
+SVK,LO,Slovakia,48.67,19.7,Le fichier FIPS de GDELT nomme LO « Czechoslovakia » : même pays
+BRN,BX,Brunei,4.5,114.67,Nom officiel « Brunei Darussalam » : même pays
+MAC,MC,Macau,22.2,113.55,Orthographe différente (Macao / Macau) : même pays
+SSD,OD,South Sudan,8,30,Absent du fichier CAMEO officiel (antérieur à 2011) mais présent dans les données (161 occurrences en 9 jours)

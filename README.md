@@ -87,10 +87,16 @@ projet/
 │   ├── analyse_gdelt.py          analyse d'un dossier de fichiers GDELT → rapport Markdown
 │   ├── echantillon_calibrage.py  tirage de 100 événements à classer à la main
 │   ├── evaluer_calibrage.py      précision et rappel du score d'après le classement manuel
-│   ├── construire_ref_pays.py    construit ref/pays.csv à partir des données
+│   ├── construire_ref_pays.py    construit ref/pays.csv (liste blanche officielle + corrections + alertes)
+│   ├── diagnostic_relocalisation.py   où partent les évènements relocalisés
 │   └── synthese.py               regroupe les événements en foyers de conflit et les résume
 ├── ref/
-│   └── pays.csv                  pays : code CAMEO, code FIPS, nom, centre (relocalisation)
+│   ├── pays.csv                  pays : code CAMEO, code FIPS, nom, centre (relocalisation)
+│   ├── pays_corrections.csv      corrections manuelles de pays.csv (Palestine, Soudan du Sud…)
+│   ├── pays_a_verifier.csv       codes pays douteux à relire (vide si tout est cohérent)
+│   └── CAMEO.country.txt, FIPS.country.txt   tables officielles GDELT (copies)
+├── tests/
+│   └── test_ref_pays.py          tests de la table des pays : python3 -m unittest discover -s tests
 ├── scripts/
 │   └── telecharger_echantillon.sh   téléchargement de fichiers GDELT pour l'analyse
 ├── calibrage/
