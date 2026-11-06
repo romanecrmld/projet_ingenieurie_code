@@ -115,8 +115,9 @@ projet/
 │   └── telecharger_echantillon.sh   téléchargement de fichiers GDELT pour l'analyse
 ├── calibrage/
 │   ├── echantillon_100_annote.csv   100 événements classés à la main
-│   ├── echantillon_validation.csv   150 événements du 2e échantillon, À ANNOTER à l'aveugle
-│   ├── echantillon_validation_cles.csv  strates, poids, scores (ne pas ouvrir avant la fin)
+│   ├── echantillon_validation.csv   150 événements du 2e échantillon (27/10-05/11), annotateur2 rempli
+│   ├── echantillon_validation2.csv  150 événements du 3e échantillon (13-19/10), annotateur2 rempli
+│   ├── echantillon_validation*_cles.csv  strates, poids, scores (ne pas ouvrir avant la fin)
 │   └── CRITERES.md                  critères d'étiquetage
 │
 ├── conflits.csv                  généré : conflits des dernières 24 h, lus par la carte
@@ -173,7 +174,7 @@ Les scripts d'analyse importent `gdelt_schema.py` et `regles.py` : il suffit de 
 | Fichier | Contenu |
 |---|---|
 | `calibrage/echantillon_100_annote.csv` | 100 événements tirés au hasard, avec le classement manuel (`Opinion` : y/n) et le classement corrigé (`opinion_revisee`) |
-| `calibrage/echantillon_validation.csv`, `_cles.csv`, `CRITERES.md` | 2e échantillon de 150 événements (autre moment, stratifié par score), non annoté, ses clés et les critères d'étiquetage ([reprise/VALIDATION.md](reprise/VALIDATION.md)) |
+| `calibrage/echantillon_validation.csv`, `echantillon_validation2.csv`, `_cles.csv`, `CRITERES.md` | 2e et 3e échantillons de 150 événements (autre moment puis autre semaine, stratifiés par score), annotés par Claude seul, ses clés et les critères d'étiquetage ([reprise/VALIDATION.md](reprise/VALIDATION.md)) |
 
 ### Données générées (ignorées par git)
 

@@ -61,11 +61,40 @@ L'utilisateur ne souhaite pas annoter : la mesure est faite avec les seules éti
 
 Pour savoir si l'écart vient des critères ou du score, il faudrait réétiqueter le premier échantillon avec les mêmes critères, ou faire lire le deuxième par un humain.
 
+### Troisième échantillon, d'une autre semaine (étape 5, 06/11/2026)
+
+Le deuxième échantillon vient du même corpus que celui où les corrections ont été relues. Pour une mesure plus neuve, un **troisième échantillon** a été tiré sur une période **sans recouvrement** : 13 au 19/10/2026 (168 fichiers horaires, nouveau mode `periode` de [scripts/telecharger_echantillon.sh](../scripts/telecharger_echantillon.sh)). Même méthode, même graine, mêmes effectifs par strate, règles inchangées (empreinte `428539e2a5`).
+
+```bash
+bash scripts/telecharger_echantillon.sh periode 20261013 20261019 validation2
+python3 python/echantillon_validation.py data/analyse/validation2 calibrage/echantillon_validation2.csv 150 --exclure-jours=0 --exclure-annotations=calibrage/echantillon_validation.csv
+python3 python/evaluer_validation.py calibrage/echantillon_validation2.csv calibrage/echantillon_validation2_cles.csv data/analyse/validation2 --colonne=annotateur2
+```
+
+Candidats : 13 361 événements (écartés par un filtre 4 446, score < 30 : 885, 30 à 50 : 3 851, ≥ 50 : 4 179). `annotateur2` rempli par Claude, à l'aveugle, sur titres seuls, mêmes critères : 14 `y`, 117 `n`, 19 `?`.
+
+| Seuil | Précision pondérée [IC 95 %] | Rappel pondéré [IC 95 %] |
+|---|---|---|
+| 40 | 16 % [8-25] | 66 % [38-96] |
+| **50** | **22 % [11-36]** | **66 % [38-96]** |
+| 60 | 36 % [18-56] | 59 % [32-90] |
+
+**Comparaison avec le deuxième échantillon (27/10 au 05/11), au seuil 50 :**
+
+| Échantillon | Pertinents | Précision [IC 95 %] | Rappel [IC 95 %] |
+|---|---|---|---|
+| Du 27/10 au 05/11 | 13 | 20 % [9-33] | 55 % [27-92] |
+| Du 13/10 au 19/10 | 14 | 22 % [11-36] | 66 % [38-96] |
+
+Les deux mesures sont **cohérentes** : une précision autour de 20 % et un rappel entre la moitié et deux tiers, les intervalles se recouvrent largement. Le résultat du deuxième échantillon ne tenait donc pas à la semaine ni à la relecture des adresses de ce corpus. Dans les deux cas, 1 à 2 pertinents sur environ 25 écartés par un filtre : les filtres perdent peu de faits réels.
+
+**Ce que cela ne dit toujours pas** : même annotateur (un modèle, titres seuls), mêmes critères stricts, et 14 pertinents seulement. Le score garde surtout des événements qui ne sont pas des faits précis de violence armée (diplomatie, politique américaine, commentaires, violences de colons classées `?`).
+
 ## 4. Limites
 
 - **`annotateur1` à remplir par un humain** (150 étiquettes) avant de lancer la mesure : sinon le second lecteur est le seul et les titres seuls décident. Lire d'abord CRITERES.md, ne pas ouvrir les clés, ne pas regarder la colonne `annotateur2`.
-- **Pas totalement indépendant des règles.** Les jours 02 et 03/11 sont exclus, mais le tirage vient du même corpus de 10 jours (27/10 au 05/11) que celui où j'ai relu des adresses pour les corrections de la branche (filtre crime, relocalisation). Un échantillon vraiment neuf demande des données d'une autre semaine : `bash scripts/telecharger_echantillon.sh recent 9` à lancer plus tard, puis le même script.
-- **Un autre moment, pas une autre période.** Un seul mois d'actualité, avec les mêmes conflits du moment.
+- **Deuxième échantillon pas totalement indépendant des règles** : le tirage vient du même corpus de 10 jours (27/10 au 05/11) que celui où j'ai relu des adresses pour les corrections de la branche. Le troisième échantillon (13 au 19/10) lève ce défaut ; il confirme le résultat.
+- **Deux semaines d'octobre et novembre 2026** seulement, avec les mêmes conflits du moment (Ukraine, Gaza, Iran, Yémen).
 - **Les critères sont une proposition.** Ils tranchent les analyses et commentaires par « non », ce qui changerait les étiquettes n°14, 36 et 37 du premier échantillon si on les lui appliquait. Je n'ai **pas** réétiqueté le premier échantillon.
 - **Titres seuls pour l'annotateur 2** : 16 cas `?` sont exclus de la mesure, ce qui peut la biaiser si ces adresses sont surtout des conflits (adresses sans titre, très fréquentes sur les médias africains et arabes).
 - **Pondération** : le poids dépend des tailles de strates à la date du tirage. Si les règles changent, les strates changent, mais les poids restent ceux du tirage.

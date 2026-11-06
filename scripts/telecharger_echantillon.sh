@@ -2,6 +2,7 @@
 # Télécharge des fichiers GDELT bruts pour l'analyse des données.
 #
 #   bash scripts/telecharger_echantillon.sh recent  [JOURS]   # 1 fichier par heure sur JOURS jours (9 par défaut)
+#   bash scripts/telecharger_echantillon.sh periode DEBUT FIN [NOM]  # 1 fichier par heure du DEBUT au FIN inclus (AAAAMMJJ), dossier data/analyse/NOM
 #   bash scripts/telecharger_echantillon.sh mensuel [MOIS]    # le 1er de chaque mois à 0h, 6h, 12h, 18h (24 mois par défaut)
 #
 # Les fichiers vont dans data/analyse/<mode>/. Ceux déjà présents ne sont pas retéléchargés.
@@ -30,6 +31,12 @@ case "$MODE" in
     fin=$(( $(date +%s) / 3600 * 3600 - 3600 ))        # dernière heure pleine déjà publiée
     for ((i = 0; i < JOURS * 24; i++)); do telecharger "$(format $(( fin - i * 3600 )))" "$DOSSIER"; done
     ;;
+  periode)
+    DEBUT=${2:?DEBUT manquant (AAAAMMJJ)}; FIN=${3:?FIN manquant (AAAAMMJJ)}; NOM=${4:-validation_${DEBUT}_${FIN}}
+    DOSSIER=data/analyse/$NOM; mkdir -p "$DOSSIER"
+    d0=$(epoch_jour "$DEBUT"); d1=$(( $(epoch_jour "$FIN") + 23 * 3600 ))
+    for ((t = d0; t <= d1; t += 3600)); do telecharger "$(format "$t")" "$DOSSIER"; done
+    ;;
   mensuel)
     MOIS=${2:-24}
     DOSSIER=data/analyse/mensuel; mkdir -p "$DOSSIER"
@@ -42,7 +49,7 @@ case "$MODE" in
     done
     ;;
   *)
-    echo "Usage : bash $0 recent [JOURS] | mensuel [MOIS]" >&2; exit 1 ;;
+    echo "Usage : bash $0 recent [JOURS] | periode DEBUT FIN [NOM] | mensuel [MOIS]" >&2; exit 1 ;;
 esac
 
 echo "$(ls "$DOSSIER" | wc -l | tr -d ' ') fichiers dans $DOSSIER"

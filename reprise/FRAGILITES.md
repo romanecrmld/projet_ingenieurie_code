@@ -15,7 +15,7 @@ Légende :
 | 1 | `ref/pays.csv` contient des correspondances fausses (Palestine → Israël, « Occident » → Russie…) | Haute | Relocalisation | **Corrigé** ([CORRECTION_PAYS.md](CORRECTION_PAYS.md)) |
 | 1b | La relocalisation déplace trop (faits réellement aux États-Unis, fausses alertes), centres de pays arbitraires | Haute | Relocalisation | **Partiel** : déplacements corrigés ([RELOCALISATION.md](RELOCALISATION.md)), centres et limite de 500 lieux non traités |
 | 2 | Filtre « criminalité locale » : recherche par fragments de mots, il retire de vrais conflits (gangs en Haïti, enlèvements au Nigeria) | Haute | Filtres | **Corrigé** (2.1, [FILTRE_CRIME.md](FILTRE_CRIME.md)) ; 2.2 (mots de conflit) non traité |
-| 3 | Le seuil de 50 a été réglé et évalué sur le même échantillon de 100 (19 pertinents) | Haute | Calibrage | **Partiel** : incertitude affichée, 2e échantillon tiré, annoté seulement par Claude (titres seuls) ([VALIDATION.md](VALIDATION.md)) |
+| 3 | Le seuil de 50 a été réglé et évalué sur le même échantillon de 100 (19 pertinents) | Haute | Calibrage | **Partiel** : incertitude affichée, 2e échantillon fait avec deux échantillons annotés seulement par Claude (titres seuls) ([VALIDATION.md](VALIDATION.md)) |
 | 4 | La composante « zone » dépend de la taille de la fenêtre : inutilisable telle quelle sur 15 minutes de données | Haute | Score | **Partiel** : fenêtre fixe de 9 jours ([FENETRE_ZONE.md](FENETRE_ZONE.md)), l'historique persisté manque |
 | 5 | Les statuts `corrobore` / `non_verifie` ne correspondent pas à la définition du cahier des charges | Moyenne | Score | Non traité |
 | 6 | Un foyer = une région, pas un conflit ; faux positifs (Toronto, Pékin, Séoul) | Moyenne | Synthèse | Non traité |
@@ -275,8 +275,8 @@ Voir [FENETRE_ZONE.md](FENETRE_ZONE.md).
 
 Voir [VALIDATION.md](VALIDATION.md).
 
-- **Aucune nouvelle mesure indépendante n'existe** : les 150 événements du deuxième échantillon ne sont annotés que par Claude (titres seuls, colonne `annotateur2`) ; la colonne humaine `annotateur1` est vide. Les chiffres des corrections de la branche (relocalisation, filtre crime, fenêtre des zones) n'ont pas d'intervalle et leurs écarts (2 à 6 points) sont **inférieurs à l'incertitude** du premier échantillon (±17 à 20 points au seuil 50).
-- **Le deuxième échantillon n'est pas totalement neuf** : même corpus de 10 jours, dont j'ai relu des adresses pour les corrections de la branche. Un échantillon d'une autre semaine serait plus sûr.
+- **Les mesures indépendantes sont annotées par Claude seul** : les 2 x 150 événements des échantillons de validation (dont un d'une autre semaine, 13-19/10) (titres seuls, colonne `annotateur2`) ; la colonne humaine `annotateur1` est vide. Les chiffres des corrections de la branche (relocalisation, filtre crime, fenêtre des zones) n'ont pas d'intervalle et leurs écarts (2 à 6 points) sont **inférieurs à l'incertitude** du premier échantillon (±17 à 20 points au seuil 50).
+- **Un troisième échantillon d'une autre semaine** (13-19/10) confirme le deuxième (précision 22 % contre 20 % au seuil 50), ce qui écarte l'effet de la relecture des adresses du corpus de 27/10-05/11.
 - **Critères non validés** : la règle « les analyses et commentaires sont `n` » renverserait les étiquettes n°14, 36 et 37 du premier échantillon ; il faut décider si l'on réétiquette.
 - **Pas de kappa** : l'utilisateur n'annote pas. Mesure faite avec les seules étiquettes de Claude (titres seuls, critères stricts) : au seuil 50, précision 20 % [9-33], rappel 55 % [27-92], sur 13 pertinents. Écart avec le premier échantillon (52 %) en grande partie dû aux critères (les analyses sont `n`) : voir [VALIDATION.md](VALIDATION.md).
 
@@ -288,6 +288,6 @@ Voir [VALIDATION.md](VALIDATION.md).
 2. (historique) Rendre les expressions de `regles.py` robustes (§2.1, §2.2) : limites de mots, retrait de `gang`/`kidnap`/`cartel` quand le lieu est dans une zone de conflit, test sur une liste d'URL.
 3. Fixer ce que veut dire une « zone active » dans le pipeline (§3.1) : **fait en partie** (fenêtre fixe de 9 jours) ; reste l'historique de 30 jours persisté sur disque et le recalibrage du seuil.
 4. Renommer les statuts ou les calculer comme prévu (§3.3) avant d'écrire l'interface.
-5. Classer un deuxième échantillon **à une autre date**, **sans** modifier les règles avant de mesurer (§4.1) : **tiré** (150 événements, règles gelées), reste à l'annoter (voir [VALIDATION.md](VALIDATION.md)).
+5. ~~Classer un deuxième échantillon **à une autre date**, **sans** modifier les règles avant de mesurer (§4.1)~~ **fait** (06/11/2026) : deux échantillons de 150 événements (27/10-05/11 et 13-19/10), règles gelées, annotés par Claude seul (titres seuls) : précision 20 % et 22 %, rappel 55 % et 66 % au seuil 50. Reste : annotation humaine et second lecteur (voir [VALIDATION.md](VALIDATION.md)).
 6. ~~Écrire quelques tests (`regles.py` sur une dizaine d'URL et d'événements, `bash -n` sur les scripts)~~ **fait** : 76 tests (voir [TESTS.md](TESTS.md)). Reste : exécuter les scripts bash, intégration continue.
 7. Échapper le HTML du prototype ou passer directement à Streamlit (§7).
