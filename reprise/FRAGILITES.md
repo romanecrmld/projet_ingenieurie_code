@@ -15,7 +15,7 @@ Légende :
 | 1 | `ref/pays.csv` contient des correspondances fausses (Palestine → Israël, « Occident » → Russie…) | Haute | Relocalisation | **Corrigé** ([CORRECTION_PAYS.md](CORRECTION_PAYS.md)) |
 | 1b | La relocalisation déplace trop (faits réellement aux États-Unis, fausses alertes), centres de pays arbitraires | Haute | Relocalisation | **Partiel** : déplacements corrigés ([RELOCALISATION.md](RELOCALISATION.md)), centres et limite de 500 lieux non traités |
 | 2 | Filtre « criminalité locale » : recherche par fragments de mots, il retire de vrais conflits (gangs en Haïti, enlèvements au Nigeria) | Haute | Filtres | **Corrigé** (2.1, [FILTRE_CRIME.md](FILTRE_CRIME.md)) ; 2.2 (mots de conflit) non traité |
-| 3 | Le seuil de 50 a été réglé et évalué sur le même échantillon de 100 (19 pertinents) | Haute | Calibrage | **Partiel** : incertitude affichée, 2e échantillon tiré mais **non annoté** ([VALIDATION.md](VALIDATION.md)) |
+| 3 | Le seuil de 50 a été réglé et évalué sur le même échantillon de 100 (19 pertinents) | Haute | Calibrage | **Partiel** : incertitude affichée, 2e échantillon tiré, annoté seulement par Claude (titres seuls) ([VALIDATION.md](VALIDATION.md)) |
 | 4 | La composante « zone » dépend de la taille de la fenêtre : inutilisable telle quelle sur 15 minutes de données | Haute | Score | **Partiel** : fenêtre fixe de 9 jours ([FENETRE_ZONE.md](FENETRE_ZONE.md)), l'historique persisté manque |
 | 5 | Les statuts `corrobore` / `non_verifie` ne correspondent pas à la définition du cahier des charges | Moyenne | Score | Non traité |
 | 6 | Un foyer = une région, pas un conflit ; faux positifs (Toronto, Pékin, Séoul) | Moyenne | Synthèse | Non traité |
@@ -275,10 +275,10 @@ Voir [FENETRE_ZONE.md](FENETRE_ZONE.md).
 
 Voir [VALIDATION.md](VALIDATION.md).
 
-- **Aucune nouvelle mesure indépendante n'existe** : les 150 événements du deuxième échantillon ne sont pas annotés. Les chiffres des corrections de la branche (relocalisation, filtre crime, fenêtre des zones) n'ont pas d'intervalle et leurs écarts (2 à 6 points) sont **inférieurs à l'incertitude** du premier échantillon (±17 à 20 points au seuil 50).
+- **Aucune nouvelle mesure indépendante n'existe** : les 150 événements du deuxième échantillon ne sont annotés que par Claude (titres seuls, colonne `annotateur2`) ; la colonne humaine `annotateur1` est vide. Les chiffres des corrections de la branche (relocalisation, filtre crime, fenêtre des zones) n'ont pas d'intervalle et leurs écarts (2 à 6 points) sont **inférieurs à l'incertitude** du premier échantillon (±17 à 20 points au seuil 50).
 - **Le deuxième échantillon n'est pas totalement neuf** : même corpus de 10 jours, dont j'ai relu des adresses pour les corrections de la branche. Un échantillon d'une autre semaine serait plus sûr.
 - **Critères non validés** : la règle « les analyses et commentaires sont `n` » renverserait les étiquettes n°14, 36 et 37 du premier échantillon ; il faut décider si l'on réétiquette.
-- **Annotateur unique possible** : sans second lecteur, pas de kappa.
+- **Pas de kappa tant qu'`annotateur1` est vide.**
 
 ## 9. Ordre de correction conseillé
 

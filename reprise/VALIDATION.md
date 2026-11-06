@@ -2,7 +2,7 @@
 
 Branche `modification-safa`, travail du 6 novembre 2026. Il traite les points 4.1 et 4.2 de [FRAGILITES.md](FRAGILITES.md).
 
-**Ce document ne règle pas le problème : il prépare la mesure et rend l'incertitude visible.** Une mesure indépendante demande des étiquettes qu'il faut produire à la main. Le deuxième échantillon est tiré, mais **il n'est pas annoté**. Tant qu'il ne l'est pas, les chiffres « 56 % / 79 % » du premier échantillon restent optimistes.
+**Ce document ne règle pas le problème : il prépare la mesure et rend l'incertitude visible.** Le deuxième échantillon est tiré et **annoté à moitié** : la colonne `annotateur2` a été remplie par Claude (06/11/2026, voir section 3), la colonne `annotateur1` est vide et doit être remplie par un humain. Tant que ce n'est pas fait, il n'y a ni mesure indépendante validée ni accord entre annotateurs, et les chiffres « 56 % / 79 % » du premier échantillon restent optimistes.
 
 ## 1. Ce qui est fait
 
@@ -40,14 +40,15 @@ python3 python/echantillon_validation.py data/analyse/recent calibrage/echantill
 - Fichiers : `calibrage/echantillon_validation.csv` (à annoter), `calibrage/echantillon_validation_cles.csv` (strate, poids, score, empreinte des règles : **à ne pas ouvrir avant la fin**).
 - Les règles sont gelées à l'empreinte `428539e2a5` (état du commit de la fenêtre fixe des zones). `evaluer_validation.py` avertit si `regles.py` a changé depuis.
 - Mesure une fois annoté : `python3 python/evaluer_validation.py calibrage/echantillon_validation.csv calibrage/echantillon_validation_cles.csv data/analyse/recent --colonne=annotateur1`.
+- **`annotateur2` rempli par Claude le 06/11/2026**, à l'aveugle (fichier de clés non ouvert), d'après le **titre tiré de l'adresse, les acteurs et le lieu seulement, sans ouvrir les articles** : 13 `y`, 121 `n`, 16 `?` (adresses illisibles ou ambiguës). Le critère « analyses et commentaires = `n` » est appliqué strictement. Le lieu manifestement faux est noté en commentaire (4 cas). Ces étiquettes sont celles d'un modèle, non d'un humain : le kappa avec `annotateur1` mesurera l'accord entre les deux, pas la vérité. **Aucune mesure n'a encore été lancée** avec ces étiquettes, pour ne pas influencer `annotateur1`.
 - Le script d'évaluation a été essayé sur de **fausses** étiquettes aléatoires (hors dépôt) : il tourne, mais ces résultats n'ont aucune valeur.
 
 ## 4. Limites
 
-- **Pas encore annoté** : aucune mesure indépendante n'existe pour l'instant. Au minimum 150 étiquettes à produire, deux fois si possible.
+- **`annotateur1` à remplir par un humain** (150 étiquettes) avant de lancer la mesure : sinon le second lecteur est le seul et les titres seuls décident. Lire d'abord CRITERES.md, ne pas ouvrir les clés, ne pas regarder la colonne `annotateur2`.
 - **Pas totalement indépendant des règles.** Les jours 02 et 03/11 sont exclus, mais le tirage vient du même corpus de 10 jours (27/10 au 05/11) que celui où j'ai relu des adresses pour les corrections de la branche (filtre crime, relocalisation). Un échantillon vraiment neuf demande des données d'une autre semaine : `bash scripts/telecharger_echantillon.sh recent 9` à lancer plus tard, puis le même script.
 - **Un autre moment, pas une autre période.** Un seul mois d'actualité, avec les mêmes conflits du moment.
 - **Les critères sont une proposition.** Ils tranchent les analyses et commentaires par « non », ce qui changerait les étiquettes n°14, 36 et 37 du premier échantillon si on les lui appliquait. Je n'ai **pas** réétiqueté le premier échantillon.
-- **Annotateur unique possible** : sans second lecteur, le kappa ne se mesure pas et les cas ambigus pèsent sur une seule personne.
+- **Titres seuls pour l'annotateur 2** : 16 cas `?` sont exclus de la mesure, ce qui peut la biaiser si ces adresses sont surtout des conflits (adresses sans titre, très fréquentes sur les médias africains et arabes).
 - **Pondération** : le poids dépend des tailles de strates à la date du tirage. Si les règles changent, les strates changent, mais les poids restent ceux du tirage.
 - **Rappel sur les évènements écartés** : la strate « écartés » (25 tirés sur 3 818) mesure ce que les filtres font perdre, avec peu d'événements : l'incertitude sera grande sur cette part.
