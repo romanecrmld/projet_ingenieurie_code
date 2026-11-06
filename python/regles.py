@@ -25,8 +25,10 @@ SEUIL_ZONE_ACTIVE = 0.3          # part des jours avec événements armés au-de
 # Seuils du SCORE DE PERTINENCE (fragilité 3.3, 06/11/2026) : ils ne disent rien de la vérification de l'évènement.
 # Le statut de validation (non_verifie / corrobore / confirme) est calculé à part, dans python/validation.py,
 # selon la définition du cahier des charges (3 sources indépendantes en 48 h ; correspondance ACLED ou UCDP).
-SEUIL_AFFICHAGE = 50          # calibrage du 03/11/2026 : meilleur équilibre précision / rappel (voir reprise/SCORE.md)
-SEUIL_CANDIDAT = 40
+# 50 -> 60 le 06/11/2026 (python/recalibrer.py, reprise/SCORE.md) : au seuil 50, précision pondérée 20-22 % sur les
+# deux échantillons de validation ; au seuil 60 avec « pays » à 0,4 : 45 % [24-67] sur l'échantillon de test.
+SEUIL_AFFICHAGE = 60
+SEUIL_CANDIDAT = 50
 SEUIL_CORROBORE = SEUIL_AFFICHAGE     # anciens noms, gardés pour les scripts de mesure : ce ne sont PAS des statuts
 SEUIL_NON_VERIFIE = SEUIL_CANDIDAT
 # Lieu : 4 ville hors US, 5 région hors US, 1 centre d'un pays, 2 et 3 = états et villes des États-Unis.
@@ -71,7 +73,9 @@ def categorie_acteurs(e):
     return "vide"
 
 
-SCORE_ACTEURS = {"arme": 1.0, "pays": 0.7, "etat": 0.5, "autre": 0.2, "fait_divers": 0.0, "vide": 0.0}
+# « pays » 0,7 -> 0,4 le 06/11/2026 (fragilité 3.4 : différends commerciaux ou diplomatiques entre deux pays) : retenu
+# par python/recalibrer.py sur l'échantillon de réglage, mesuré une fois sur l'échantillon de test (reprise/SCORE.md).
+SCORE_ACTEURS = {"arme": 1.0, "pays": 0.4, "etat": 0.5, "autre": 0.2, "fait_divers": 0.0, "vide": 0.0}
 
 
 def est_candidat(e):
@@ -394,7 +398,10 @@ RELOC_EXIGE_CONFLIT = True      # A2 : acteur armé ou code de conflit, sinon on
 RELOC_EXIGE_PAYS_DANS_URL = True  # A1 : l'adresse de l'article doit parler du pays de l'acteur
 # A2 élargi : deux pays différents en conflit (ex. RUSSIA contre UKRAINE, code 190) comptent aussi.
 # Mesuré le 05/11/2026 : l'A2 strict faisait perdre des frappes russes sur l'Ukraine codées 190.
-RELOC_CONFLIT_ELARGI_PAYS = True
+# Coupé le 06/11/2026 (fragilité 10.5) : sur deux semaines, A2 élargi déplaçait surtout du bruit (1 vrai fait sur 26
+# articles en plus le 27/10-05/11, environ 8 sur 37 le 13-19/10) ; la seconde chance récupère les frappes russes qui
+# l'avaient motivé. Voir reprise/RELOCALISATION.md, section 7.
+RELOC_CONFLIT_ELARGI_PAYS = False
 # Seconde chance (activée le 05/11/2026 après mesure) : un évènement refusé par A2 est quand même déplacé si son
 # adresse parle du pays (A1) ET contient un mot de conflit (MOTS_CONFLIT_URL). Voir reprise/RELOCALISATION.md.
 RELOC_SECONDE_CHANCE = True

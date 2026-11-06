@@ -78,7 +78,7 @@ if __name__ == "__main__":
         print(f"Persistance des zones mesurée sur {sys.argv[2]} (pas de 3e argument)", file=sys.stderr)
     ZONES.update(parts_zone(sys.argv[3] if len(sys.argv) > 3 else sys.argv[2]))
     print(f"{len(annot)} annotations, {len(evts)} évènements retrouvés, {len(ZONES)} zones mesurées")
-    for col in ("Opinion", "opinion_revisee"):
+    for col in ("Opinion", "opinion_revisee", "opinion_criteres"):
         if col not in annot[0]:
             continue
         paires, pos, lignes = evaluer(annot, evts, col)
