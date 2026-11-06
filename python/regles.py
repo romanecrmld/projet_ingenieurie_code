@@ -22,8 +22,13 @@ POIDS = {"acteurs": 30, "action": 20, "couverture": 20, "importance": 10, "lieu"
 MALUS_ANCIENNETE = 15
 JOURS_ANCIENNETE = 7
 SEUIL_ZONE_ACTIVE = 0.3          # part des jours avec événements armés au-delà de laquelle la zone est active
-SEUIL_CORROBORE = 50          # calibrage du 03/11/2026 : meilleur équilibre précision / rappel
-SEUIL_NON_VERIFIE = 40
+# Seuils du SCORE DE PERTINENCE (fragilité 3.3, 06/11/2026) : ils ne disent rien de la vérification de l'évènement.
+# Le statut de validation (non_verifie / corrobore / confirme) est calculé à part, dans python/validation.py,
+# selon la définition du cahier des charges (3 sources indépendantes en 48 h ; correspondance ACLED ou UCDP).
+SEUIL_AFFICHAGE = 50          # calibrage du 03/11/2026 : meilleur équilibre précision / rappel (voir reprise/SCORE.md)
+SEUIL_CANDIDAT = 40
+SEUIL_CORROBORE = SEUIL_AFFICHAGE     # anciens noms, gardés pour les scripts de mesure : ce ne sont PAS des statuts
+SEUIL_NON_VERIFIE = SEUIL_CANDIDAT
 # Lieu : 4 ville hors US, 5 région hors US, 1 centre d'un pays, 2 et 3 = états et villes des États-Unis.
 # Analyse du 03/11/2026 : les évènements situés aux États-Unis sont à 43 % des faits divers (8 % de conflits).
 PRECISION_LIEU = {"4": 1.0, "5": 0.6, "1": 0.5, "2": 0.0, "3": 0.0}
@@ -167,11 +172,15 @@ def score(e, part_zone=0.0):
     return round(total, 1), c
 
 
-def statut(total):
-    if total >= SEUIL_CORROBORE:
-        return "corrobore"
-    if total >= SEUIL_NON_VERIFIE:
-        return "non_verifie"
+def pertinence(total):
+    """Classe de pertinence d'après le score : 'pertinent' (affiché), 'a_verifier' ou 'rejete'.
+
+    Avant le 06/11/2026, cette fonction s'appelait statut() et renvoyait 'corrobore' / 'non_verifie' : un évènement à
+    une seule source pouvait être « corroboré » (fragilité 3.3). Le statut de validation est dans validation.py."""
+    if total >= SEUIL_AFFICHAGE:
+        return "pertinent"
+    if total >= SEUIL_CANDIDAT:
+        return "a_verifier"
     return "rejete"
 
 
@@ -197,6 +206,8 @@ MOTS_CRIME_ANCIEN = _re.compile(
     r"police-say|sheriff|deputy|gang|cartel|narco|drug|traffick|smuggl|kidnap|domestic|"
     r"suffocat|strangl|carjack|shooting-suspect|crash|accident|overturn|obituar)")
 # Mots qui signalent un conflit armé : s'ils sont présents, le filtre précédent ne s'applique pas.
+# Ancienne version par FRAGMENTS (« coup » trouvait « couple », « isis » « crisis », « war » « award ») ; gardée pour
+# les mesures. La version utilisée est MOTS_CONFLIT_ENTIERS ci-dessous (point 2.2 de reprise/FRAGILITES.md).
 MOTS_CONFLIT_ARME = _re.compile(
     r"(war|military|army|troops|soldier|airstrike|air-strike|missile|drone|rebel|militant|insurg|"
     r"jihad|terror|ceasefire|cease-fire|shelling|bomb|idf|hamas|hezbollah|houthi|isis|iswap|boko|"
@@ -236,6 +247,18 @@ MOTS_CRIME_SURS = _re.compile(_FIN % CRIME_SURS)
 MOTS_CRIME_AMBIGUS = _re.compile(_FIN % CRIME_AMBIGUS)
 MOTS_CRIME = MOTS_CRIME_SURS            # nom conservé : mots qui retirent toujours
 
+# Point 2.2 (06/11/2026) : les mots de conflit qui annulent le retrait sont aussi cherchés comme mots ENTIERS.
+# « coup » ne trouve plus « couple », « isis » plus « crisis », « war » plus « award » ni « warrant ».
+# « shell » seul (société écran) et « bomb » suivi d'autres lettres (« bombay ») ne comptent pas.
+CONFLIT_ENTIERS = (r"wars?|warfare|wartime|warzone|military|militaries|militar(?:y|ism)|army|armies|troops?|soldiers?|"
+                   r"airstrikes?|air-strikes?|missiles?|drones?|rebels?|rebellion|militants?|militancy|"
+                   r"insurgen(?:t|ts|cy)|jihad(?:i|is|ist|ists)?|terror(?:ist|ists|ism)?|ceasefires?|cease-fire|"
+                   r"shell(?:ing|ed)|bomb(?:s|ing|ings|ed|er|ers)?|idf|hamas|hezbollah|houthis?|isis|iswap|boko|"
+                   r"al-shabaab|shabaab|rsf|junta|militias?|invasion|invad(?:e|es|ed|ing)|frontlines?|front-line|"
+                   r"offensive|occupied|occupation|gaza|ukrain(?:e|ian|ians)|genocide|massacres?|coups?|armed")
+MOTS_CONFLIT_ENTIERS = _re.compile(_FIN % CONFLIT_ENTIERS)
+CONFLIT_MOTS_ENTIERS = True         # coupé = ancien comportement (fragments), pour les mesures
+
 # Pays (codes FIPS) où gangs, cartels et enlèvements relèvent de la violence armée : les mots ambigus n'y retirent rien.
 # Choix à la main, à relire : Amérique latine (gangs et cartels armés), Nigeria, Sahel, Somalie, RDC, Centrafrique.
 ZONES_VIOLENCE_ARMEE_CRIMINELLE = {"HA", "MX", "CO", "EC", "ES", "HO", "GT", "BR", "VE",
@@ -268,9 +291,12 @@ def motif_crime_local(e):
 
     motif : 'crime' (mot sûr), 'crime_ambigu' (gang, kidnap… hors zone de violence armée), ou
     'crime_ancien' (ancien filtre par fragments, si CRIME_MOTS_ENTIERS est coupé).
-    Un mot de conflit armé dans l'adresse annule le retrait, comme avant (voir le point 2.2 pour ses limites)."""
+    Un mot de conflit armé dans l'adresse annule le retrait (mots entiers depuis le 06/11/2026, point 2.2)."""
     _, chemin = _tokens_url(e["SOURCEURL"])
-    if MOTS_CONFLIT_ARME.search(chemin):
+    if CONFLIT_MOTS_ENTIERS and CRIME_MOTS_ENTIERS:
+        if MOTS_CONFLIT_ENTIERS.search(_texte_chemin(e)):
+            return None, None
+    elif MOTS_CONFLIT_ARME.search(chemin):
         return None, None
     if not CRIME_MOTS_ENTIERS:
         m = MOTS_CRIME_ANCIEN.search(chemin)
@@ -334,8 +360,18 @@ def localiser(e):
     etrangers = [a for a in ("1", "2") if e[f"Actor{a}CountryCode"] not in ("", "USA")]
     if not etrangers:
         return lieu
+    # Fragilité 10.4 (06/11/2026) : le lieu de l'acteur cité dans l'article n'est retenu que s'il est dans le pays de
+    # l'un des deux acteurs. Sinon (évacués ukrainiens accueillis en Norvège, gangs haïtiens vus du Salvador), on
+    # passe au centre du pays de l'acteur.
+    pays_acteurs = set()
+    for a in ("1", "2"):
+        p = table_pays().get(e[f"Actor{a}CountryCode"])
+        if p:
+            pays_acteurs.add(p["fips"])
     for a in etrangers:                                   # 1. lieu de l'acteur étranger dans l'article
         g = f"Actor{a}Geo"
+        if RELOC_LIEU_ACTEUR_COHERENT and e[f"{g}_CountryCode"] not in pays_acteurs:
+            continue
         if e[f"{g}_CountryCode"] not in ("", "US") and e[f"{g}_Lat"]:
             return {"lat": e[f"{g}_Lat"], "lon": e[f"{g}_Long"], "pays": e[f"{g}_CountryCode"],
                     "nom": e[f"{g}_FullName"], "type": e[f"{g}_Type"], "adm1": e[f"{g}_ADM1Code"], "corrige": True,
@@ -353,6 +389,7 @@ def localiser(e):
 # avoir lieu aux États-Unis, et un déplacement à tort peut faire passer l'évènement au-dessus du
 # seuil (article d'économie sur la Chine : 40 -> 57). Chaque condition se coupe séparément, pour
 # mesurer son effet (voir python/mesure_relocalisation.py).
+RELOC_LIEU_ACTEUR_COHERENT = True  # 10.4 : lieu de l'acteur dans le pays d'un des acteurs, sinon centre du pays
 RELOC_EXIGE_CONFLIT = True      # A2 : acteur armé ou code de conflit, sinon on ne sait pas quoi déplacer
 RELOC_EXIGE_PAYS_DANS_URL = True  # A1 : l'adresse de l'article doit parler du pays de l'acteur
 # A2 élargi : deux pays différents en conflit (ex. RUSSIA contre UKRAINE, code 190) comptent aussi.
@@ -404,7 +441,11 @@ def _termes_pays(e, actor):
     mots = set(mots_pays().get(e[f"Actor{actor}CountryCode"], []))
     p = table_pays().get(e[f"Actor{actor}CountryCode"])
     sources = [p["nom"]] if p else []
-    sources += [e.get(f"Actor{actor}Name", ""), e.get(f"Actor{actor}Geo_FullName", "").split(",")[0]]
+    sources.append(e.get(f"Actor{actor}Name", ""))
+    # Le lieu de l'acteur ne compte que s'il est hors des États-Unis (06/11/2026, fragilité 10.2) : sinon « Florida »
+    # ou « Seattle » dans l'adresse faisaient croire que l'article parlait du pays étranger.
+    if not A1_LIEU_ACTEUR_HORS_US or e.get(f"Actor{actor}Geo_CountryCode", "") not in ("", "US"):
+        sources.append(e.get(f"Actor{actor}Geo_FullName", "").split(",")[0])
     for texte in sources:
         for m in _re.findall(r"[a-z]+", texte.lower()):
             if len(m) >= 4 and m not in MOTS_ACTEUR_GENERIQUES:
@@ -412,11 +453,27 @@ def _termes_pays(e, actor):
     return mots
 
 
+# Fragilité 10.2 (06/11/2026) : expressions et mots qui commencent comme un nom de pays sans en parler.
+# Les expressions sont retirées du chemin avant la recherche ; les mots ne comptent pas comme début de mot.
+EXPRESSIONS_TROMPEUSES = ("new-mexico", "papua-new-guinea", "equatorial-guinea", "guinea-bissau", "guinea-pig",
+                          "turkey-day", "thanksgiving-turkey", "roast-turkey", "turkey-trot", "french-fries",
+                          "french-toast", "chinese-restaurant", "indian-ocean", "west-indies", "new-jersey")
+MOTS_TROMPEURS = {"indiana", "indianapolis", "indians", "chinatown", "polished", "polishing", "polishes",
+                  "jersey", "frankly", "francs"}
+A1_CHEMIN_SEUL = True          # 10.2 : le nom du site (« haitiantimes ») ne prouve pas que l'article parle du pays
+A1_LIEU_ACTEUR_HORS_US = True  # 10.2 : le lieu de l'acteur ne compte que hors des États-Unis
+A1_EXCLUSIONS = True           # 10.2 : expressions et mots trompeurs
+
+
 def article_parle_du_pays(e):
     """Vrai si l'adresse de l'article contient un mot lié au pays d'un acteur étranger (condition A1)."""
     domaine, chemin = _tokens_url(e["SOURCEURL"])
-    texte = domaine + " " + chemin
-    mots_url = _re.findall(r"[a-z]+", texte)
+    texte = chemin if A1_CHEMIN_SEUL else domaine + " " + chemin
+    if A1_EXCLUSIONS:
+        texte = _re.sub(r"[^a-z]+", "-", texte)
+        for x in EXPRESSIONS_TROMPEUSES:
+            texte = texte.replace(x, "-")
+    mots_url = [m for m in _re.findall(r"[a-z]+", texte) if not (A1_EXCLUSIONS and m in MOTS_TROMPEURS)]
     for a in ("1", "2"):
         if e[f"Actor{a}CountryCode"] in ("", "USA"):
             continue

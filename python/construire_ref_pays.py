@@ -36,6 +36,7 @@ from pathlib import Path
 from statistics import median
 
 sys.path.insert(0, str(Path(__file__).parent))
+from centres_pays import lire as lire_centres  # noqa: E402
 from gdelt_schema import lire_ligne      # noqa: E402
 
 REF = Path(__file__).resolve().parent.parent / "ref"
@@ -98,7 +99,9 @@ def statistiques(dossier):
                     if pays and geo:
                         assoc[pays][geo] += 1
                 for p in ("Actor1Geo", "Actor2Geo", "ActionGeo"):
-                    if e[f"{p}_Lat"] and len(points[e[f"{p}_CountryCode"]]) < 500:
+                    # Plus de limite aux 500 premiers lieux (point C, 06/11/2026) : la médiane ne dépend plus
+                    # de l'ordre des fichiers.
+                    if e[f"{p}_Lat"]:
                         points[e[f"{p}_CountryCode"]].append(
                             (float(e[f"{p}_Lat"]), float(e[f"{p}_Long"]), e[f"{p}_FullName"].split(",")[-1].strip()))
                     if e[f"{p}_Type"] == "1" and e[f"{p}_Lat"]:
@@ -109,6 +112,10 @@ def statistiques(dossier):
             centres[fips] = (round(median(p[0] for p in pts), 4), round(median(p[1] for p in pts), 4))
             noms[fips] = Counter(p[2] for p in pts).most_common(1)[0][0]
     return assoc, centres, noms
+
+
+# Codes pays CAMEO qui diffèrent du code ISO 3166-1 alpha-3 (utilisé par Wikidata)
+CAMEO_VERS_ISO = {"TMP": "TLS"}
 
 
 def construire(dossier):
@@ -163,6 +170,18 @@ def construire(dossier):
                             "motif": " ".join(dict.fromkeys(motifs))})
         else:
             lignes[cameo] = [cameo, fips, noms[fips], *centres[fips], n]
+    # Point B (06/11/2026) : centre de référence Wikidata (ref/centres_pays.csv, construit par centres_pays.py)
+    # quand il existe, sauf décision manuelle. Le centre tiré de GDELT ne sert plus qu'en repli.
+    reference = lire_centres()
+    for cameo, l in lignes.items():
+        iso = CAMEO_VERS_ISO.get(cameo, cameo)
+        if cameo in corrections:
+            l.append("correction")
+        elif iso in reference:
+            l[3], l[4] = reference[iso]
+            l.append("wikidata")
+        else:
+            l.append("gdelt")
     return sorted(lignes.values()), sorted(alertes, key=lambda a: -a["occurrences"])
 
 
@@ -173,7 +192,7 @@ if __name__ == "__main__":
     lignes, alertes = construire(sys.argv[1])
     with open(sys.argv[2], "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        w.writerow(["cameo", "fips", "nom", "lat", "lon", "occurrences"])
+        w.writerow(["cameo", "fips", "nom", "lat", "lon", "occurrences", "source_centre"])
         w.writerows(lignes)
     sortie_alertes = Path(sys.argv[3]) if len(sys.argv) > 3 else Path(sys.argv[2]).with_name("pays_a_verifier.csv")
     with open(sortie_alertes, "w", newline="", encoding="utf-8") as f:

@@ -59,11 +59,11 @@ FAUX_POSITIFS_DE_L_ANCIEN_FILTRE = [
 
 class TestFiltreCrime(unittest.TestCase):
     def setUp(self):
-        self.sauve = (R.CRIME_MOTS_ENTIERS, R.CRIME_ZONES_ARMEES, R.CRIME_AMBIGUS_EXIGE_CONFLIT)
-        R.CRIME_MOTS_ENTIERS = R.CRIME_ZONES_ARMEES = R.CRIME_AMBIGUS_EXIGE_CONFLIT = True
+        self.sauve = (R.CRIME_MOTS_ENTIERS, R.CRIME_ZONES_ARMEES, R.CRIME_AMBIGUS_EXIGE_CONFLIT, R.CONFLIT_MOTS_ENTIERS)
+        R.CRIME_MOTS_ENTIERS = R.CRIME_ZONES_ARMEES = R.CRIME_AMBIGUS_EXIGE_CONFLIT = R.CONFLIT_MOTS_ENTIERS = True
 
     def tearDown(self):
-        R.CRIME_MOTS_ENTIERS, R.CRIME_ZONES_ARMEES, R.CRIME_AMBIGUS_EXIGE_CONFLIT = self.sauve
+        (R.CRIME_MOTS_ENTIERS, R.CRIME_ZONES_ARMEES, R.CRIME_AMBIGUS_EXIGE_CONFLIT, R.CONFLIT_MOTS_ENTIERS) = self.sauve
 
     def test_faits_divers_retires(self):
         for url, pays, champs, attendu in FAITS_DIVERS_RETIRES:
@@ -108,15 +108,30 @@ class TestFiltreCrime(unittest.TestCase):
         R.CRIME_MOTS_ENTIERS = False
         self.assertEqual(R.motif_crime_local(evenement("haiti-gang-attack-kills-12", "HA", **ARME))[0], "crime_ancien")
 
-    @unittest.expectedFailure
     def test_2_2_couple_annule_le_filtre(self):
-        """Point 2.2, NON corrigé : « coup » trouve « couple » et annule le filtre, un fait divers passe."""
+        """Point 2.2, corrigé le 06/11/2026 : « coup » ne trouve plus « couple »."""
         self.assertTrue(R.est_crime_local(evenement("couple-charged-with-theft", "US")))
 
-    @unittest.expectedFailure
     def test_2_2_crisis_annule_le_filtre(self):
-        """Point 2.2, NON corrigé : « isis » trouve « crisis »."""
+        """Point 2.2, corrigé : « isis » ne trouve plus « crisis »."""
         self.assertTrue(R.est_crime_local(evenement("man-arrested-after-crisis-talks", "US")))
+
+
+    def test_2_2_mots_entiers(self):
+        """Les mots de conflit entiers protègent toujours un conflit ; les fragments ne protègent plus un fait divers."""
+        gardes = ["man-arrested-after-coup-attempt", "soldiers-arrested-for-murder-in-gaza", "court-martial-of-army-officer",
+                  "isis-suspect-arrested", "war-crimes-trial-opens", "drone-strike-suspect-killed"]
+        retires = ["award-winning-chef-charged-with-theft", "warrant-issued-for-arrest-of-singer",
+                   "bombay-court-sentences-man", "shell-company-owner-jailed", "couple-arrested-in-crisis-hotline-scam"]
+        for url in gardes:
+            with self.subTest(url=url):
+                self.assertFalse(R.est_crime_local(evenement(url, "US")))
+        for url in retires:
+            with self.subTest(url=url):
+                self.assertTrue(R.est_crime_local(evenement(url, "US")))
+        R.CONFLIT_MOTS_ENTIERS = False                     # l'ancien comportement laissait passer ces faits divers
+        self.assertFalse(R.est_crime_local(evenement("award-winning-chef-charged-with-theft", "US")))
+        R.CONFLIT_MOTS_ENTIERS = True
 
 
 if __name__ == "__main__":

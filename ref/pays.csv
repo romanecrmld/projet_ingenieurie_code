@@ -1,196 +1,196 @@
-cameo,fips,nom,lat,lon,occurrences
-ABW,AA,Aruba,12.5,-69.966667,19
-AFG,AF,Afghanistan,33,66,728
-AGO,AO,Angola,-12.5,18.5,70
-AIA,AV,Anguilla,18.216667,-63.05,11
-ALB,AL,Albania,41,20,175
-AND,AN,Andorra,42.5,1.5,1
-ARE,AE,United Arab Emirates,24,54,577
-ARG,AR,Argentina,-34,-64,474
-ARM,AM,Armenia,40,45,329
-ATG,AC,Antigua And Barbuda,17.05,-61.8,405
-AUS,AS,Australia,-25,135,3488
-AUT,AU,Austria,47.333333,13.333333,240
-AZE,AJ,Azerbaijan,40.5,47.5,713
-BDI,BY,Burundi,-3.5,30,18
-BEL,BE,Belgium,50.833333,4,430
-BEN,BN,Benin,9.5,2.25,37
-BFA,UV,Burkina Faso,13,-2,23
-BGD,BG,Bangladesh,24,90,570
-BGR,BU,Bulgaria,43,25,376
-BHR,BA,Bahrain,26,50.5,171
-BHS,BF,"Bahamas, The",24,-76,619
-BLR,BO,Belarus,53,28,199
-BLZ,BH,Belize,17.25,-88.75,150
-BMU,BD,Bermuda,32.333333,-64.75,82
-BOL,BL,Bolivia,-17,-65,47
-BRA,BR,Brazil,-10,-55,1445
-BRB,BB,Barbados,13.166667,-59.533333,63
-BRN,BX,Brunei,4.5,114.67,59
-BTN,BT,Bhutan,27.5,90.5,80
-BWA,BC,Botswana,-22,24,74
-CAF,CT,Central African Republic,7,21,10
-CAN,CA,Canada,60,-96,5275
-CHE,SZ,Switzerland,47,8,597
-CHL,CI,Chile,-30,-71,254
-CHN,CH,China,35,105,4688
-CIV,IV,Ivory Coast,7.54,-5.55,46
-CMR,CM,Cameroon,6,12,58
-COD,CG,Democratic Republic Of The Congo,0,25,69
-COG,CF,Congo,-1,15,155
-COK,CW,Cook Islands,-16.083333,-161.583333,26
-COL,CO,Colombia,4,-72,440
-COM,CN,Comoros,-11.5861,43.3331,4
-CPV,CV,Cape Verde,16,-24,9
-CRI,CS,Costa Rica,10,-84,83
-CUB,CU,Cuba,22,-79.5,806
-CYM,CJ,Cayman Islands,19.5,-80.666667,70
-CYP,CY,Cyprus,35,33,370
-CZE,EZ,Czech Republic,49.75,15,143
-DEU,GM,Germany,51.5,10.5,1924
-DJI,DJ,Djibouti,11.5,42.5,99
-DNK,DA,Denmark,56,10,262
-DOM,DR,Dominican Republic,19,-70.666667,102
-DZA,AG,Algeria,28,3,216
-ECU,EC,Ecuador,-2,-77.5,163
-EGY,EG,Egypt,27,30,841
-ERI,ER,Eritrea,15,39,98
-ESP,SP,Spain,40,-4,1145
-EST,EN,Estonia,59,26,82
-ETH,ET,Ethiopia,8,38,435
-FIN,FI,Finland,64,26,306
-FJI,FJ,Fiji,-18,178,257
-FRA,FR,France,46,2,2105
-FSM,FM,Micronesia,5,152,7
-GAB,GB,Gabon,-1,11.75,16
-GBR,UK,United Kingdom,54,-4,8462
-GHA,GH,Ghana,8,-2,1139
-GIN,GV,Guinea,11,-10,50
-GMB,GA,Gambia,13.5,-15.5,102
-GNB,PU,Guinea-Bissau,11.85,-15.5833,12
-GNQ,EK,Equatorial Guinea,2,10,43
-GRC,GR,Greece,39,22,442
-GRD,GJ,Grenada,12.116667,-61.666667,45
-GTM,GT,Guatemala,15.5,-90.25,60
-GUY,GY,Guyana,5,-59,392
-GZS,GZ,Gaza Strip,31.4,34.35,0
-HKG,HK,Hong Kong,22.3,114.2,11
-HND,HO,Honduras,15,-86.5,62
-HRV,HR,Croatia,45.166667,15.5,55
-HTI,HA,Haiti,19,-72.416667,277
-HUN,HU,Hungary,47,20,212
-IDN,ID,Indonesia,-5,120,783
-IND,IN,India,20,77,3920
-IRL,EI,Ireland,53,-8,1650
-IRN,IR,Iran,32,53,4896
-IRQ,IZ,Iraq,33,44,438
-ISL,IC,Iceland,65,-18,63
-ISR,IS,Israel,31.5,34.75,7017
-ITA,IT,Italy,42.833333,12.833333,1008
-JAM,JM,Jamaica,18.25,-77.5,318
-JOR,JO,Jordan,31,36,395
-JPN,JA,Japan,36,138,1319
-KAZ,KZ,Kazakhstan,48,68,313
-KEN,KE,Kenya,1,38,1005
-KGZ,KG,Kyrgyzstan,41,75,124
-KHM,CB,Cambodia,13,105,262
-KIR,KR,Kiribati,-5,-170,32
-KNA,SC,Saint Kitts and Nevis,17.33,-62.75,34
-KOR,KS,South Korea,37,127.5,1172
-KWT,KU,Kuwait,29.5,47.75,219
-LAO,LA,Laos,18,105,65
-LBN,LE,Lebanon,33.833333,35.833333,401
-LBR,LI,Liberia,6.5,-9.5,322
-LBY,LY,Libya,25,17,208
-LCA,ST,Saint Lucia,13.883333,-60.966667,13
-LIE,LS,Liechtenstein,47.166667,9.533333,51
-LKA,CE,Sri Lanka,7,81,539
-LSO,LT,Lesotho,-29.5,28.25,71
-LTU,LH,Lithuania,56,24,73
-LUX,LU,Luxembourg,49.75,6.166667,98
-LVA,LG,Latvia,57,25,87
-MAC,MC,Macau,22.2,113.55,1
-MAR,MO,Morocco,32,-5,327
-MCO,MN,Monaco,43.733333,7.4,40
-MDA,MD,Moldova,47,29,65
-MDG,MA,Madagascar,-20,47,70
-MDV,MV,Maldives,3.2,73.2,204
-MEX,MX,Mexico,23,-102,972
-MHL,RM,Marshall Islands,10,167,22
-MKD,MK,Macedonia,41.833333,22,91
-MLI,ML,Mali,17,-4,106
-MLT,MT,Malta,35.916667,14.433333,40
-MMR,BM,Myanmar,22,98,35
-MNG,MG,Mongolia,46,105,46
-MOZ,MZ,Mozambique,-18.25,35,61
-MRT,MR,Mauritania,20,-12,4
-MUS,MP,Mauritius,-20.25,57.55,77
-MWI,MI,Malawi,-13.5,34,288
-MYS,MY,Malaysia,2.5,112.5,789
-NAM,WA,Namibia,-22,17,129
-NER,NG,Niger,16,8,93
-NGA,NI,Nigeria,10,8,5123
-NIC,NU,Nicaragua,13,-85,33
-NLD,NL,Netherlands,52.5,5.75,568
-NOR,NO,Norway,62,10,442
-NPL,NP,Nepal,28,84,460
-NZL,NZ,New Zealand,-42,174,750
-OMN,MU,Oman,21,57,370
-PAK,PK,Pakistan,30,70,2355
-PAN,PM,Panama,9,-80,120
-PER,PE,Peru,-10,-76,172
-PHL,RP,Philippines,13,122,1789
-PNG,PP,Papua New Guinea,-6,147,47
-POL,PL,Poland,52,20,752
-PRK,KN,North Korea,40,127,555
-PRT,PO,Portugal,39.5,-8,277
-PRY,PA,Paraguay,-22.993333,-57.996389,56
-PSE,WE,Palestine,31.95,35.25,2223
-QAT,QA,Qatar,25.5,51.25,782
-RUS,RS,Russia,60,100,5152
-RWA,RW,Rwanda,-2,30,227
-SAU,SA,Saudi Arabia,25,45,1382
-SDN,SU,Sudan,16,30,477
-SEN,SG,Senegal,14,-14,117
-SGP,SN,Singapore,1.366667,103.8,502
-SLB,BP,Solomon Islands,-8,159,29
-SLE,SL,Sierra Leone,8.5,-11.5,36
-SLV,ES,El Salvador,13.833333,-88.916667,271
-SOM,SO,Somalia,6,48,395
-SRB,RI,Serbia,44,21,150
-SSD,OD,South Sudan,8,30,161
-SUR,NS,Suriname,4,-56,21
-SVK,LO,Slovakia,48.67,19.7,150
-SWE,SW,Sweden,62,15,254
-SWZ,WZ,Swaziland,-26.5,31.5,19
-SYC,SE,Seychelles,-4.583333,55.666667,59
-SYR,SY,Syria,35,38,783
-TCD,CD,Chad,15,19,78
-TGO,TO,Togo,8,1.166667,32
-THA,TH,Thailand,15,100,600
-TJK,TI,Tajikistan,39,71,81
-TKM,TX,Turkmenistan,40,60,158
-TMP,TT,East Timor,-8.833333,125.75,13
-TON,TN,Tonga,-20,-175,15
-TTO,TD,Trinidad And Tobago,11,-61,171
-TUN,TS,Tunisia,34,9,59
-TUR,TU,Turkey,39.059012,34.911546,1278
-TUV,TV,Tuvalu,-8,178,11
-TWN,TW,Taiwan,24,121,619
-TZA,TZ,Tanzania,-6,35,168
-UGA,UG,Uganda,2,33,501
-UKR,UP,Ukraine,49,32,3550
-URY,UY,Uruguay,-33,-56,87
-USA,US,United States,39.828175,-98.5795,66263
-UZB,UZ,Uzbekistan,41.707542,63.84911,161
-VAT,VT,Vatican City,41.9,12.45,286
-VCT,VC,Saint Vincent And The Grenadines,13.1333,-61.2167,38
-VEN,VE,Venezuela,8,-66,446
-VNM,VM,Vietnam,16,106,601
-VUT,NH,Vanuatu,-16,167,33
-WSB,WE,West Bank,31.95,35.25,0
-WSM,WS,Samoa,-13.803096,-172.178309,94
-YEM,YM,Yemen,15.5,47.5,475
-ZAF,SF,South Africa,-30,26,778
-ZMB,ZA,Zambia,-15,30,77
-ZWE,ZI,Zimbabwe,-19,29,197
+cameo,fips,nom,lat,lon,occurrences,source_centre
+ABW,AA,Aruba,12.515,-69.975,19,wikidata
+AFG,AF,Afghanistan,33.0,66.0,728,wikidata
+AGO,AO,Angola,-12.35,17.35,70,wikidata
+AIA,AV,Anguilla,18.2272,-63.0489,11,wikidata
+ALB,AL,Albania,41.0,20.0,175,wikidata
+AND,AN,Andorra,42.5425,1.6,1,wikidata
+ARE,AE,United Arab Emirates,24.4,54.3,577,wikidata
+ARG,AR,Argentina,-34.0,-64.0,474,wikidata
+ARM,AM,Armenia,40.3833,44.95,329,wikidata
+ATG,AC,Antigua And Barbuda,17.1167,-61.85,405,wikidata
+AUS,AS,Australia,-25.0,133.0,3488,wikidata
+AUT,AU,Austria,48.0,14.0,240,wikidata
+AZE,AJ,Azerbaijan,40.3,47.7,713,wikidata
+BDI,BY,Burundi,-3.6667,29.8167,18,wikidata
+BEL,BE,Belgium,50.6411,4.6681,430,wikidata
+BEN,BN,Benin,8.8333,2.1833,37,wikidata
+BFA,UV,Burkina Faso,12.2667,-2.0667,23,wikidata
+BGD,BG,Bangladesh,24.0167,89.8667,570,wikidata
+BGR,BU,Bulgaria,42.75,25.5,376,wikidata
+BHR,BA,Bahrain,26.0675,50.5511,171,wikidata
+BHS,BF,"Bahamas, The",25.0,-77.4,619,wikidata
+BLR,BO,Belarus,53.5283,28.0467,199,wikidata
+BLZ,BH,Belize,17.0667,-88.7,150,wikidata
+BMU,BD,Bermuda,32.32,-64.74,82,wikidata
+BOL,BL,Bolivia,-17.0569,-64.9912,47,wikidata
+BRA,BR,Brazil,-14.0,-53.0,1445,wikidata
+BRB,BB,Barbados,13.17,-59.5525,63,wikidata
+BRN,BX,Brunei,4.5,114.67,59,correction
+BTN,BT,Bhutan,27.45,90.5,80,wikidata
+BWA,BC,Botswana,-22.2,23.7,74,wikidata
+CAF,CT,Central African Republic,6.7,20.9,10,wikidata
+CAN,CA,Canada,56.0,-109.0,5275,wikidata
+CHE,SZ,Switzerland,46.7986,8.232,597,wikidata
+CHL,CI,Chile,-33.0,-71.0,254,wikidata
+CHN,CH,China,35.8447,103.4519,4688,wikidata
+CIV,IV,Ivory Coast,7.54,-5.55,46,correction
+CMR,CM,Cameroon,5.1333,12.65,58,wikidata
+COD,CG,Democratic Republic Of The Congo,-2.88,23.6561,69,wikidata
+COG,CF,Congo,-1,15,155,correction
+COK,CW,Cook Islands,-21.2,-159.8,26,wikidata
+COL,CO,Colombia,4,-72,440,correction
+COM,CN,Comoros,-12.3,43.7,4,wikidata
+CPV,CV,Cape Verde,15.3,-23.7,9,wikidata
+CRI,CS,Costa Rica,10.0,-84.0,83,wikidata
+CUB,CU,Cuba,22.0,-79.5,806,wikidata
+CYM,CJ,Cayman Islands,19.5,-80.5,70,wikidata
+CYP,CY,Cyprus,35.0,33.0,370,wikidata
+CZE,EZ,Czech Republic,50.0,15.0,143,wikidata
+DEU,GM,Germany,51.0,10.0,1924,wikidata
+DJI,DJ,Djibouti,11.8,42.4333,99,wikidata
+DNK,DA,Denmark,56.0,10.0,262,wikidata
+DOM,DR,Dominican Republic,18.8,-70.2,102,wikidata
+DZA,AG,Algeria,28.0,1.0,216,wikidata
+ECU,EC,Ecuador,-1.0,-78.0,163,wikidata
+EGY,EG,Egypt,27.0,29.0,841,wikidata
+ERI,ER,Eritrea,15.4833,38.25,98,wikidata
+ESP,SP,Spain,40.2,-3.5,1145,wikidata
+EST,EN,Estonia,59.0,26.0,82,wikidata
+ETH,ET,Ethiopia,9.0,40.0,435,wikidata
+FIN,FI,Finland,65.0,27.0,306,wikidata
+FJI,FJ,Fiji,-18.0,178.0,257,wikidata
+FRA,FR,France,47.0,2.0,2105,wikidata
+FSM,FM,Micronesia,6.9167,158.1833,7,wikidata
+GAB,GB,Gabon,-0.6833,11.5,16,wikidata
+GBR,UK,United Kingdom,54.6,-2.0,8462,wikidata
+GHA,GH,Ghana,7.9465,-1.0232,1139,wikidata
+GIN,GV,Guinea,11,-10,50,correction
+GMB,GA,Gambia,13.5,-15.5,102,wikidata
+GNB,PU,Guinea-Bissau,12.0,-15.0,12,wikidata
+GNQ,EK,Equatorial Guinea,1.5,10.0,43,wikidata
+GRC,GR,Greece,38.5,23.0,442,wikidata
+GRD,GJ,Grenada,12.1,-61.7,45,wikidata
+GTM,GT,Guatemala,15.5,-90.25,60,wikidata
+GUY,GY,Guyana,5.7333,-59.3167,392,wikidata
+GZS,GZ,Gaza Strip,31.4,34.35,0,correction
+HKG,HK,Hong Kong,22.3,114.2,11,correction
+HND,HO,Honduras,14.6333,-86.8167,62,wikidata
+HRV,HR,Croatia,45.25,15.4667,55,wikidata
+HTI,HA,Haiti,19.0,-72.8,277,wikidata
+HUN,HU,Hungary,47.0,19.0,212,wikidata
+IDN,ID,Indonesia,-2.0,118.0,783,wikidata
+IND,IN,India,22.8,83.0,3920,wikidata
+IRL,EI,Ireland,53.0,-8.0,1650,wikidata
+IRN,IR,Iran,32.0,53.0,4896,wikidata
+IRQ,IZ,Iraq,33.0,43.0,438,wikidata
+ISL,IC,Iceland,65.0,-19.0,63,wikidata
+ISR,IS,Israel,31.0,35.0,7017,wikidata
+ITA,IT,Italy,42.5,12.5,1008,wikidata
+JAM,JM,Jamaica,18.18,-77.4,318,wikidata
+JOR,JO,Jordan,31.2,36.5,395,wikidata
+JPN,JA,Japan,35.0,136.0,1319,wikidata
+KAZ,KZ,Kazakhstan,48.0,68.0,313,wikidata
+KEN,KE,Kenya,0.1,38.0,1005,wikidata
+KGZ,KG,Kyrgyzstan,41.0,75.0,124,wikidata
+KHM,CB,Cambodia,12.5,105.0,262,wikidata
+KIR,KR,Kiribati,1.4667,173.0333,32,wikidata
+KNA,SC,Saint Kitts and Nevis,17.33,-62.75,34,correction
+KOR,KS,South Korea,36.0,128.0,1172,wikidata
+KWT,KU,Kuwait,29.1667,47.6,219,wikidata
+LAO,LA,Laos,18.2,104.1,65,wikidata
+LBN,LE,Lebanon,33.8333,35.7667,401,wikidata
+LBR,LI,Liberia,6.5333,-9.75,322,wikidata
+LBY,LY,Libya,27.0,17.0,208,wikidata
+LCA,ST,Saint Lucia,13.8833,-60.9667,13,wikidata
+LIE,LS,Liechtenstein,47.145,9.5539,51,wikidata
+LKA,CE,Sri Lanka,7.0,81.0,539,wikidata
+LSO,LT,Lesotho,-29.55,28.25,71,wikidata
+LTU,LH,Lithuania,55.2,24.0,73,wikidata
+LUX,LU,Luxembourg,49.77,6.13,98,wikidata
+LVA,LG,Latvia,57.0,25.0,87,wikidata
+MAC,MC,Macau,22.2,113.55,1,correction
+MAR,MO,Morocco,32.0,-6.0,327,wikidata
+MCO,MN,Monaco,43.7311,7.42,40,wikidata
+MDA,MD,Moldova,47.25,28.5167,65,wikidata
+MDG,MA,Madagascar,-20.0,47.0,70,wikidata
+MDV,MV,Maldives,3.2,73.2,204,correction
+MEX,MX,Mexico,23.0,-102.0,972,wikidata
+MHL,RM,Marshall Islands,9.82,169.29,22,wikidata
+MKD,MK,Macedonia,41.65,21.7167,91,wikidata
+MLI,ML,Mali,17.0,-4.0,106,wikidata
+MLT,MT,Malta,35.9,14.4,40,wikidata
+MMR,BM,Myanmar,22.0,96.0,35,wikidata
+MNG,MG,Mongolia,46.0,105.0,46,wikidata
+MOZ,MZ,Mozambique,-19.0,35.0,61,wikidata
+MRT,MR,Mauritania,20,-12,4,correction
+MUS,MP,Mauritius,-20.25,57.55,77,correction
+MWI,MI,Malawi,-13.0,34.0,288,wikidata
+MYS,MY,Malaysia,3.7805,102.3144,789,wikidata
+NAM,WA,Namibia,-23.0,17.0,129,wikidata
+NER,NG,Niger,17.0,10.0,93,wikidata
+NGA,NI,Nigeria,9.0,8.0,5123,wikidata
+NIC,NU,Nicaragua,13.0,-85.0,33,wikidata
+NLD,NL,Netherlands,52.3667,4.8833,568,wikidata
+NOR,NO,Norway,59.9333,10.6833,442,wikidata
+NPL,NP,Nepal,28.0,84.0,460,wikidata
+NZL,NZ,New Zealand,-41.2,174.0,750,wikidata
+OMN,MU,Oman,21.0,57.0,370,wikidata
+PAK,PK,Pakistan,30.0,71.0,2355,wikidata
+PAN,PM,Panama,8.6167,-80.3667,120,wikidata
+PER,PE,Peru,-9.4,-76.0,172,wikidata
+PHL,RP,Philippines,12.0,123.0,1789,wikidata
+PNG,PP,Papua New Guinea,-6.3,147.0,47,wikidata
+POL,PL,Poland,52.0,19.0,752,wikidata
+PRK,KN,North Korea,40.0,127.0,555,wikidata
+PRT,PO,Portugal,38.7,-9.1833,277,wikidata
+PRY,PA,Paraguay,-23.5,-58.0,56,wikidata
+PSE,WE,Palestine,31.95,35.25,2223,correction
+QAT,QA,Qatar,25.2695,51.2128,782,wikidata
+RUS,RS,Russia,66.4167,94.25,5152,wikidata
+RWA,RW,Rwanda,-2.0,30.0,227,wikidata
+SAU,SA,Saudi Arabia,23.7167,44.1167,1382,wikidata
+SDN,SU,Sudan,15.0,32.0,477,wikidata
+SEN,SG,Senegal,14.3667,-14.2833,117,wikidata
+SGP,SN,Singapore,1.3,103.8,502,wikidata
+SLB,BP,Solomon Islands,-9.4667,159.8167,29,wikidata
+SLE,SL,Sierra Leone,8.5,-12.1,36,wikidata
+SLV,ES,El Salvador,13.6689,-88.8661,271,wikidata
+SOM,SO,Somalia,6.0,47.0,395,wikidata
+SRB,RI,Serbia,43.95,20.9333,150,wikidata
+SSD,OD,South Sudan,8,30,161,correction
+SUR,NS,Suriname,4.0,-56.0,21,wikidata
+SVK,LO,Slovakia,48.67,19.7,150,correction
+SWE,SW,Sweden,61.0,15.0,254,wikidata
+SWZ,WZ,Swaziland,-26.4833,31.4333,19,wikidata
+SYC,SE,Seychelles,-7.1,52.7667,59,wikidata
+SYR,SY,Syria,35.2167,38.5833,783,wikidata
+TCD,CD,Chad,15.4667,19.4,78,wikidata
+TGO,TO,Togo,8.25,1.1833,32,wikidata
+THA,TH,Thailand,14.0,101.0,600,wikidata
+TJK,TI,Tajikistan,38.5833,71.3667,81,wikidata
+TKM,TX,Turkmenistan,39.0,60.0,158,wikidata
+TMP,TT,East Timor,-8.9667,125.75,13,wikidata
+TON,TN,Tonga,-20.5878,-174.8103,15,wikidata
+TTO,TD,Trinidad And Tobago,10.6667,-61.5167,171,wikidata
+TUN,TS,Tunisia,34.0,10.0,59,wikidata
+TUR,TU,Turkey,39.0,36.0,1278,wikidata
+TUV,TV,Tuvalu,-7.475,178.0056,11,wikidata
+TWN,TW,Taiwan,24.0,121.0,619,wikidata
+TZA,TZ,Tanzania,-6.3069,34.8539,168,wikidata
+UGA,UG,Uganda,1.28,32.39,501,wikidata
+UKR,UP,Ukraine,49.0,32.0,3550,wikidata
+URY,UY,Uruguay,-33.0,-56.0,87,wikidata
+USA,US,United States,39.8282,-98.5795,66263,wikidata
+UZB,UZ,Uzbekistan,41.0,66.0,161,wikidata
+VAT,VT,Vatican City,41.9,12.45,286,correction
+VCT,VC,Saint Vincent And The Grenadines,13.25,-61.2,38,wikidata
+VEN,VE,Venezuela,8.0,-67.0,446,wikidata
+VNM,VM,Vietnam,16,106,601,correction
+VUT,NH,Vanuatu,-16.6333,168.0167,33,wikidata
+WSB,WE,West Bank,31.95,35.25,0,correction
+WSM,WS,Samoa,-13.745,-172.2175,94,wikidata
+YEM,YM,Yemen,15.5,48.0,475,wikidata
+ZAF,SF,South Africa,-29.0,24.0,778,wikidata
+ZMB,ZA,Zambia,-14.0,28.0,77,wikidata
+ZWE,ZI,Zimbabwe,-19.0,30.0,197,wikidata

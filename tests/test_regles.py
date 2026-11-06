@@ -32,7 +32,7 @@ class TestReglagesCoherents(unittest.TestCase):
         self.assertEqual(sum(R.POIDS.values()), 100)
 
     def test_seuils_ordonnes(self):
-        self.assertLess(R.SEUIL_NON_VERIFIE, R.SEUIL_CORROBORE)
+        self.assertLess(R.SEUIL_CANDIDAT, R.SEUIL_AFFICHAGE)
         self.assertTrue(0 < R.SEUIL_ZONE_ACTIVE < 1)
 
     def test_codes_sans_chevauchement_conflit_ambigu(self):
@@ -120,15 +120,15 @@ class TestScore(unittest.TestCase):
             s = R.score(e, 1.0)[0]
             self.assertTrue(0 <= s <= 100)
 
-    def test_statut_aux_seuils(self):
-        self.assertEqual(R.statut(R.SEUIL_CORROBORE), "corrobore")
-        self.assertEqual(R.statut(R.SEUIL_CORROBORE - 0.1), "non_verifie")
-        self.assertEqual(R.statut(R.SEUIL_NON_VERIFIE), "non_verifie")
-        self.assertEqual(R.statut(R.SEUIL_NON_VERIFIE - 0.1), "rejete")
+    def test_pertinence_aux_seuils(self):
+        self.assertEqual(R.pertinence(R.SEUIL_AFFICHAGE), "pertinent")
+        self.assertEqual(R.pertinence(R.SEUIL_AFFICHAGE - 0.1), "a_verifier")
+        self.assertEqual(R.pertinence(R.SEUIL_CANDIDAT), "a_verifier")
+        self.assertEqual(R.pertinence(R.SEUIL_CANDIDAT - 0.1), "rejete")
 
     def test_fait_divers_ne_passe_pas_le_seuil(self):
         e = ev(code="190", Actor1Type1Code="COP", ActionGeo_Type="3", NumArticles="1")
-        self.assertEqual(R.statut(R.score(e, 0)[0]), "rejete")
+        self.assertEqual(R.pertinence(R.score(e, 0)[0]), "rejete")
 
 
 class TestZone(unittest.TestCase):
