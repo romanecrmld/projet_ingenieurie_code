@@ -33,7 +33,7 @@ def decisions(dossier):
     for e in propres:
         if R.compte_pour_zone(e):
             zones[R.cle_zone(e)].add(e["DATEADDED"][:8])
-    part = {k: len(v) / max(len(jours), 1) for k, v in zones.items()}
+    part = R.parts_zone(zones, jours)
     lignes = []
     for e in propres:
         if "lieu_motif" not in e:

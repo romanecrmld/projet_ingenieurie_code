@@ -78,7 +78,7 @@ def foyers(dossier):
     for e in propres:
         if R.compte_pour_zone(e):
             zones[R.cle_zone(e)].add(e["DATEADDED"][:8])
-    part = {k: len(v) / max(len(jours), 1) for k, v in zones.items()}
+    part = R.parts_zone(zones, jours)
 
     groupes = defaultdict(list)
     for e in propres:

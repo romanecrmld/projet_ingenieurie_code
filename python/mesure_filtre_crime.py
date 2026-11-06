@@ -45,7 +45,7 @@ def sur_evenements(cand):
     for e in propres:
         if R.compte_pour_zone(e):
             zones[R.cle_zone(e)].add(e["DATEADDED"][:8])
-    part = {k: len(v) / max(len(jours), 1) for k, v in zones.items()}
+    part = R.parts_zone(zones, jours)
     affiches = sum(1 for e in propres if R.score(e, part.get(R.cle_zone(e), 0))[0] >= R.SEUIL_CORROBORE)
     return ecartes, len(propres), affiches
 

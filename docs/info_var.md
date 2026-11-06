@@ -416,7 +416,7 @@ Avant le score, trois filtres stricts écartent les cas évidents, puis les év�
 | **Couverture** | 20 | 34 `NumArticles`, puis table Mentions | Au début : `min(log(1 + articles) / log(11), 1)`, soit 1 à partir de 10 articles. Avec la table Mentions : `min(sources distinctes en 48 h / 5, 1)` |
 | **Importance dans l'article** | 10 | Plus tard : `Confidence` (Mentions) | **0,5 pour tous** : `IsRootEvent` ne distingue pas les conflits (voir [analyse_gdelt.md](analyse_gdelt.md)). Avec Mentions : confiance moyenne / 100 |
 | **Précision du lieu** | 10 | 52 `ActionGeo_Type` | 1 pour une ville hors US (4), 0,6 pour une région hors US (5), 0,5 pour le centre d'un pays (1), **0 pour un état ou une ville des États-Unis (2, 3)**, surtout des faits divers |
-| **Zone de conflit actif** | 10 | 54, 55, historique 30 jours | Part des 30 derniers jours où la région (`ADM1`) a eu au moins un **combat net** : acteur armé avec un code de conflit ou 190, ou deux pays avec un code de conflit (pas 190) ; ville ou région précise, hors États-Unis. Zone active au-delà de 30 % des jours |
+| **Zone de conflit actif** | 10 | 54, 55, historique 30 jours | Part des `JOURS_FENETRE_ZONE` (9, cible 30) derniers jours, dénominateur fixe (06/11/2026, voir [reprise/FENETRE_ZONE.md](../reprise/FENETRE_ZONE.md)), où la région (`ADM1`) a eu au moins un **combat net** : acteur armé avec un code de conflit ou 190, ou deux pays avec un code de conflit (pas 190) ; ville ou région précise, hors États-Unis. Zone active au-delà de 30 % des jours |
 | **Malus d'ancienneté** | −15 | 2 `Day`, 60 `DATEADDED` | −15 si l'écart dépasse 7 jours **et** que la zone n'est pas active, sinon 0 |
 
 **Exclues du score :**

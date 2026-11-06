@@ -164,7 +164,7 @@ def analyser(mode, dossier, sortie):
         if R.compte_pour_zone(e):
             zone_jours[R.cle_zone(e)].add(e["DATEADDED"][:8])
     nb_jours = max(len(jours), 1)
-    part_zone = {k: len(v) / nb_jours for k, v in zone_jours.items()}
+    part_zone = R.parts_zone(zone_jours, jours)
     if mode == "mensuel":           # jours non consécutifs : la persistance n'a pas de sens
         part_zone = {}
     notes = [(R.score(e, part_zone.get(R.cle_zone(e), 0))[0], e) for e in filtre]

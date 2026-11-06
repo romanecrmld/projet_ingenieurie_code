@@ -103,6 +103,39 @@ def compte_pour_zone(e):
     return code_ok and e["ActionGeo_CountryCode"] != "US" and e["ActionGeo_Type"] in ("4", "5")
 
 
+JOURS_FENETRE_ZONE = 9           # fenêtre FIXE de la persistance des zones (jours), indépendante du lot analysé
+ZONE_FENETRE_FIXE = True         # coupé = ancien calcul (jours du lot analysé au dénominateur), pour les mesures
+
+
+def parts_zone(zone_jours, jours_corpus, historique=None):
+    """Part des jours de la fenêtre où chaque zone a eu un combat net (point 3.1 de reprise/FRAGILITES.md).
+
+    zone_jours   : {zone: ensemble de jours 'AAAAMMJJ'} tiré du lot analysé (voir compte_pour_zone)
+    jours_corpus : jours 'AAAAMMJJ' présents dans le lot analysé (sert à trouver le dernier jour)
+    historique   : {zone: ensemble de jours} déjà connus (lots précédents) ; fusionné au lot
+
+    Fenêtre fixe : les JOURS_FENETRE_ZONE derniers jours, dénominateur constant. Le score d'un même évènement
+    ne dépend donc plus de la taille du lot : un lot de 15 minutes (un seul jour) donne au mieux 1/9, et non 1.
+    Sans historique, un lot court ne peut pas déclarer une zone « active » : l'historique manque, ce que le score
+    ne peut pas deviner. Avec ZONE_FENETRE_FIXE coupé : ancien calcul (dénominateur = jours du lot).
+    """
+    if not ZONE_FENETRE_FIXE:
+        return {k: len(v) / max(len(jours_corpus), 1) for k, v in zone_jours.items()}
+    from datetime import date, timedelta
+    tous = set(jours_corpus)
+    for v in zone_jours.values():
+        tous |= set(v)
+    if not tous:
+        return {}
+    d = max(tous)
+    debut = (date(int(d[:4]), int(d[4:6]), int(d[6:8])) - timedelta(days=JOURS_FENETRE_ZONE - 1)).strftime("%Y%m%d")
+    zones = {}
+    for k in set(zone_jours) | set(historique or {}):
+        jours = set(zone_jours.get(k, ())) | set((historique or {}).get(k, ()))
+        zones[k] = sum(1 for j in jours if debut <= j <= d) / JOURS_FENETRE_ZONE
+    return zones
+
+
 def ecart_jours(e):
     """Jours entre la date supposée des faits et la détection (None si date invalide)."""
     try:

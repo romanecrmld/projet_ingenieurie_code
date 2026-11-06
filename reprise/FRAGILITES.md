@@ -16,13 +16,13 @@ Légende :
 | 1b | La relocalisation déplace trop (faits réellement aux États-Unis, fausses alertes), centres de pays arbitraires | Haute | Relocalisation | **Partiel** : déplacements corrigés ([RELOCALISATION.md](RELOCALISATION.md)), centres et limite de 500 lieux non traités |
 | 2 | Filtre « criminalité locale » : recherche par fragments de mots, il retire de vrais conflits (gangs en Haïti, enlèvements au Nigeria) | Haute | Filtres | **Corrigé** (2.1, [FILTRE_CRIME.md](FILTRE_CRIME.md)) ; 2.2 (mots de conflit) non traité |
 | 3 | Le seuil de 50 a été réglé et évalué sur le même échantillon de 100 (19 pertinents) | Haute | Calibrage | Non traité |
-| 4 | La composante « zone » dépend de la taille de la fenêtre : inutilisable telle quelle sur 15 minutes de données | Haute | Score | Non traité |
+| 4 | La composante « zone » dépend de la taille de la fenêtre : inutilisable telle quelle sur 15 minutes de données | Haute | Score | **Partiel** : fenêtre fixe de 9 jours ([FENETRE_ZONE.md](FENETRE_ZONE.md)), l'historique persisté manque |
 | 5 | Les statuts `corrobore` / `non_verifie` ne correspondent pas à la définition du cahier des charges | Moyenne | Score | Non traité |
 | 6 | Un foyer = une région, pas un conflit ; faux positifs (Toronto, Pékin, Séoul) | Moyenne | Synthèse | Non traité |
 | 7 | Tout repose sur l'adresse de l'article (titre tiré de l'URL) | Moyenne | Filtres, synthèse | **Nouveau** : A1 et la seconde chance en dépendent aussi (voir 10) |
 | 8 | Les conflits mal couverts par GDELT sont absents, sans solution à ce jour | Haute | Données | Non traité |
 | 9 | Prototype : pas de portabilité Linux (`open`), pas d'échappement HTML, pas de verrou | Moyenne | Prototype | Non traité |
-| 10 | Aucun test automatisé, `data/` non versionné | Moyenne | Méthode | **Partiel** : 25 tests unitaires (table des pays, relocalisation), rien sur les filtres, le score ni les scripts bash ; `data/` toujours non versionné |
+| 10 | Aucun test automatisé, `data/` non versionné | Moyenne | Méthode | **Partiel** : 39 tests unitaires (table des pays, relocalisation, filtre crime, fenêtre des zones), rien sur le score lui-même, le score ni les scripts bash ; `data/` toujours non versionné |
 | 11 | Fragilités propres aux corrections de la branche | Moyenne | Relocalisation | **Nouveau** : voir section 10 |
 
 ---
@@ -105,7 +105,9 @@ Le filtre rate donc des faits divers, et en retire des vrais conflits : les deux
 
 ## 3. Score
 
-### 3.1 Composante « zone » dépendante de la fenêtre [Lecture, confirmé par le code]
+### 3.1 Composante « zone » dépendante de la fenêtre [Vérifié ; partiellement corrigé sur la branche `modification-safa`, voir [FENETRE_ZONE.md](FENETRE_ZONE.md)]
+
+> **Correction du 06/11/2026** : une seule fonction `parts_zone` (six scripts la recopiaient) avec un dénominateur fixe de 9 jours et une fenêtre glissante. Sur un lot d'un jour, plus aucune région n'est « active » à tort (13 sur 13 avant, 0 sur 13 maintenant). **Non résolu** : le score d'un même événement ne devient pas plus stable (écart moyen 1,28 → 1,41 point) ; il faut un historique persisté, dont seul le paramètre existe. Coût mesuré : voir section 10.9. Le texte ci-dessous décrit l'état **avant** correction.
 
 `part_zone` = jours où la zone a eu un combat net ÷ jours de la fenêtre. Dans `synthese.py` et `evaluer_calibrage.py`, la fenêtre est celle du corpus passé en argument.
 
@@ -255,13 +257,23 @@ Voir [FILTRE_CRIME.md](FILTRE_CRIME.md).
 - **Le point 2.2 reste ouvert** : `couple-charged-with-theft` et `man-arrested-after-crisis-talks` passent le filtre.
 - **Chiffres de [RELOCALISATION.md](RELOCALISATION.md) légèrement dépassés** : établis avec l'ancien filtre (30 événements de plus passent maintenant).
 
+### 10.9 Fenêtre fixe des zones : ce qu'elle corrige et ce qu'elle laisse [Vérifié]
+
+Voir [FENETRE_ZONE.md](FENETRE_ZONE.md).
+
+- **Un lot court sous-estime maintenant la persistance** au lieu de la surestimer : sans historique, la part d'une zone sur un lot de 15 minutes vaut au plus 1/9 (0,11), sous le seuil de 0,3. La composante « zone » est alors presque nulle et le malus d'ancienneté s'applique aux événements anciens de zones pourtant actives.
+- **Pas de stockage de l'historique** : le paramètre `historique` existe et est testé, mais aucun fichier ne le conserve entre deux lots. C'est la condition pour que le correctif serve en production.
+- **Le score d'un même événement ne devient pas stable** (lot de 1 jour contre corpus complet : écart moyen 1,41 point, 14 événements sur 458 changent de côté du seuil, contre 4 avant). Seul l'artefact « tout est actif » est supprimé.
+- **Un événement de l'échantillon est perdu** : rappel 74 % → 68 %, précision 54 % → 52 % (sur 19 pertinents, mesure fragile). Sa zone n'avait de combat que le premier jour du corpus de 10 jours, désormais hors de la fenêtre de 9.
+- **Seuil de 0,3 et seuil d'affichage de 50 non recalibrés** avec le nouveau calcul.
+
 ## 9. Ordre de correction conseillé
 
 1. ~~Corriger `ref/pays.csv` (§1.1)~~ **fait sur la branche** ; relocalisation (§1.2) : déplacements corrigés, centres et limite de 500 lieux restent à faire. Autres étapes ci-dessous : non faites.
 1. (historique) Corriger `ref/pays.csv` (§1.1) : exclure les codes non-pays, retester la relocalisation. Petit chantier, effet direct sur les cartes.
 2. ~~Rendre les expressions de `regles.py` robustes (§2.1)~~ **fait pour 2.1** ; reste le §2.2 (mots de conflit en fragments)
 2. (historique) Rendre les expressions de `regles.py` robustes (§2.1, §2.2) : limites de mots, retrait de `gang`/`kidnap`/`cartel` quand le lieu est dans une zone de conflit, test sur une liste d'URL.
-3. Fixer ce que veut dire une « zone active » dans le pipeline (§3.1) : fenêtre de 30 jours persistée sur disque, au lieu du corpus du moment.
+3. Fixer ce que veut dire une « zone active » dans le pipeline (§3.1) : **fait en partie** (fenêtre fixe de 9 jours) ; reste l'historique de 30 jours persisté sur disque et le recalibrage du seuil.
 4. Renommer les statuts ou les calculer comme prévu (§3.3) avant d'écrire l'interface.
 5. Classer un deuxième échantillon de 100 événements tirés **à une autre date**, **sans** modifier les règles avant de mesurer (§4.1).
 6. Écrire quelques tests (`regles.py` sur une dizaine d'URL et d'événements, `bash -n` sur les scripts).

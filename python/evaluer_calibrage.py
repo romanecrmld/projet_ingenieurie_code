@@ -52,7 +52,7 @@ def parts_zone(dossier):
                     jours.add(e["DATEADDED"][:8])
                     if R.compte_pour_zone(e):
                         zones[R.cle_zone(e)].add(e["DATEADDED"][:8])
-    return {k: len(v) / max(len(jours), 1) for k, v in zones.items()}
+    return R.parts_zone(zones, jours)
 
 
 ZONES = {}
