@@ -15,6 +15,7 @@ from pathlib import Path
 
 RACINE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RACINE / "python"))
+sys.path.insert(0, str(RACINE / "tests"))
 import carte_donnees as C                  # noqa: E402
 from test_scripts import ligne_gdelt       # noqa: E402
 
