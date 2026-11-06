@@ -23,3 +23,4 @@ Une ligne par décision qui change ce que la carte affiche, avec la mesure qui l
 | 06/11 | Catégorie « deux pays » 0,7 → 0,4 ; seuil d'affichage 50 → 60 | Réglage : F1 0,36 → 0,42 ; test (une mesure) : précision 22 → 45 %, rappel 66 → 59 % ; le premier échantillon ne confirme pas | [SCORE.md](SCORE.md) |
 | 06/11 | Règle « part de combat ≥ 0,3 » pour les foyers **non retenue** | Bonne sur une semaine, retire Kharkiv sur l'autre | [FOYERS.md](FOYERS.md) |
 | 06/11 | Carte : HTML statique `site/` alimenté par `carte_donnees.py`, sans Streamlit | Choix de l'utilisatrice | [CARTE.md](CARTE.md) |
+| 06/11 | ACLED/UCDP : constat que toute l'API demande une inscription ou un e-mail ; UCDP existe en fichier sans jeton (un mois de retard) ; décision en attente | Appel de l'API UCDP : « API token required » ; CSV candidate téléchargé, 16 633 lignes jusqu'au 30/09 | [FRAGILITES.md](FRAGILITES.md), 10.12 |

@@ -17,13 +17,13 @@ Légende :
 | 2 | Filtre « criminalité locale » : recherche par fragments de mots, il retire de vrais conflits (gangs en Haïti, enlèvements au Nigeria) | Haute | Filtres | **Corrigé** (2.1 et 2.2, [FILTRE_CRIME.md](FILTRE_CRIME.md)) |
 | 3 | Le seuil de 50 a été réglé et évalué sur le même échantillon de 100 (19 pertinents) | Haute | Calibrage | **Partiel** : intervalles, deux échantillons de validation, recalibrage réglé sur l'un et mesuré une fois sur l'autre (seuil 60, précision 22 → 45 %) ([VALIDATION.md](VALIDATION.md), [SCORE.md](SCORE.md)) ; étiquettes de Claude seulement, 13 à 14 pertinents |
 | 4 | La composante « zone » dépend de la taille de la fenêtre : inutilisable telle quelle sur 15 minutes de données | Haute | Score | **Corrigé** : fenêtre fixe et historique persisté sur 30 jours, utilisé par la carte ([FENETRE_ZONE.md](FENETRE_ZONE.md)) ; fenêtre de 30 jours pour le score non calibrée |
-| 5 | Les statuts `corrobore` / `non_verifie` ne correspondent pas à la définition du cahier des charges | Moyenne | Score | **Corrigé** : score → `pertinence` ; `corrobore` = 3 sources en 48 h ; `confirme` codé (API ACLED/UCDP) mais **sans jeton**, jamais exécuté ([STATUTS.md](STATUTS.md)) |
+| 5 | Les statuts `corrobore` / `non_verifie` ne correspondent pas à la définition du cahier des charges | Moyenne | Score | **Corrigé** : score → `pertinence` ; `corrobore` = 3 sources en 48 h ; `confirme` codé (API ACLED/UCDP) mais **sans jeton**, jamais exécuté, accès non obtenu (10.12) ([STATUTS.md](STATUTS.md)) |
 | 6 | Un foyer = une région, pas un conflit ; faux positifs (Toronto, Pékin, Séoul) | Moyenne | Synthèse | **Partiel** : nom, doublons, dates, indicateurs, LLM robuste ([FOYERS.md](FOYERS.md)) ; faux positifs toujours là, conflits nommés non faits |
 | 7 | Tout repose sur l'adresse de l'article (titre tiré de l'URL) | Moyenne | Filtres, synthèse | **Non traité** (limite de fond) : A1 ne lit plus le nom du site ; lire les pages demanderait un téléchargement par article |
-| 8 | Les conflits mal couverts par GDELT sont absents, sans solution à ce jour | Haute | Données | **Partiel** : couche « absents de GDELT » sur la carte, par les API ACLED/UCDP ; **en attente de jetons** ([STATUTS.md](STATUTS.md)) |
+| 8 | Les conflits mal couverts par GDELT sont absents, sans solution à ce jour | Haute | Données | **Partiel** : couche « absents de GDELT » sur la carte, par les API ACLED/UCDP ; **bloqué par l'accès** : toutes les API demandent une inscription ou un e-mail (10.12) ; UCDP existe aussi en fichier sans jeton, avec un mois de retard ([STATUTS.md](STATUTS.md)) |
 | 9 | Prototype : pas de portabilité Linux (`open`), pas d'échappement HTML, pas de verrou | Moyenne | Prototype | **Corrigé** : site statique sécurisé, données par `carte_donnees.py`, verrou, portabilité, déploiement nginx/systemd ([CARTE.md](CARTE.md)) ; JavaScript non exécuté dans un navigateur |
 | 10 | Aucun test automatisé, `data/` non versionné | Moyenne | Méthode | **Partiel** : 104 tests ([TESTS.md](TESTS.md)), intégration continue écrite (pas encore exécutée), manifestes SHA-256 des corpus, lecture commune ([DONNEES.md](DONNEES.md)) ; les zips eux-mêmes ne sont pas archivés |
-| 11 | Fragilités propres aux corrections de la branche | Moyenne | Toutes | **Nouveau** : voir section 10 (10.11 pour celles du 06/11) |
+| 11 | Fragilités propres aux corrections de la branche | Moyenne | Toutes | **Nouveau** : voir section 10 (10.11 et 10.12 pour celles du 06/11) |
 
 ---
 
@@ -327,6 +327,23 @@ Voir [VALIDATION.md](VALIDATION.md).
 - **`creer_carte.sh` et `carte.html` supprimés** : quiconque suit l'ancien README sur la branche principale ne les trouvera plus sur cette branche (ils restent dans l'historique git).
 - **Seconde chance gardée malgré un déplacement inutile sur deux** sur la semaine du 13 au 19/10.
 
+### 10.12 Accès aux données de référence (ACLED, UCDP) [Vérifié le 06/11/2026]
+
+Constat : **aucune source de référence n'est utilisable sans démarche personnelle**, alors que le cahier des charges comptait sur elles pour le statut `confirme` et pour les conflits mal couverts par GDELT (fragilités 5 et 8).
+
+| Source | Accès par API | Coût | Sans démarche |
+|---|---|---|---|
+| UCDP (API GED) | Jeton obligatoire depuis février 2026 (« API token required »), demandé **par e-mail** au responsable de l'API en décrivant le projet ; délai annoncé par un tiers : 3 à 5 jours ouvrés (non confirmé) | Gratuit | **Oui, par fichier** : CSV téléchargeable directement (jeu « candidate », 16 633 évènements du 01/01 au 30/09/2026, 13 Mo) |
+| ACLED | Inscription obligatoire (« authentication required ») ; accès API pour les universitaires : « sur demande » selon la documentation officielle, réservé à certains paliers selon un site tiers (non tranché) | Gratuit pour l'usage académique non commercial | Non |
+| GDELT | Aucun accès à demander | Gratuit | Oui |
+
+Conséquences :
+- **Le statut `confirme` et la couche « absents de GDELT » sont vides tant qu'aucun jeton n'est obtenu.** Les deux clients sont codés, jamais exécutés contre une vraie API, et leurs noms de champs sont à vérifier au premier appel.
+- **Contrainte pour le projet** : une démarche par e-mail (délai d'attente inconnu) sur le chemin critique d'une échéance mi-décembre. À lancer tôt.
+- **Alternative sans jeton, non codée** : le CSV UCDP « candidate ». Il est mis à jour une fois par mois, avec **un mois de retard** (le fichier du 06/11 s'arrête au 30/09) et un nom de fichier qui change à chaque version. Il peut alimenter la couche « absents de GDELT » (conflits installés), **pas** confirmer un évènement récent : le statut `confirme` serait presque toujours absent sur la carte du jour.
+- **Licence ACLED** : citer la source, ne pas redistribuer les données brutes ; `data/references.json` reste hors de git.
+- **Le choix « API seulement » pris avec l'utilisatrice** ne tient plus tel quel : il suppose un jeton. Décision à reprendre (fichier UCDP sans jeton, ou attente du jeton).
+
 ## 9. Ordre de correction conseillé
 
 > **État au 06/11/2026** : les étapes 1 à 7 sont faites sur la branche, avec les limites dites dans chaque compte rendu. Ce qui reste à faire est listé en fin de section.
@@ -342,7 +359,7 @@ Voir [VALIDATION.md](VALIDATION.md).
 7. ~~Échapper le HTML du prototype ou passer directement à Streamlit (§7)~~ **fait** en HTML statique, sans Streamlit (choix de l'utilisatrice).
 
 **Reste à faire (06/11/2026)** :
-- obtenir un jeton UCDP et/ou un compte ACLED, puis lancer `python/references.py` une première fois et vérifier les champs ;
+- **écrire à l'UCDP pour obtenir un jeton** (modèle d'e-mail dans la documentation de l'API) et/ou demander l'accès API à ACLED, puis lancer `python/references.py` une première fois et vérifier les champs ; ou décider de coder la source par fichier UCDP (10.12) ;
 - ouvrir la carte dans un navigateur (`bash lancer.sh`) et vérifier les popups ;
 - annotation humaine d'un échantillon de validation (au moins la colonne `annotateur1`), pour confirmer ou corriger le seuil 60 ;
 - conflits nommés (`ref/conflits.csv`, étape 4 du cahier des charges) pour que les foyers deviennent des conflits ;

@@ -54,6 +54,7 @@ Un tiers des évènements affichés (533 sur 1 731) sont corroborés. Le cahier 
 
 ## 4. Limites
 
+- **Accès par démarche personnelle** (vérifié le 06/11/2026, voir [FRAGILITES.md](FRAGILITES.md), 10.12) : UCDP demande un jeton par e-mail, ACLED une inscription. UCDP publie aussi un CSV téléchargeable sans jeton, mais avec un mois de retard : il ne confirmerait pas les évènements récents. Source par fichier non codée.
 - **Pas encore de jeton** : le 06/11/2026, UCDP répond « API token required » et ACLED « authentication required ». Les deux clients sont testés avec des réponses simulées (8 tests), **jamais contre les vraies API**. Les noms de champs suivent les documentations publiques, à vérifier au premier appel réel.
 - **`UCDP_VERSION`** : le numéro de version du jeu « candidate » change chaque mois ; il faut le relever sur le site de l'UCDP.
 - **Sources pas vraiment indépendantes** : une dépêche AP ou Reuters reprise par trois journaux compte pour trois sources. Rien ne le détecte.
