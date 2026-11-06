@@ -1,0 +1,36 @@
+# Lance l'application : docker compose up --build -d   (ou ./deploy.sh docker)
+services:
+  app:
+    build: .
+    image: carte-conflits
+    container_name: carte-conflits
+    ports:
+      - "${PORT:-8080}:8080"            # port de l'hôte : PORT=8081 docker compose up
+    environment:
+      HEURES: "${HEURES:-24}"
+      HEURES_INITIALE: "${HEURES_INITIALE:-3}"
+      SANS_DONNEES: "${SANS_DONNEES:-0}"
+      # Accès facultatifs aux données de référence (voir deploiement/DEPLOIEMENT.md), jamais écrits dans l'image :
+      UCDP_TOKEN: "${UCDP_TOKEN:-}"
+      UCDP_VERSION: "${UCDP_VERSION:-}"
+      ACLED_EMAIL: "${ACLED_EMAIL:-}"
+      ACLED_PASSWORD: "${ACLED_PASSWORD:-}"
+    volumes:
+      - donnees:/app/donnees             # fichiers GDELT téléchargés (évite de tout retélécharger au redémarrage)
+      - data:/app/data                   # données calculées et historique des zones
+    init: true                           # arrêt propre des processus fils
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8080/sante', timeout=3).status == 200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+
+volumes:
+  donnees:
+  data:

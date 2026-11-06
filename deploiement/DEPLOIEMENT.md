@@ -1,11 +1,12 @@
 # Déployer la carte des conflits
 
-La carte est un **site statique** (`site/`) dont les données (`site/conflits.json`) sont recalculées toutes les 15 minutes par `maj.sh`. Il suffit donc d'un serveur web qui sert `site/` et d'un minuteur qui lance `maj.sh`. Aucune base de données, aucune dépendance Python externe.
+L'interface est un **site statique** (`site/`) dont les données (`data/app/conflits.json`) sont recalculées toutes les 15 minutes par `maj.sh`. Trois façons de le servir : le conteneur Docker (`./deploy.sh docker`, le plus simple), le serveur Python du dépôt (`python/serveur.py`, c'est ce que fait `./deploy.sh local`), ou nginx devant les fichiers (ci-dessous). Aucune base de données, aucune dépendance Python externe.
 
 ## En local
 
 ```bash
-bash lancer.sh          # mise à jour en boucle + serveur sur http://127.0.0.1:8000/
+./deploy.sh             # Docker si possible, sinon environnement virtuel ; http://localhost:8080/
+./deploy.sh local --smoke   # vérifie que tout démarre puis s'arrête
 ```
 
 ## Sur un serveur Linux (nginx + systemd)

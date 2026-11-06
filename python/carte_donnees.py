@@ -80,6 +80,8 @@ def preparer(evenements, historique=None, references=None):
         sortie.append({
             "id": e["GlobalEventID"], "date": e["Day"], "detection": e["DATEADDED"], "code": e["EventCode"],
             "lieu": e["ActionGeo_FullName"], "lat": float(e["ActionGeo_Lat"]), "lon": float(e["ActionGeo_Long"]),
+            "pays": e["ActionGeo_CountryCode"],
+            "pays_nom": e["ActionGeo_FullName"].split(",")[-1].strip() or e["ActionGeo_CountryCode"],
             "titre": titre_url(e["SOURCEURL"]) or "", "source": e["SOURCEURL"], "domaine": V.domaine_source(e["SOURCEURL"]),
             "score": score, "pertinence": pert, "statut": s["statut"], "sources_48h": s["sources_48h"],
             "reference": s["reference"], "acteurs": " / ".join(x for x in (e["Actor1Name"], e["Actor2Name"]) if x),

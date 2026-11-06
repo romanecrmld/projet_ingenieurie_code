@@ -17,8 +17,8 @@ RACINE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RACINE / "python"))
 from gdelt_schema import COLONNES_EVENTS  # noqa: E402
 
-SCRIPTS_BASH = sorted(list(RACINE.glob("*.sh")) + list((RACINE / "scripts").glob("*.sh")))
-SCRIPTS_PYTHON = sorted((RACINE / "python").glob("*.py"))
+SCRIPTS_BASH = sorted(list(RACINE.glob("*.sh")) + list((RACINE / "scripts").glob("*.sh")) + list((RACINE / "docker").glob("*.sh")))
+SCRIPTS_PYTHON = sorted(list((RACINE / "python").glob("*.py")) + list((RACINE / "app").glob("*.py")))
 
 
 def ligne_gdelt(identifiant, url, code="190", jour="20261105", **champs):

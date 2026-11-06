@@ -1,2 +1,4 @@
-# Aucune dépendance externe : le projet n'utilise que la bibliothèque standard de Python (3.10 ou plus récent).
-# Testé avec Python 3.11 (local) ; l'intégration continue teste 3.10, 3.11 et 3.12 (.github/workflows/tests.yml).
+# Dépendances de l'application : AUCUNE. L'interface est une page HTML servie par python/serveur.py, et tout le code
+# Python n'utilise que la bibliothèque standard (Python 3.10 ou plus récent).
+# Ce fichier existe pour que `pip install -r requirements.txt` fonctionne partout ; deploy.sh l'exécute dans .venv.
+# Si une dépendance est ajoutée un jour, la fixer ici (exemple : nom==1.2.3) : deploy.sh la réinstallera automatiquement.

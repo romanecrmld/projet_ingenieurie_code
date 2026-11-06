@@ -1,0 +1,18 @@
+# Contexte de construction de l'image : on n'y met que ce qui sert à l'exécution
+.git
+.github
+.venv
+**/__pycache__
+**/*.pyc
+data
+donnees
+site/conflits.json
+site/absents.json
+tests
+calibrage
+reprise
+docs
+deploiement
+*.md
+.env
+.claude

@@ -11,52 +11,42 @@ Une corrélation ne prouve pas une causalité : la présence de cobalt dans une 
 
 **Étape en cours : couche 1 (conflits seuls).** L'application affiche des événements de conflit **vérifiés**, toujours actifs et sans faits divers. Ils apparaissent en icônes colorées selon leur code CAMEO, avec des filtres temporels et un lien vers l'article source.
 
-> **État actuel (branche `modification-safa`, 06/11/2026).** La carte (`lancer.sh`, `maj.sh`, `site/`) affiche les conflits des dernières 24 h à partir de [GDELT](https://www.gdeltproject.org/), une base mondiale d'événements tirés de la presse, **après toutes les règles de nettoyage** (`python/carte_donnees.py`) : filtres, relocalisation, score de pertinence, statut de validation. Elle reste en HTML statique (pas de Streamlit) et se déploie avec nginx et systemd ([deploiement/DEPLOIEMENT.md](deploiement/DEPLOIEMENT.md)). Les corrections et leurs mesures sont dans [reprise/](reprise/), à commencer par [reprise/FRAGILITES.md](reprise/FRAGILITES.md) et [reprise/JOURNAL_DECISIONS.md](reprise/JOURNAL_DECISIONS.md).
+> **État actuel (branche `deploiement-html`, 06/11/2026).** L'interface est une **page HTML** (`site/`, carte Leaflet) servie par un petit serveur Python (`python/serveur.py`, bibliothèque standard seulement), alimentée toutes les 15 minutes par les conflits de [GDELT](https://www.gdeltproject.org/) **après toutes les règles de nettoyage** (`python/mise_a_jour.py` puis `python/carte_donnees.py`) : filtres, relocalisation, score de pertinence, statut de validation. Pas de Streamlit. Les corrections et leurs mesures sont dans [reprise/](reprise/), à commencer par [reprise/FRAGILITES.md](reprise/FRAGILITES.md) et [reprise/JOURNAL_DECISIONS.md](reprise/JOURNAL_DECISIONS.md).
 
 ## Prérequis
 
-- macOS, Linux, ou Windows avec Git Bash, avec `bash`
-- Python 3.10 ou plus récent (bibliothèque standard seulement, voir `requirements.txt`) et `curl`
-- Une connexion internet, pour la carte, les images satellite et les données GDELT
+- Linux, macOS, ou Windows avec Git Bash (ou WSL), avec `bash`
+- **Soit** Docker (démon lancé), **soit** Python 3.10 ou plus récent avec le module `venv`
+- Une connexion internet : données GDELT, fond de carte, bibliothèque Leaflet
+- Aucune dépendance Python à installer (`requirements.txt` ne contient aucune bibliothèque externe)
 - Optionnel : identifiants ACLED et/ou UCDP dans l'environnement, pour le statut « confirmé » ([reprise/STATUTS.md](reprise/STATUTS.md))
 
 ## Lancer l'application
 
-1. Ouvrir un Terminal et aller dans le dossier du projet :
-
-   ```bash
-   cd chemin/vers/projet
-   ```
-
-2. Lancer le script :
-
-   ```bash
-   bash lancer.sh
-   ```
-
-3. La carte s'ouvre automatiquement à l'adresse <http://127.0.0.1:8000/>.
-
-4. Pour arrêter l'application, faire **Ctrl+C** dans le Terminal.
-
-## Ce que fait `lancer.sh`
-
-1. **Mise à jour des données** : il lance `maj.sh` en arrière-plan. GDELT publie un fichier toutes les 15 minutes. Le script télécharge ceux des **dernières 24 heures** dans `donnees/` (avec un verrou et 3 essais au plus par fichier), supprime ceux qui sont trop vieux, puis lance `python/carte_donnees.py`, qui applique toutes les règles de `python/regles.py` et écrit `site/conflits.json`. Il recommence toutes les 15 minutes.
-
-   Au premier lancement, le téléchargement des 24 h prend environ une minute. La fenêtre se règle au lancement, par exemple : `HEURES=6 bash lancer.sh`.
-
-2. **Serveur local** : il démarre `python3 -m http.server` sur 127.0.0.1, en ne servant que le dossier `site/`.
-
-3. **Ouverture de la carte** : avec `open` (macOS), `xdg-open` (Linux) ou `start` (Windows). Chaque événement apparaît sous forme de point, coloré selon son statut (confirmé, corroboré, non vérifié). Des cases à cocher filtrent par statut et par pertinence. Un clic affiche le titre, le lieu, la date, les acteurs, le score, le nombre de sources et un lien vers l'article. La carte relit les données chaque minute.
-
-## Lancement manuel (sans `lancer.sh`)
-
 ```bash
-bash maj.sh &                                                    # mise à jour toutes les 15 min
-python3 -m http.server 8000 --bind 127.0.0.1 --directory site    # serveur local
-UNE_FOIS=1 bash maj.sh                                           # un seul passage (cron, systemd)
+git clone <dépôt> && cd <dépôt>
+./deploy.sh
 ```
 
-Ouvrir ensuite <http://127.0.0.1:8000/> dans un navigateur. Pour un serveur public : [deploiement/DEPLOIEMENT.md](deploiement/DEPLOIEMENT.md).
+Puis ouvrir <http://localhost:8080/>. `Ctrl+C` arrête tout.
+
+| Commande | Effet |
+|---|---|
+| `./deploy.sh` | Docker si le démon répond, sinon environnement virtuel local |
+| `./deploy.sh docker` | construit l'image, lance le conteneur |
+| `./deploy.sh local` | crée `.venv`, installe `requirements.txt`, lance le serveur |
+| `./deploy.sh stop` | arrête le conteneur |
+| `./deploy.sh local --smoke` | démarre, vérifie que l'application répond, s'arrête (code 0 si tout va bien) |
+| `PORT=8081 ./deploy.sh` | autre port |
+| `bash lancer.sh` | raccourci historique de `./deploy.sh local` |
+
+**Ce que fait `./deploy.sh local`** : cherche Python 3.10+, crée `.venv`, installe `requirements.txt` (seulement s'il a changé), télécharge les premières données (3 h, pour démarrer vite), lance la mise à jour complète (24 h) en arrière-plan toutes les 15 minutes, puis le serveur HTML, et attend qu'il réponde sur `/sante`.
+
+**Mise à jour des données** : `python/mise_a_jour.py` (lancé par `maj.sh`) télécharge les fichiers GDELT des 24 dernières heures (verrou, 3 essais au plus par fichier), applique les règles de `python/regles.py` et écrit `data/app/conflits.json`. Un passage seul : `UNE_FOIS=1 bash maj.sh`.
+
+**La page** : chaque événement est un point, coloré selon son statut (confirmé, corroboré, non vérifié). Des cases à cocher filtrent par statut et par pertinence. Un clic affiche le titre, le lieu, la date, les acteurs, le score, le nombre de sources et un lien vers l'article. La page relit les données chaque minute.
+
+Pour un serveur public (nginx, systemd) : [deploiement/DEPLOIEMENT.md](deploiement/DEPLOIEMENT.md).
 
 ## Organisation des fichiers
 
@@ -70,9 +60,11 @@ projet/
 │   ├── synthese_conflits.md      carte synthétique : foyers de conflit et résumés par LLM
 │   └── solutions-filtrage-donnees.md   premières pistes de filtrage
 │
-├── lancer.sh                     lance la carte en local en une commande
-├── maj.sh                        collecte GDELT + calcul des données de la carte (boucle ou UNE_FOIS=1)
-├── site/                         page servie au public : index.html, carte.js, style.css (+ conflits.json généré)
+├── deploy.sh                     déploiement en une commande (Docker ou environnement virtuel)
+├── Dockerfile, docker-compose.yml, .dockerignore, docker/entrypoint.sh   conteneur
+├── lancer.sh                     raccourci vers ./deploy.sh local
+├── maj.sh                        lance python/mise_a_jour.py (boucle de 15 min ou UNE_FOIS=1)
+├── site/                         l'interface HTML : index.html, carte.js, style.css
 ├── deploiement/                  nginx.conf, carte-maj.service, carte-maj.timer, DEPLOIEMENT.md
 ├── reprise/                      comptes rendus des corrections, fragilités, journal des décisions
 ├── requirements.txt, .python-version, .github/workflows/tests.yml
@@ -86,7 +78,9 @@ projet/
 │   ├── historique_zones.py       module : historique persisté des jours de combat par zone (30 jours)
 │   ├── references.py             clients des API ACLED et UCDP (identifiants dans l'environnement)
 │   ├── centres_pays.py           centres de pays de référence (API Wikidata) -> ref/centres_pays.csv
-│   ├── carte_donnees.py          données de la carte : site/conflits.json et site/absents.json
+│   ├── serveur.py                serveur HTTP de l'interface (bibliothèque standard, en-têtes de sécurité, /sante)
+│   ├── mise_a_jour.py            téléchargement GDELT (verrou, essais limités) puis calcul des données
+│   ├── carte_donnees.py          données de la carte : data/app/conflits.json et absents.json
 │   ├── recalibrer.py             recalibrage du score (réglage puis test unique)
 │   ├── manifeste.py              manifeste SHA-256 d'un corpus, et vérification
 │   ├── analyse_gdelt.py          analyse d'un dossier de fichiers GDELT → rapport Markdown
@@ -156,8 +150,9 @@ Ordre de lecture conseillé : README → SKILL → info_var → analyse_gdelt.
 
 | Fichier | Rôle |
 |---|---|
-| `lancer.sh` | Point d'entrée local : lance `maj.sh`, démarre le serveur (127.0.0.1, dossier `site/`), ouvre la carte. `Ctrl+C` arrête tout |
-| `maj.sh` | Télécharge les fichiers GDELT des dernières 24 h (verrou, essais limités) puis lance `python/carte_donnees.py` |
+| `deploy.sh` | Point d'entrée du déploiement (Docker ou `.venv`), voir plus haut |
+| `lancer.sh` | Raccourci vers `./deploy.sh local` |
+| `maj.sh` | Lance `python/mise_a_jour.py` toutes les 15 min (ou une fois avec `UNE_FOIS=1`) |
 | `site/index.html`, `site/carte.js`, `site/style.css` | Carte Leaflet : relit `conflits.json` chaque minute ; aucune donnée insérée comme HTML |
 | `deploiement/` | Exemples nginx et systemd pour un serveur public |
 
@@ -190,7 +185,7 @@ Les scripts d'analyse importent `gdelt_schema.py` et `regles.py` : il suffit de 
 
 | Emplacement | Contenu | Recréé par |
 |---|---|---|
-| `donnees/`, `site/conflits.json`, `site/absents.json` | Données de la carte | `maj.sh` |
+| `donnees/`, `data/app/conflits.json`, `data/app/absents.json` | Données de la carte | `maj.sh` |
 | `data/historique_zones.json` | Jours de combat par zone (30 jours) | `python/carte_donnees.py` |
 | `data/references.json` | Évènements ACLED/UCDP (licence : ne pas redistribuer) | `python/references.py` |
 | `data/analyse/validation2/` | Fichiers GDELT du 13 au 19/10 (échantillon de test) | `scripts/telecharger_echantillon.sh periode 20261013 20261019 validation2` |
@@ -218,8 +213,8 @@ python3 -m unittest discover -s tests                                      # 104
 
 ## Dépannage
 
-- **Le port 8000 est déjà utilisé** : changer `PORT=8000` dans `lancer.sh`, par exemple en `PORT=8080`.
-- **La carte est vide** : attendre le premier passage de `maj.sh` (environ une minute), puis vérifier que `site/conflits.json` existe. Si `maj.sh` dit qu'il tourne déjà, un autre passage est en cours (verrou `donnees/.verrou`, repris automatiquement après 2 h).
+- **Le port 8080 est déjà utilisé** : `PORT=8081 ./deploy.sh` (le script le détecte et le dit).
+- **La carte est vide** : attendre le premier passage de `maj.sh` (environ une minute), puis vérifier que `data/app/conflits.json` existe. Si `maj.sh` dit qu'il tourne déjà, un autre passage est en cours (verrou `donnees/.verrou`, repris automatiquement après 2 h).
 - **« échec du téléchargement »** : vérifier la connexion internet.
 
 ## Feuille de route

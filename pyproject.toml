@@ -1,0 +1,10 @@
+[project]
+name = "carte-des-conflits"
+version = "0.1.0"
+description = "Carte des conflits armés relevés dans la presse (GDELT) : interface HTML et traitement des données"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+# Aucune dépendance externe : bibliothèque standard seulement. Ce fichier décrit le projet (équivalent de requirements.txt).
+# Le code n'est pas un paquet à installer : il se lance avec ./deploy.sh ou python3 python/serveur.py.

@@ -1,0 +1,12 @@
+# Fins de ligne : les scripts et fichiers lus par Linux (Docker, bash) doivent rester en LF, même après un
+# git clone sous Windows (sinon « bad interpreter: /bin/bash^M » dans le conteneur).
+* text=auto
+*.sh text eol=lf
+Dockerfile text eol=lf
+docker-compose.yml text eol=lf
+.dockerignore text eol=lf
+*.py text eol=lf
+*.toml text eol=lf
+*.txt text eol=lf
+*.md text eol=lf
+*.zip binary

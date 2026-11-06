@@ -1,4 +1,4 @@
-# Intégration continue (fragilité 10) : les tests tournent à chaque envoi et à chaque demande de fusion.
+# Intégration continue : les tests tournent à chaque envoi et à chaque demande de fusion.
 name: tests
 on: [push, pull_request]
 jobs:
@@ -15,9 +15,16 @@ jobs:
       - name: Tests unitaires (bibliothèque standard seulement)
         run: python -m unittest discover -s tests -v
       - name: Syntaxe des scripts bash
-        run: for s in *.sh scripts/*.sh; do bash -n "$s"; done
-      - name: Un passage de mise à jour à blanc (sans réseau : dossier vide)
-        run: |
-          mkdir -p /tmp/vide
-          python python/carte_donnees.py /tmp/vide /tmp/site
-          test -s /tmp/site/conflits.json
+        run: for s in *.sh scripts/*.sh docker/*.sh; do bash -n "$s"; done
+      - name: Déploiement local de bout en bout (sans réseau vers GDELT)
+        run: ./deploy.sh local --smoke --sans-donnees
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construction de l'image et démarrage du conteneur
+        run: ./deploy.sh docker --smoke --sans-donnees
+      - name: Journaux du conteneur en cas d'échec
+        if: failure()
+        run: docker logs carte-conflits || true

@@ -1,5 +1,7 @@
 # Carte HTML déployable (fragilité 9)
 
+> **Mise à jour du 06/11/2026 (branche `deploiement-html`).** Le lancement et l'emplacement des données ont changé : `./deploy.sh` (port 8080), serveur `python/serveur.py`, données dans `data/app/` et non plus `site/`. Ce compte rendu décrit l'état précédent de l'interface ; le mode d'emploi à jour est dans le [README](../README.md) et [AVANCEMENT_DEPLOIEMENT.md](AVANCEMENT_DEPLOIEMENT.md).
+
 Branche `modification-safa`, travail du 6 novembre 2026. Choix de l'utilisatrice : **pas de Streamlit**, rester en HTML, mais de façon à pouvoir déployer correctement. Il traite le point 7 de [FRAGILITES.md](FRAGILITES.md) (prototype).
 
 ## 1. Avant / après
