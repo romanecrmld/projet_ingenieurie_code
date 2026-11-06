@@ -105,6 +105,8 @@ projet/
 │   └── CAMEO.country.txt, FIPS.country.txt   tables officielles GDELT (copies)
 ├── tests/
 │   ├── test_ref_pays.py          tests de la table des pays : python3 -m unittest discover -s tests
+│   ├── test_regles.py            tests du score, des acteurs, des filtres, des blogs et des titres
+│   ├── test_scripts.py           syntaxe des scripts bash, compilation Python, parcours complet sur données fabriquées
 │   ├── test_statistiques.py      tests des intervalles et du kappa
 │   ├── test_part_zone.py         tests de la fenêtre fixe de persistance des zones
 │   ├── test_filtre_crime.py      tests du filtre « criminalité locale » (mots entiers, zones de violence armée)

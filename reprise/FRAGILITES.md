@@ -22,7 +22,7 @@ Légende :
 | 7 | Tout repose sur l'adresse de l'article (titre tiré de l'URL) | Moyenne | Filtres, synthèse | **Nouveau** : A1 et la seconde chance en dépendent aussi (voir 10) |
 | 8 | Les conflits mal couverts par GDELT sont absents, sans solution à ce jour | Haute | Données | Non traité |
 | 9 | Prototype : pas de portabilité Linux (`open`), pas d'échappement HTML, pas de verrou | Moyenne | Prototype | Non traité |
-| 10 | Aucun test automatisé, `data/` non versionné | Moyenne | Méthode | **Partiel** : 45 tests unitaires (table des pays, relocalisation, filtre crime, fenêtre des zones, statistiques), rien sur le score lui-même, le score ni les scripts bash ; `data/` toujours non versionné |
+| 10 | Aucun test automatisé, `data/` non versionné | Moyenne | Méthode | **Partiel** : 76 tests ([TESTS.md](TESTS.md)) couvrant les règles, le score, la table des pays, la relocalisation, le filtre crime, la fenêtre des zones, les statistiques, la syntaxe des scripts bash et un parcours complet sur données fabriquées ; scripts bash non exécutés, pas d'intégration continue ; `data/` toujours non versionné |
 | 11 | Fragilités propres aux corrections de la branche | Moyenne | Relocalisation | **Nouveau** : voir section 10 |
 
 ---
@@ -201,7 +201,7 @@ Le filtre rate donc des faits divers, et en retire des vrais conflits : les deux
 
 ## 8. Méthode, reproductibilité et documentation
 
-- **Aucun test automatisé** (ni `pytest`, ni test de scripts bash). Les contrôles sont des exécutions manuelles et des tableaux dans la documentation.
+- **Tests automatisés : 76 depuis le 06/11/2026** (voir [TESTS.md](TESTS.md)), mais seulement avec `unittest`, sans intégration continue, et les scripts bash ne sont lus que par `bash -n`. Avant la branche : aucun test, les contrôles étaient des exécutions manuelles et des tableaux dans la documentation.
 - **`data/` n'est pas versionné** : les chiffres (4 369 événements, 558 foyers, 37 conflits, 56 %/79 %) ne sont rejouables qu'en retéléchargeant, et les fichiers actuels de GDELT ne seront plus ceux du 25/10 au 03/11 pour le calibrage (`data/calibrage/brut` est à retélécharger). Aucune version de données figée (hachage, liste de fichiers) n'est conservée.
 - **Pas de `requirements.txt` ni d'environnement** : le code n'utilise que la bibliothèque standard, mais la version de Python n'est pas fixée.
 - **Documentation volumineuse et redondante** : ~1 900 lignes dans `docs/`. Les mêmes chiffres apparaissent dans `README.md`, `SKILL.md`, `analyse_gdelt.md` et `synthese_conflits.md`. Une modification d'un chiffre demande de le corriger à quatre endroits ; des incohérences se sont déjà glissées (tableau corrigé, voir 4.4).
@@ -289,5 +289,5 @@ Voir [VALIDATION.md](VALIDATION.md).
 3. Fixer ce que veut dire une « zone active » dans le pipeline (§3.1) : **fait en partie** (fenêtre fixe de 9 jours) ; reste l'historique de 30 jours persisté sur disque et le recalibrage du seuil.
 4. Renommer les statuts ou les calculer comme prévu (§3.3) avant d'écrire l'interface.
 5. Classer un deuxième échantillon **à une autre date**, **sans** modifier les règles avant de mesurer (§4.1) : **tiré** (150 événements, règles gelées), reste à l'annoter (voir [VALIDATION.md](VALIDATION.md)).
-6. Écrire quelques tests (`regles.py` sur une dizaine d'URL et d'événements, `bash -n` sur les scripts).
+6. ~~Écrire quelques tests (`regles.py` sur une dizaine d'URL et d'événements, `bash -n` sur les scripts)~~ **fait** : 76 tests (voir [TESTS.md](TESTS.md)). Reste : exécuter les scripts bash, intégration continue.
 7. Échapper le HTML du prototype ou passer directement à Streamlit (§7).
