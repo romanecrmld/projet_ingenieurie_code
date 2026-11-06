@@ -109,7 +109,12 @@ Conclusion de cette étape : la jointure est **triviale et complète** (même ad
 - Mettre à jour [FRAGILITES.md](FRAGILITES.md) (statut de chaque ligne concernée), [JOURNAL_DECISIONS.md](JOURNAL_DECISIONS.md), [TESTS.md](TESTS.md), le README et `docs/info_var.md` (nouveaux champs).
 - **Livrable** : `reprise/GKG.md` (compte rendu final avec chiffres), tests, documents à jour.
 
-**Total estimé : environ 18 jours de travail**, à répartir sur les cinq semaines avant la mi-décembre. Les étapes 1 à 5 sont le cœur ; les étapes 8 à 10 sont les plus incertaines et peuvent être coupées.
+**Total : 19 jours-personne** (1+1+1+1+2+2+2+2+2+1+2+2). Ce que cela veut dire :
+- **Une « journée »** = une journée de travail d'une personne, soit 6 à 7 heures de travail concentré. Ce n'est ni du temps calendaire, ni mon temps d'exécution.
+- **Estimation à la louche**, par analogie avec le travail déjà fait sur ce projet. Elle n'a pas été mesurée. La première version de ce plan annonçait 18 jours par erreur d'addition.
+- **Mon temps d'exécution est plus court** : des étapes de cette taille ont demandé quelques dizaines de minutes dans les sessions précédentes.
+- **Le temps calendaire dépend surtout de la validation** : relire chaque étape, trancher les décisions de la section 7, télécharger environ 1,9 Go. Compter **trois à quatre semaines avec relectures**, ce qui tient avant la mi-décembre.
+- **L'incertitude est dans les étapes 5 à 10** : une étape peut s'arrêter en une heure (le signal n'aide pas) ou demander plusieurs essais. Les étapes 1 à 5 sont le cœur ; les étapes 8 à 10 sont les plus incertaines et peuvent être coupées.
 
 ## 5. Ce que je ne ferai pas
 
