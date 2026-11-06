@@ -13,7 +13,7 @@ Aucun test ne demande de données GDELT ni de réseau. Seule bibliothèque : `un
 | Fichier | Tests | Ce qui est vérifié |
 |---|---|---|
 | [test_regles.py](../tests/test_regles.py) (nouveau) | 27 | Cohérence des réglages (poids = 100, seuils ordonnés) ; `categorie_acteurs` (9 cas) ; filtre strict et `est_candidat` ; **score calculé à la main** (75 pour un acteur armé, code 190, 10 articles, ville hors États-Unis) ; zone, plafond de couverture, malus d'ancienneté, date invalide, bornes 0 à 100 ; `statut` aux seuils ; `compte_pour_zone` ; `est_blog` ; `titre_url` ; `lire_ligne` (61 colonnes, format inattendu) ; `nettoyer` |
-| [test_scripts.py](../tests/test_scripts.py) (nouveau) | 5 | `bash -n` sur les 4 scripts bash ; compilation des 15 scripts Python ; **parcours complet** sur un petit fichier GDELT fabriqué : `analyse_gdelt.lire` puis `synthese.foyers` donnent un foyer, deux événements, deux articles, un score au-dessus du seuil, le fait divers écarté |
+| [test_scripts.py](../tests/test_scripts.py) (nouveau) | 5 | `bash -n` sur les 4 scripts bash ; compilation des 16 scripts Python ; **parcours complet** sur un petit fichier GDELT fabriqué : `analyse_gdelt.lire` puis `synthese.foyers` donnent un foyer, deux événements, deux articles, un score au-dessus du seuil, le fait divers écarté |
 | [test_filtre_crime.py](../tests/test_filtre_crime.py) | 9 | Filtre « criminalité locale » (2.1), dont 2 échecs attendus pour 2.2 |
 | [test_relocalisation.py](../tests/test_relocalisation.py) | 17 | Relocalisation A1, A2, A4, seconde chance |
 | [test_ref_pays.py](../tests/test_ref_pays.py) | 8 | Table des pays |
