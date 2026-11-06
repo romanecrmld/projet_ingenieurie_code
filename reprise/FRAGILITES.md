@@ -15,14 +15,14 @@ Légende :
 | 1 | `ref/pays.csv` contient des correspondances fausses (Palestine → Israël, « Occident » → Russie…) | Haute | Relocalisation | **Corrigé** ([CORRECTION_PAYS.md](CORRECTION_PAYS.md)) |
 | 1b | La relocalisation déplace trop (faits réellement aux États-Unis, fausses alertes), centres de pays arbitraires | Haute | Relocalisation | **Partiel** : déplacements corrigés ([RELOCALISATION.md](RELOCALISATION.md)), centres et limite de 500 lieux non traités |
 | 2 | Filtre « criminalité locale » : recherche par fragments de mots, il retire de vrais conflits (gangs en Haïti, enlèvements au Nigeria) | Haute | Filtres | **Corrigé** (2.1, [FILTRE_CRIME.md](FILTRE_CRIME.md)) ; 2.2 (mots de conflit) non traité |
-| 3 | Le seuil de 50 a été réglé et évalué sur le même échantillon de 100 (19 pertinents) | Haute | Calibrage | Non traité |
+| 3 | Le seuil de 50 a été réglé et évalué sur le même échantillon de 100 (19 pertinents) | Haute | Calibrage | **Partiel** : incertitude affichée, 2e échantillon tiré mais **non annoté** ([VALIDATION.md](VALIDATION.md)) |
 | 4 | La composante « zone » dépend de la taille de la fenêtre : inutilisable telle quelle sur 15 minutes de données | Haute | Score | **Partiel** : fenêtre fixe de 9 jours ([FENETRE_ZONE.md](FENETRE_ZONE.md)), l'historique persisté manque |
 | 5 | Les statuts `corrobore` / `non_verifie` ne correspondent pas à la définition du cahier des charges | Moyenne | Score | Non traité |
 | 6 | Un foyer = une région, pas un conflit ; faux positifs (Toronto, Pékin, Séoul) | Moyenne | Synthèse | Non traité |
 | 7 | Tout repose sur l'adresse de l'article (titre tiré de l'URL) | Moyenne | Filtres, synthèse | **Nouveau** : A1 et la seconde chance en dépendent aussi (voir 10) |
 | 8 | Les conflits mal couverts par GDELT sont absents, sans solution à ce jour | Haute | Données | Non traité |
 | 9 | Prototype : pas de portabilité Linux (`open`), pas d'échappement HTML, pas de verrou | Moyenne | Prototype | Non traité |
-| 10 | Aucun test automatisé, `data/` non versionné | Moyenne | Méthode | **Partiel** : 39 tests unitaires (table des pays, relocalisation, filtre crime, fenêtre des zones), rien sur le score lui-même, le score ni les scripts bash ; `data/` toujours non versionné |
+| 10 | Aucun test automatisé, `data/` non versionné | Moyenne | Méthode | **Partiel** : 45 tests unitaires (table des pays, relocalisation, filtre crime, fenêtre des zones, statistiques), rien sur le score lui-même, le score ni les scripts bash ; `data/` toujours non versionné |
 | 11 | Fragilités propres aux corrections de la branche | Moyenne | Relocalisation | **Nouveau** : voir section 10 |
 
 ---
@@ -136,13 +136,17 @@ Le filtre rate donc des faits divers, et en retire des vrais conflits : les deux
 
 ## 4. Calibrage et évaluation
 
-### 4.1 Échantillon trop petit et utilisé deux fois [Lecture]
+### 4.1 Échantillon trop petit et utilisé deux fois [Vérifié ; partiellement traité sur la branche `modification-safa`, voir [VALIDATION.md](VALIDATION.md)]
+
+> **Correction du 06/11/2026** : intervalles de confiance (Wilson) dans l'évaluation (au seuil 50 : précision 52 % [33-70], rappel 68 % [46-85]) ; deuxième échantillon de 150 événements tiré, d'un autre moment, stratifié par score, règles gelées, à annoter à l'aveugle. **Non résolu tant qu'il n'est pas annoté.** Voir section 10.10. Le texte ci-dessous décrit l'état **avant** correction.
 
 - **19 pertinents sur 100** après révision. Un seul article qui change de côté fait varier la précision d'environ 2 points et le rappel d'environ 5 points. L'intervalle réel est de ±10 à 20 points (le document le dit).
 - Le seuil de 50, les filtres du 04/11 et le chemin `/category/` ont été décidés **en regardant les mêmes 100 événements** qui servent ensuite à les évaluer. Les chiffres « 56 % / 79 % » sont donc optimistes (sur-apprentissage). Exemple : la règle `/category/` a été retirée à cause du n°88, ce qui améliore mécaniquement le résultat.
 - Les 100 événements viennent de **24 fichiers sur 2 jours** (02–03/11) : un seul moment de l'actualité, avec les conflits du moment surreprésentés.
 
-### 4.2 Étiquettes [Lecture]
+### 4.2 Étiquettes [Lecture ; critères écrits, annotation à refaire, voir [VALIDATION.md](VALIDATION.md)]
+
+> **Correction du 06/11/2026** : [calibrage/CRITERES.md](../calibrage/CRITERES.md) (proposition à valider), deux colonnes d'annotateurs, kappa, fichier sans score. Le premier échantillon **n'a pas été réétiqueté**.
 
 - Un seul annotateur, sans critère écrit avant de commencer. Les cas ambigus (analyses de guerre, diplomatie, violence armée non étatique, essais de missiles) sont classés sans règle unique : n°86 est « n » et n°14, 36, 37 sont « y » pour des textes du même genre.
 - Cinq étiquettes ont été corrigées **après** avoir vu les scores. Les corrections sont justifiées dans le document, mais le risque d'ajuster l'étiquette au score existe. Les deux colonnes (`Opinion`, `opinion_revisee`) sont conservées, ce qui limite le problème.
@@ -267,6 +271,15 @@ Voir [FENETRE_ZONE.md](FENETRE_ZONE.md).
 - **Un événement de l'échantillon est perdu** : rappel 74 % → 68 %, précision 54 % → 52 % (sur 19 pertinents, mesure fragile). Sa zone n'avait de combat que le premier jour du corpus de 10 jours, désormais hors de la fenêtre de 9.
 - **Seuil de 0,3 et seuil d'affichage de 50 non recalibrés** avec le nouveau calcul.
 
+### 10.10 Validation : ce que la correction ne fait pas [Vérifié]
+
+Voir [VALIDATION.md](VALIDATION.md).
+
+- **Aucune nouvelle mesure indépendante n'existe** : les 150 événements du deuxième échantillon ne sont pas annotés. Les chiffres des corrections de la branche (relocalisation, filtre crime, fenêtre des zones) n'ont pas d'intervalle et leurs écarts (2 à 6 points) sont **inférieurs à l'incertitude** du premier échantillon (±17 à 20 points au seuil 50).
+- **Le deuxième échantillon n'est pas totalement neuf** : même corpus de 10 jours, dont j'ai relu des adresses pour les corrections de la branche. Un échantillon d'une autre semaine serait plus sûr.
+- **Critères non validés** : la règle « les analyses et commentaires sont `n` » renverserait les étiquettes n°14, 36 et 37 du premier échantillon ; il faut décider si l'on réétiquette.
+- **Annotateur unique possible** : sans second lecteur, pas de kappa.
+
 ## 9. Ordre de correction conseillé
 
 1. ~~Corriger `ref/pays.csv` (§1.1)~~ **fait sur la branche** ; relocalisation (§1.2) : déplacements corrigés, centres et limite de 500 lieux restent à faire. Autres étapes ci-dessous : non faites.
@@ -275,6 +288,6 @@ Voir [FENETRE_ZONE.md](FENETRE_ZONE.md).
 2. (historique) Rendre les expressions de `regles.py` robustes (§2.1, §2.2) : limites de mots, retrait de `gang`/`kidnap`/`cartel` quand le lieu est dans une zone de conflit, test sur une liste d'URL.
 3. Fixer ce que veut dire une « zone active » dans le pipeline (§3.1) : **fait en partie** (fenêtre fixe de 9 jours) ; reste l'historique de 30 jours persisté sur disque et le recalibrage du seuil.
 4. Renommer les statuts ou les calculer comme prévu (§3.3) avant d'écrire l'interface.
-5. Classer un deuxième échantillon de 100 événements tirés **à une autre date**, **sans** modifier les règles avant de mesurer (§4.1).
+5. Classer un deuxième échantillon **à une autre date**, **sans** modifier les règles avant de mesurer (§4.1) : **tiré** (150 événements, règles gelées), reste à l'annoter (voir [VALIDATION.md](VALIDATION.md)).
 6. Écrire quelques tests (`regles.py` sur une dizaine d'URL et d'événements, `bash -n` sur les scripts).
 7. Échapper le HTML du prototype ou passer directement à Streamlit (§7).

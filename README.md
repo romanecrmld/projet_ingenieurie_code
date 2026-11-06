@@ -91,6 +91,9 @@ projet/
 │   ├── diagnostic_relocalisation.py   où partent les évènements relocalisés
 │   ├── mesure_filtre_crime.py    compare les variantes du filtre « criminalité locale »
 │   ├── mesure_fenetre_zone.py    compare le score selon la taille du lot (fenêtre fixe des zones)
+│   ├── echantillon_validation.py tire le 2e échantillon (autre moment, stratifié, à annoter à l'aveugle)
+│   ├── evaluer_validation.py     précision et rappel pondérés avec intervalles, accord entre annotateurs
+│   ├── statistiques.py           intervalle de Wilson, rééchantillonnage par article, kappa
 │   ├── export_filtre.py          exporte les événements écartés par le nettoyage, avec le motif, à relire
 │   ├── export_decisions_lieu.py  exporte les décisions de relocalisation et leurs indices, à annoter
 │   ├── mesure_relocalisation.py  compare les conditions de relocalisation (A1, A2) sur les données et le calibrage
@@ -102,13 +105,17 @@ projet/
 │   └── CAMEO.country.txt, FIPS.country.txt   tables officielles GDELT (copies)
 ├── tests/
 │   ├── test_ref_pays.py          tests de la table des pays : python3 -m unittest discover -s tests
+│   ├── test_statistiques.py      tests des intervalles et du kappa
 │   ├── test_part_zone.py         tests de la fenêtre fixe de persistance des zones
 │   ├── test_filtre_crime.py      tests du filtre « criminalité locale » (mots entiers, zones de violence armée)
 │   └── test_relocalisation.py    tests des conditions de relocalisation (A1, A2) et des deux lieux (A4)
 ├── scripts/
 │   └── telecharger_echantillon.sh   téléchargement de fichiers GDELT pour l'analyse
 ├── calibrage/
-│   └── echantillon_100_annote.csv   100 événements classés à la main
+│   ├── echantillon_100_annote.csv   100 événements classés à la main
+│   ├── echantillon_validation.csv   150 événements du 2e échantillon, À ANNOTER à l'aveugle
+│   ├── echantillon_validation_cles.csv  strates, poids, scores (ne pas ouvrir avant la fin)
+│   └── CRITERES.md                  critères d'étiquetage
 │
 ├── conflits.csv                  généré : conflits des dernières 24 h, lus par la carte
 ├── donnees/                      généré : un fichier filtré par quart d'heure (prototype)
@@ -164,6 +171,7 @@ Les scripts d'analyse importent `gdelt_schema.py` et `regles.py` : il suffit de 
 | Fichier | Contenu |
 |---|---|
 | `calibrage/echantillon_100_annote.csv` | 100 événements tirés au hasard, avec le classement manuel (`Opinion` : y/n) et le classement corrigé (`opinion_revisee`) |
+| `calibrage/echantillon_validation.csv`, `_cles.csv`, `CRITERES.md` | 2e échantillon de 150 événements (autre moment, stratifié par score), non annoté, ses clés et les critères d'étiquetage ([reprise/VALIDATION.md](reprise/VALIDATION.md)) |
 
 ### Données générées (ignorées par git)
 

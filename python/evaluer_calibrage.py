@@ -17,6 +17,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import regles as R                       # noqa: E402
 from gdelt_schema import lire_ligne      # noqa: E402
+from statistiques import texte_intervalle  # noqa: E402
 
 
 def lire_annotations(chemin):
@@ -89,9 +90,11 @@ if __name__ == "__main__":
             continue
         paires, pos, lignes = evaluer(annot, evts, col)
         print(f"\n== {col} : {pos} pertinents sur {len(paires)} ==")
-        print("| Seuil | Gardés | Dont pertinents | Précision | Rappel |\n|---|---|---|---|---|")
+        print("| Seuil | Gardés | Dont pertinents | Précision | Rappel | Précision, IC 95 % (Wilson) | Rappel, IC 95 % (Wilson) |"
+              "\n|---|---|---|---|---|---|---|")
         for l in lignes:
-            print("| " + " | ".join(str(x) for x in l) + " |")
+            # Intervalle de Wilson : sur 19 pertinents il est très large (point 4.1 de FRAGILITES.md)
+            print("| " + " | ".join(str(x) for x in l) + f" | {texte_intervalle(l[2], l[1])} | {texte_intervalle(l[2], pos)} |")
         print("\nPertinents et leur score :")
         for s, l, a in sorted(paires, key=lambda x: -x[0]):
             if l:
