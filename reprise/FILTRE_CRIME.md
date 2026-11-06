@@ -2,7 +2,7 @@
 
 Branche `modification-safa`, travail du 5 novembre 2026. Il traite le point 2.1 de [FRAGILITES.md](FRAGILITES.md) : le filtre qui écarte la criminalité locale cherchait des **fragments** de mots dans l'adresse de l'article. Il retirait de vrais conflits (gangs armés en Haïti, enlèvements au Nigeria) et des articles sans rapport (`industrial`, `courtesy`).
 
-Le point 2.2 (les mots de conflit qui annulent le filtre sont eux aussi des fragments : `coup` dans `couple`, `isis` dans `crisis`) n'est **pas** corrigé ici. Deux tests le documentent en « échec attendu ».
+Le point 2.2 (les mots de conflit qui annulent le filtre sont eux aussi des fragments : `coup` dans `couple`, `isis` dans `crisis`) a été corrigé le lendemain : voir la section 6.
 
 ## 1. Les quatre pistes testées
 
@@ -100,3 +100,10 @@ python3 -m unittest discover -s tests
 ```
 
 Pour retrouver l'ancien comportement : `CRIME_MOTS_ENTIERS = False` dans `python/regles.py`.
+
+
+## 6. Point 2.2 corrigé (6 novembre 2026)
+
+Les mots de conflit qui **annulent** le retrait (`MOTS_CONFLIT_ARME`) sont maintenant cherchés comme mots entiers (`MOTS_CONFLIT_ENTIERS`, interrupteur `CONFLIT_MOTS_ENTIERS`) : `coup` ne trouve plus `couple`, `isis` plus `crisis`, `war` plus `award` ni `warrant`, `bomb` plus `bombay`, `shell` seul (société écran) ne compte plus.
+
+Effet (27/10 au 05/11) : **2 159 → 2 249 évènements écartés** (+90, 32 articles), 0 en moins. J'ai lu les 32 adresses : des faits divers qui passaient grâce à un fragment (« couple », « award », « warren », « bombay »), et quelques articles politiques ou scientifiques sans rapport ; aucun conflit armé. Les deux tests en « échec attendu » passent maintenant, et un test de 11 adresses a été ajouté.

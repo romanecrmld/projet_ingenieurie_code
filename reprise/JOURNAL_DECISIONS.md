@@ -1,0 +1,25 @@
+# Journal des décisions
+
+Une ligne par décision qui change ce que la carte affiche, avec la mesure qui l'a justifiée et le document qui la détaille. Ajouté le 6 novembre 2026 (fragilité 8 de [FRAGILITES.md](FRAGILITES.md) : les raisons des règles étaient éparpillées). Les décisions de la branche principale (03 et 04/11) sont détaillées dans [docs/analyse_gdelt.md](../docs/analyse_gdelt.md).
+
+| Date | Décision | Mesure qui l'a justifiée | Détail |
+|---|---|---|---|
+| 03/11 | Familles CAMEO 18, 19, 20 ; famille 18 retirée sauf attentats et acteur armé | Calibrage de 100 évènements | [docs/analyse_gdelt.md](../docs/analyse_gdelt.md) |
+| 03/11 | Score sur 100 (acteurs 30, action 20, couverture 20, importance 10, lieu 10, zone 10), seuil 50 | Calibrage de 100 (réglé et évalué sur le même échantillon) | idem |
+| 04/11 | Filtres blogs et criminalité locale ; relocalisation des évènements placés aux États-Unis | Calibrage de 100 | idem |
+| 05/11 | Table des pays : liste blanche officielle + 18 corrections ; Palestine affichée « Palestine » | 10 évènements sur 9 956 changent de pays | [CORRECTION_PAYS.md](CORRECTION_PAYS.md) |
+| 05/11 | Relocalisation : conditions A1 (adresse) et A2 (conflit), deux lieux conservés (A4) | 439 → 135 déplacements ; 1 pertinent perdu sur 19 | [RELOCALISATION.md](RELOCALISATION.md) |
+| 05/11 | Seconde chance pour les refus d'A2 | 13 articles lus, surtout Iran–États-Unis | idem, 3.6 |
+| 05/11 | Filtre crime en mots entiers, mots ambigus ignorés en zone de violence armée (2b) | 5 conflits récupérés, 14 articles de bruit revenus ; précision 56 → 54 % | [FILTRE_CRIME.md](FILTRE_CRIME.md) |
+| 06/11 | Composante « zone » : fenêtre fixe de 9 jours | 13 régions sur 13 « actives » sur un lot d'un jour avant, 0 après | [FENETRE_ZONE.md](FENETRE_ZONE.md) |
+| 06/11 | Intervalles de confiance ; échantillons de validation stratifiés, à l'aveugle, règles gelées | Au seuil 50 : précision 52 % [33-70] sur le premier échantillon | [VALIDATION.md](VALIDATION.md) |
+| 06/11 | Critères d'étiquetage stricts : analyses, déclarations et essais = non pertinent | Les n°14, 36, 37 (« y ») et 86 (« n ») étaient du même genre | [calibrage/CRITERES.md](../calibrage/CRITERES.md) |
+| 06/11 | Mots de conflit en mots entiers (2.2) | +32 articles de faits divers écartés, aucun conflit | [FILTRE_CRIME.md](FILTRE_CRIME.md), 6 |
+| 06/11 | Centres de pays Wikidata ; plus de limite de 500 lieux | Mêmes 195 pays et codes ; RDC déplacée de 353 km | [RELOCALISATION.md](RELOCALISATION.md), 7.1 |
+| 06/11 | A1 : chemin seul, lieu de l'acteur hors États-Unis, mots trompeurs | 11 déplacements de moins, tous à tort | idem, 7.2 |
+| 06/11 | Lieu de l'acteur seulement dans le pays d'un des acteurs | 6 lieux changent, 5 corrigés, 1 discutable | idem, 7.3 |
+| 06/11 | A2 élargi coupé | 1 vrai fait sur 26 et environ 8 sur 37 articles déplacés en plus | idem, 7.4 |
+| 06/11 | Statuts séparés du score : `pertinence` ; `corrobore` = 3 domaines en 48 h sur le même fait ; `confirme` = ACLED/UCDP par API | 75 % « corroborés » avec une clé par région, 29 % avec la clé par lieu précis | [STATUTS.md](STATUTS.md) |
+| 06/11 | Catégorie « deux pays » 0,7 → 0,4 ; seuil d'affichage 50 → 60 | Réglage : F1 0,36 → 0,42 ; test (une mesure) : précision 22 → 45 %, rappel 66 → 59 % ; le premier échantillon ne confirme pas | [SCORE.md](SCORE.md) |
+| 06/11 | Règle « part de combat ≥ 0,3 » pour les foyers **non retenue** | Bonne sur une semaine, retire Kharkiv sur l'autre | [FOYERS.md](FOYERS.md) |
+| 06/11 | Carte : HTML statique `site/` alimenté par `carte_donnees.py`, sans Streamlit | Choix de l'utilisatrice | [CARTE.md](CARTE.md) |

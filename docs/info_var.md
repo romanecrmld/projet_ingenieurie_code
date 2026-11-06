@@ -355,7 +355,7 @@ Ne sont **pas** retirés :
 Un article est retiré si son titre (lu dans l'adresse) contient un mot de **criminalité** et **aucun** mot de **conflit armé**.
 - **Criminalité sûre** (`CRIME_SURS`) : plead, guilty, sexual, rape, porn, abuse, murder, homicide, stabbing, robbery, arrest, charged, sentenced, jail, prison, court, trial, suspect, sheriff, deputy, accident, domestic-violence, obituary…
 - **Criminalité ambiguë** (`CRIME_AMBIGUS`) : gang, cartel, narco, drug, trafficking, smuggling, kidnap. Ces mots désignent aussi des violences armées : ils ne retirent **rien** dans les pays de `ZONES_VIOLENCE_ARMEE_CRIMINELLE` (Haïti, Mexique, Colombie, Nigeria, Sahel…) quand l'événement a aussi un acteur armé ou un code de conflit.
-- **Conflit armé (protège l'article)** : war, military, army, troops, soldier, airstrike, missile, drone, rebel, militant, insurgent, jihad, terror, ceasefire, shelling, bomb, IDF, Hamas, Hezbollah, Houthi, ISIS, ISWAP, Boko Haram, al-Shabaab, RSF, junta, militia, invasion, frontline, offensive, occupation, Gaza, Ukraine, genocide, massacre, coup, armed. **Cette liste est encore cherchée par fragments** (`coup` trouve `couple`) : point 2.2 de `reprise/FRAGILITES.md`.
+- **Conflit armé (protège l'article)** : war, military, army, troops, soldier, airstrike, missile, drone, rebel, militant, insurgent, jihad, terror, ceasefire, shelling, bomb, IDF, Hamas, Hezbollah, Houthi, ISIS, ISWAP, Boko Haram, al-Shabaab, RSF, junta, militia, invasion, frontline, offensive, occupation, Gaza, Ukraine, genocide, massacre, coup, armed. Depuis le 06/11/2026, cette liste est aussi cherchée en **mots entiers** (`coup` ne trouve plus `couple`, `isis` plus `crisis`) : point 2.2 de `reprise/FRAGILITES.md`.
 
 Les mots de criminalité sont cherchés comme **mots entiers** avec leurs terminaisons (05/11/2026) : `industrial` ne contient plus `trial`, `injury` ne contient plus `jury`. Chaque événement écarté garde son motif (`motif_ecartement`) ; `python/export_filtre.py` les exporte pour relecture. Détail et mesures dans [reprise/FILTRE_CRIME.md](../reprise/FILTRE_CRIME.md).
 
@@ -411,7 +411,7 @@ Avant le score, trois filtres stricts écartent les cas évidents, puis les év�
 
 | Composante | Poids | Variables | Calcul (valeur entre 0 et 1) |
 |---|---|---|---|
-| **Acteurs** | 30 | 8, 9, 13-15, 18, 19, 23-25 | 1 si un acteur est armé (`MIL`, `REB`, `INS`, `SEP`, `UAF`, `IMG`) ; 0,7 si deux pays différents sans type (ex. RUSSIA contre UKRAINE) ; 0,5 si `GOV`, `SPY`, `OPP`, `PKO` ou groupe connu ; 0,2 pour les autres rôles (presse, justice, éducation…) ; 0 si seulement `COP`, `CRM`, `CVL` ou vide |
+| **Acteurs** | 30 | 8, 9, 13-15, 18, 19, 23-25 | 1 si un acteur est armé (`MIL`, `REB`, `INS`, `SEP`, `UAF`, `IMG`) ; 0,4 si deux pays différents sans type (ex. RUSSIA contre UKRAINE ; 0,7 avant le recalibrage du 06/11/2026, voir [reprise/SCORE.md](../reprise/SCORE.md)) ; 0,5 si `GOV`, `SPY`, `OPP`, `PKO` ou groupe connu ; 0,2 pour les autres rôles (presse, justice, éducation…) ; 0 si seulement `COP`, `CRM`, `CVL` ou vide |
 | **Type d'action** | 20 | 27 `EventCode` | 1 pour les codes « Conflit » (183x, 184, 191, 192, 194-196, 20x) ; **0,5 pour les codes ambigus** (190, 193) |
 | **Couverture** | 20 | 34 `NumArticles`, puis table Mentions | Au début : `min(log(1 + articles) / log(11), 1)`, soit 1 à partir de 10 articles. Avec la table Mentions : `min(sources distinctes en 48 h / 5, 1)` |
 | **Importance dans l'article** | 10 | Plus tard : `Confidence` (Mentions) | **0,5 pour tous** : `IsRootEvent` ne distingue pas les conflits (voir [analyse_gdelt.md](analyse_gdelt.md)). Avec Mentions : confiance moyenne / 100 |
@@ -427,14 +427,21 @@ Avant le score, trois filtres stricts écartent les cas évidents, puis les év�
 
 ### De la note à la décision
 
-| Score | Décision | `validation_status` |
-|---|---|---|
-| 50 ou plus | Gardé et affiché | `corrobore` |
-| 40 à 49 | Gardé, masqué par défaut, réévalué plus tard avec la table Mentions | `non_verifie` |
-| Moins de 40 | Écarté | `rejete` |
-| Retrouvé dans ACLED ou UCDP | Gardé et affiché, quel que soit le score | `confirme` |
+**Depuis le 06/11/2026** (branche `modification-safa`), le score et le statut de validation sont deux informations séparées (voir [reprise/STATUTS.md](../reprise/STATUTS.md) et [reprise/SCORE.md](../reprise/SCORE.md)).
 
-Le seuil d'affichage est passé de 60 à 50 après le calibrage manuel (voir [analyse_gdelt.md](analyse_gdelt.md), « Calibrage manuel ») : c'est le meilleur équilibre entre précision et rappel. Avec les filtres du 4 novembre, la précision est de 56 % et le rappel de 79 % (54 % et 79 % lors du calibrage du 3 novembre, avant ces filtres). Au-delà de 60, l'événement peut être signalé comme « haute confiance ».
+| Score | Pertinence (`regles.pertinence`) | Affichage |
+|---|---|---|
+| 60 ou plus | `pertinent` | affiché |
+| 50 à 59 | `a_verifier` | masqué par défaut (case à cocher sur la carte) |
+| Moins de 50 | `rejete` | écarté |
+
+| Statut de validation (`validation.statuts`) | Définition |
+|---|---|
+| `confirme` | un évènement ACLED ou UCDP à moins de 50 km et 2 jours (API, jetons dans l'environnement) |
+| `corrobore` | au moins 3 domaines différents rapportent le même fait (même lieu, même famille CAMEO, mêmes pays d'acteurs) dans une fenêtre de 48 h |
+| `non_verifie` | ni l'un ni l'autre |
+
+Le seuil d'affichage est passé de 50 à 60 le 06/11/2026 : au seuil 50, la précision pondérée était de 20 à 22 % sur deux échantillons de validation ; au seuil 60, avec la catégorie « pays » à 0,4, elle est de 45 % [24-67] sur l'échantillon de test (rappel 59 %). **Historique** (03/11) : le seuil d'affichage était passé de 60 à 50 après le calibrage manuel (voir [analyse_gdelt.md](analyse_gdelt.md), « Calibrage manuel ») : c'est le meilleur équilibre entre précision et rappel. Avec les filtres du 4 novembre, la précision est de 56 % et le rappel de 79 % (54 % et 79 % lors du calibrage du 3 novembre, avant ces filtres). Au-delà de 60, l'événement peut être signalé comme « haute confiance ».
 
 Exemple avec la ligne du Yémen (acteur 1 `GOVCOP` : gouvernement et police ; acteur 2 `YEMCOP` : police ; code 190, 10 articles, ville), calculé par `python/regles.py` :
 
@@ -448,7 +455,7 @@ Exemple avec la ligne du Yémen (acteur 1 `GOVCOP` : gouvernement et police ; ac
 | Zone (selon l'historique, par exemple) | 0,8 × 10 | 8 |
 | **Total** | | **68** |
 
-Avec 68 sur 100, l'événement serait `corrobore` et affiché, alors que l'article parle du prix du pétrole. Ce cas montre deux limites : une police gouvernementale (`GOVCOP`) compte comme un acteur d'État, et le score ne lit pas le sujet de l'article. **Point à surveiller** : traiter `GOV` + `COP` sans autre type comme de la police, et utiliser la table Mentions (confiance d'extraction) pour pénaliser les mentions secondaires.
+Avec 68 sur 100, l'événement serait « pertinent » et affiché (avant le 06/11 : « corrobore »), alors que l'article parle du prix du pétrole. Ce cas montre deux limites : une police gouvernementale (`GOVCOP`) compte comme un acteur d'État, et le score ne lit pas le sujet de l'article. **Point à surveiller** : traiter `GOV` + `COP` sans autre type comme de la police, et utiliser la table Mentions (confiance d'extraction) pour pénaliser les mentions secondaires.
 
 ### Mise en œuvre
 

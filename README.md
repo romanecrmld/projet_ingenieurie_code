@@ -11,14 +11,14 @@ Une corrélation ne prouve pas une causalité : la présence de cobalt dans une 
 
 **Étape en cours : couche 1 (conflits seuls).** L'application affiche des événements de conflit **vérifiés**, toujours actifs et sans faits divers. Ils apparaissent en icônes colorées selon leur code CAMEO, avec des filtres temporels et un lien vers l'article source.
 
-> **État actuel : prototype.** La version décrite ci-dessous (`lancer.sh`, `maj.sh`, `carte.html`) fonctionne déjà. Elle affiche les conflits des dernières 24 h à partir de [GDELT](https://www.gdeltproject.org/), une base mondiale d'événements tirés de la presse. Elle sera remplacée par le pipeline décrit dans [Feuille de route](#feuille-de-route).
+> **État actuel (branche `modification-safa`, 06/11/2026).** La carte (`lancer.sh`, `maj.sh`, `site/`) affiche les conflits des dernières 24 h à partir de [GDELT](https://www.gdeltproject.org/), une base mondiale d'événements tirés de la presse, **après toutes les règles de nettoyage** (`python/carte_donnees.py`) : filtres, relocalisation, score de pertinence, statut de validation. Elle reste en HTML statique (pas de Streamlit) et se déploie avec nginx et systemd ([deploiement/DEPLOIEMENT.md](deploiement/DEPLOIEMENT.md)). Les corrections et leurs mesures sont dans [reprise/](reprise/), à commencer par [reprise/FRAGILITES.md](reprise/FRAGILITES.md) et [reprise/JOURNAL_DECISIONS.md](reprise/JOURNAL_DECISIONS.md).
 
 ## Prérequis
 
-- macOS ou Linux, avec `bash`
-- `python3`, `curl` et `unzip` (déjà installés sur macOS)
+- macOS, Linux, ou Windows avec Git Bash, avec `bash`
+- Python 3.10 ou plus récent (bibliothèque standard seulement, voir `requirements.txt`) et `curl`
 - Une connexion internet, pour la carte, les images satellite et les données GDELT
-- Optionnel : Google Chrome, pour ouvrir la carte dans une fenêtre sans barre d'adresse
+- Optionnel : identifiants ACLED et/ou UCDP dans l'environnement, pour le statut « confirmé » ([reprise/STATUTS.md](reprise/STATUTS.md))
 
 ## Lancer l'application
 
@@ -34,35 +34,29 @@ Une corrélation ne prouve pas une causalité : la présence de cobalt dans une 
    bash lancer.sh
    ```
 
-3. La carte s'ouvre automatiquement à l'adresse <http://localhost:8000/carte.html>.
+3. La carte s'ouvre automatiquement à l'adresse <http://127.0.0.1:8000/>.
 
 4. Pour arrêter l'application, faire **Ctrl+C** dans le Terminal.
 
 ## Ce que fait `lancer.sh`
 
-1. **Mise à jour des données** : il lance `maj.sh` en arrière-plan. GDELT publie un fichier toutes les 15 minutes. Le script télécharge tous ceux des **dernières 24 heures** dans le dossier `donnees/`, supprime ceux qui sont trop vieux, puis recommence toutes les 15 minutes. Il garde seulement :
-   - les codes **18** : agression (point orange), **19** : combat (point rouge) et **20** : violence de masse (point rouge foncé) ;
-   - les événements datés de moins de **2 jours**, ce qui écarte les articles qui parlent de faits anciens ;
-   - les événements principaux de chaque article (`IsRootEvent`), pour limiter le bruit.
+1. **Mise à jour des données** : il lance `maj.sh` en arrière-plan. GDELT publie un fichier toutes les 15 minutes. Le script télécharge ceux des **dernières 24 heures** dans `donnees/` (avec un verrou et 3 essais au plus par fichier), supprime ceux qui sont trop vieux, puis lance `python/carte_donnees.py`, qui applique toutes les règles de `python/regles.py` et écrit `site/conflits.json`. Il recommence toutes les 15 minutes.
 
-   Le résultat, sans doublons, est écrit dans `conflits.csv`, avec les colonnes `date, code, lieu, lat, lon, source`.
+   Au premier lancement, le téléchargement des 24 h prend environ une minute. La fenêtre se règle au lancement, par exemple : `HEURES=6 bash lancer.sh`.
 
-   Au premier lancement, le téléchargement des 24 h prend environ une minute. La carte se remplit au fur et à mesure.
+2. **Serveur local** : il démarre `python3 -m http.server` sur 127.0.0.1, en ne servant que le dossier `site/`.
 
-   Les deux durées se règlent au lancement, par exemple : `HEURES=6 JOURS=1 bash lancer.sh`.
-
-2. **Serveur local** : il démarre `python3 -m http.server 8000`. Ce serveur est nécessaire, car le navigateur refuse de lire `conflits.csv` si on ouvre `carte.html` directement comme fichier.
-
-3. **Ouverture de la carte** : il ouvre `carte.html`, une carte satellite (Leaflet + Esri). Chaque événement y apparaît sous forme de point. Un clic sur un point affiche le lieu, la date, le code et un lien vers l'article source. La carte relit le CSV chaque minute.
+3. **Ouverture de la carte** : avec `open` (macOS), `xdg-open` (Linux) ou `start` (Windows). Chaque événement apparaît sous forme de point, coloré selon son statut (confirmé, corroboré, non vérifié). Des cases à cocher filtrent par statut et par pertinence. Un clic affiche le titre, le lieu, la date, les acteurs, le score, le nombre de sources et un lien vers l'article. La carte relit les données chaque minute.
 
 ## Lancement manuel (sans `lancer.sh`)
 
 ```bash
-bash maj.sh &                 # mise à jour des données toutes les 15 min
-python3 -m http.server 8000   # serveur local
+bash maj.sh &                                                    # mise à jour toutes les 15 min
+python3 -m http.server 8000 --bind 127.0.0.1 --directory site    # serveur local
+UNE_FOIS=1 bash maj.sh                                           # un seul passage (cron, systemd)
 ```
 
-Ouvrir ensuite <http://localhost:8000/carte.html> dans un navigateur.
+Ouvrir ensuite <http://127.0.0.1:8000/> dans un navigateur. Pour un serveur public : [deploiement/DEPLOIEMENT.md](deploiement/DEPLOIEMENT.md).
 
 ## Organisation des fichiers
 
@@ -76,14 +70,25 @@ projet/
 │   ├── synthese_conflits.md      carte synthétique : foyers de conflit et résumés par LLM
 │   └── solutions-filtrage-donnees.md   premières pistes de filtrage
 │
-├── lancer.sh                     prototype : lance la carte en une commande
-├── maj.sh                        prototype : collecte GDELT en boucle (24 h)
-├── carte.html                    prototype : carte Leaflet
-├── creer_carte.sh                prototype : recrée carte.html et maj.sh
+├── lancer.sh                     lance la carte en local en une commande
+├── maj.sh                        collecte GDELT + calcul des données de la carte (boucle ou UNE_FOIS=1)
+├── site/                         page servie au public : index.html, carte.js, style.css (+ conflits.json généré)
+├── deploiement/                  nginx.conf, carte-maj.service, carte-maj.timer, DEPLOIEMENT.md
+├── reprise/                      comptes rendus des corrections, fragilités, journal des décisions
+├── requirements.txt, .python-version, .github/workflows/tests.yml
 │
 ├── python/                       code Python (bibliothèque standard uniquement)
 │   ├── gdelt_schema.py           module : noms des 61 colonnes, colonnes retenues
-│   ├── regles.py                 module : filtres, relocalisation, catégories d'acteurs, score, statuts
+│   ├── regles.py                 module : filtres, relocalisation, catégories d'acteurs, score, pertinence
+│   ├── lecture.py                module : lecture des fichiers GDELT (lignes mal formées ignorées)
+│   ├── titres.py                 module : titre lisible tiré de l'adresse d'un article
+│   ├── validation.py             module : statuts non_verifie / corrobore / confirme, conflits absents de GDELT
+│   ├── historique_zones.py       module : historique persisté des jours de combat par zone (30 jours)
+│   ├── references.py             clients des API ACLED et UCDP (identifiants dans l'environnement)
+│   ├── centres_pays.py           centres de pays de référence (API Wikidata) -> ref/centres_pays.csv
+│   ├── carte_donnees.py          données de la carte : site/conflits.json et site/absents.json
+│   ├── recalibrer.py             recalibrage du score (réglage puis test unique)
+│   ├── manifeste.py              manifeste SHA-256 d'un corpus, et vérification
 │   ├── analyse_gdelt.py          analyse d'un dossier de fichiers GDELT → rapport Markdown
 │   ├── echantillon_calibrage.py  tirage de 100 événements à classer à la main
 │   ├── evaluer_calibrage.py      précision et rappel du score d'après le classement manuel
@@ -102,12 +107,18 @@ projet/
 │   ├── pays.csv                  pays : code CAMEO, code FIPS, nom, centre (relocalisation)
 │   ├── pays_corrections.csv      corrections manuelles de pays.csv (Palestine, Soudan du Sud…)
 │   ├── pays_a_verifier.csv       codes pays douteux à relire (vide si tout est cohérent)
+│   ├── centres_pays.csv          centres de pays Wikidata (versionné ; la carte n'appelle pas l'API)
+│   ├── mots_pays.csv             mots qui indiquent un pays dans une adresse (relocalisation)
+│   ├── manifestes/               liste figée (taille, SHA-256) des fichiers des corpus utilisés
 │   └── CAMEO.country.txt, FIPS.country.txt   tables officielles GDELT (copies)
 ├── tests/
 │   ├── test_ref_pays.py          tests de la table des pays : python3 -m unittest discover -s tests
 │   ├── test_regles.py            tests du score, des acteurs, des filtres, des blogs et des titres
 │   ├── test_scripts.py           syntaxe des scripts bash, compilation Python, parcours complet sur données fabriquées
 │   ├── test_statistiques.py      tests des intervalles et du kappa
+│   ├── test_validation.py        tests des statuts et des clients ACLED/UCDP (API simulées)
+│   ├── test_carte.py             tests des données de la carte et de la sécurité du site
+│   ├── test_synthese.py          tests des résumés LLM (modèle simulé)
 │   ├── test_part_zone.py         tests de la fenêtre fixe de persistance des zones
 │   ├── test_filtre_crime.py      tests du filtre « criminalité locale » (mots entiers, zones de violence armée)
 │   └── test_relocalisation.py    tests des conditions de relocalisation (A1, A2) et des deux lieux (A4)
@@ -120,8 +131,7 @@ projet/
 │   ├── echantillon_validation*_cles.csv  strates, poids, scores (ne pas ouvrir avant la fin)
 │   └── CRITERES.md                  critères d'étiquetage
 │
-├── conflits.csv                  généré : conflits des dernières 24 h, lus par la carte
-├── donnees/                      généré : un fichier filtré par quart d'heure (prototype)
+├── donnees/                      généré : fichiers GDELT bruts des dernières 24 h (carte)
 └── data/                         généré : données d'analyse
     ├── analyse/recent/           216 fichiers GDELT bruts (9 jours)
     ├── analyse/mensuel/          92 fichiers GDELT bruts (24 mois)
@@ -146,12 +156,12 @@ Ordre de lecture conseillé : README → SKILL → info_var → analyse_gdelt.
 
 | Fichier | Rôle |
 |---|---|
-| `lancer.sh` | Point d'entrée : lance `maj.sh`, démarre le serveur local, ouvre la carte. `Ctrl+C` arrête tout |
-| `maj.sh` | Télécharge et filtre les données GDELT des dernières 24 h, toutes les 15 min |
-| `carte.html` | Carte Leaflet : relit `conflits.csv` chaque minute |
-| `creer_carte.sh` | Recrée `carte.html` et `maj.sh` s'ils ont été supprimés |
+| `lancer.sh` | Point d'entrée local : lance `maj.sh`, démarre le serveur (127.0.0.1, dossier `site/`), ouvre la carte. `Ctrl+C` arrête tout |
+| `maj.sh` | Télécharge les fichiers GDELT des dernières 24 h (verrou, essais limités) puis lance `python/carte_donnees.py` |
+| `site/index.html`, `site/carte.js`, `site/style.css` | Carte Leaflet : relit `conflits.json` chaque minute ; aucune donnée insérée comme HTML |
+| `deploiement/` | Exemples nginx et systemd pour un serveur public |
 
-Ce prototype sera remplacé par le pipeline décrit dans la [feuille de route](#feuille-de-route).
+`carte.html` et `creer_carte.sh` ont été supprimés le 06/11/2026 (voir [reprise/CARTE.md](reprise/CARTE.md)).
 
 ### Code d'analyse et de nettoyage (`python/`, `scripts/`)
 
@@ -173,14 +183,17 @@ Les scripts d'analyse importent `gdelt_schema.py` et `regles.py` : il suffit de 
 
 | Fichier | Contenu |
 |---|---|
-| `calibrage/echantillon_100_annote.csv` | 100 événements tirés au hasard, avec le classement manuel (`Opinion` : y/n) et le classement corrigé (`opinion_revisee`) |
+| `calibrage/echantillon_100_annote.csv` | 100 événements tirés au hasard, avec le classement manuel (`Opinion` : y/n), le classement corrigé (`opinion_revisee`) et le classement selon les critères stricts (`opinion_criteres`, Claude) |
 | `calibrage/echantillon_validation.csv`, `echantillon_validation2.csv`, `_cles.csv`, `CRITERES.md` | 2e et 3e échantillons de 150 événements (autre moment puis autre semaine, stratifiés par score), annotés par Claude seul, ses clés et les critères d'étiquetage ([reprise/VALIDATION.md](reprise/VALIDATION.md)) |
 
 ### Données générées (ignorées par git)
 
 | Emplacement | Contenu | Recréé par |
 |---|---|---|
-| `conflits.csv`, `donnees/` | Données du prototype | `maj.sh` |
+| `donnees/`, `site/conflits.json`, `site/absents.json` | Données de la carte | `maj.sh` |
+| `data/historique_zones.json` | Jours de combat par zone (30 jours) | `python/carte_donnees.py` |
+| `data/references.json` | Évènements ACLED/UCDP (licence : ne pas redistribuer) | `python/references.py` |
+| `data/analyse/validation2/` | Fichiers GDELT du 13 au 19/10 (échantillon de test) | `scripts/telecharger_echantillon.sh periode 20261013 20261019 validation2` |
 | `data/analyse/recent/`, `data/analyse/mensuel/` | Fichiers GDELT bruts pour l'analyse | `scripts/telecharger_echantillon.sh` |
 | `data/analyse/rapport_*.md` | Rapports détaillés | `python/analyse_gdelt.py` |
 | `data/calibrage/brut/` | Fichiers bruts de l'échantillon de calibrage | Téléchargement du 03/11/2026 |
@@ -198,12 +211,15 @@ python3 python/analyse_gdelt.py mensuel data/analyse/mensuel data/analyse/rappor
 python3 python/evaluer_calibrage.py calibrage/echantillon_100_annote.csv data/calibrage/brut data/analyse/recent
 python3 python/construire_ref_pays.py data/analyse/recent ref/pays.csv     # seulement pour reconstruire la table des pays
 python3 python/synthese.py data/analyse/recent data/synthese/foyers.csv   # ajouter --llm si Ollama est installé
+python3 python/manifeste.py verifier data/analyse/recent ref/manifestes/recent_20261027_20261105.csv
+python3 python/recalibrer.py reglage                                       # recalibrage (reprise/SCORE.md)
+python3 -m unittest discover -s tests                                      # 104 tests
 ```
 
 ## Dépannage
 
 - **Le port 8000 est déjà utilisé** : changer `PORT=8000` dans `lancer.sh`, par exemple en `PORT=8080`.
-- **La carte est vide** : attendre quelques secondes le premier téléchargement, puis vérifier que `conflits.csv` contient des lignes.
+- **La carte est vide** : attendre le premier passage de `maj.sh` (environ une minute), puis vérifier que `site/conflits.json` existe. Si `maj.sh` dit qu'il tourne déjà, un autre passage est en cours (verrou `donnees/.verrou`, repris automatiquement après 2 h).
 - **« échec du téléchargement »** : vérifier la connexion internet.
 
 ## Feuille de route

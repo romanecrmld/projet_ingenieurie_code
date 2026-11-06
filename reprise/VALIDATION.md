@@ -90,6 +90,11 @@ Les deux mesures sont **cohérentes** : une précision autour de 20 % et un rapp
 
 **Ce que cela ne dit toujours pas** : même annotateur (un modèle, titres seuls), mêmes critères stricts, et 14 pertinents seulement. Le score garde surtout des événements qui ne sont pas des faits précis de violence armée (diplomatie, politique américaine, commentaires, violences de colons classées `?`).
 
+### Premier échantillon réétiqueté et recalibrage (06/11/2026)
+
+- Colonne `opinion_criteres` ajoutée au premier échantillon (Claude, critères stricts ; `Opinion` et `opinion_revisee` intactes) : **9 pertinents**, 2 « ? » ; 8 anciens « y » deviennent « n » (analyses, déclarations, essais de missiles : n°11, 14, 25, 36, 37, 68, 73, 77). `evaluer_calibrage.py` l'évalue aussi.
+- Le score a été recalibré avec ces échantillons : réglage sur le deuxième, mesure unique sur le troisième (précision 22 % → 45 %). Voir [SCORE.md](SCORE.md).
+
 ## 4. Limites
 
 - **`annotateur1` à remplir par un humain** (150 étiquettes) avant de lancer la mesure : sinon le second lecteur est le seul et les titres seuls décident. Lire d'abord CRITERES.md, ne pas ouvrir les clés, ne pas regarder la colonne `annotateur2`.

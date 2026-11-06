@@ -1,5 +1,7 @@
 # Relocalisation : conditions A1 et A2, conservation des deux lieux (A4)
 
+> **Mise à jour du 06/11/2026** : voir la section 7 (centres Wikidata, lexique, lieu alternatif, A2 élargi coupé, seconde chance mesurée sur une autre semaine). Les chiffres des sections 3 à 6 datent du 05/11 et décrivent l'état d'alors.
+
 Branche `modification-safa`, travail du 5 novembre 2026. Il traite le point 1.2 de [FRAGILITES.md](FRAGILITES.md) : la relocalisation déplaçait tout événement situé aux États-Unis dès qu'un acteur était étranger, même quand le fait avait vraiment eu lieu aux États-Unis, et un déplacement pouvait faire passer un article hors sujet au-dessus du seuil d'affichage.
 
 Les points B (centres de pays arbitraires) et C (limite de 500 lieux dans `construire_ref_pays.py`) du plan proposé ne sont **pas** traités ici.
@@ -227,3 +229,52 @@ python3 -m unittest discover -s tests
 ```
 
 Pour retrouver l'ancien comportement : `RELOC_EXIGE_CONFLIT = False` et `RELOC_EXIGE_PAYS_DANS_URL = False` dans `python/regles.py`.
+
+
+## 7. Mise à jour du 6 novembre 2026
+
+### 7.1 Centres de pays de référence (point B) et fin de la limite de 500 lieux (point C)
+
+- [python/centres_pays.py](../python/centres_pays.py) interroge l'**API SPARQL de Wikidata** (sans clé) : coordonnée (P625) de chaque pays par son code ISO alpha-3 (P298). Résultat versionné dans `ref/centres_pays.csv` (257 pays) ; la carte n'appelle pas l'API.
+- [python/construire_ref_pays.py](../python/construire_ref_pays.py) prend ce centre pour chaque pays, sauf décision manuelle ; le centre tiré de GDELT ne sert plus qu'en repli. Nouvelle colonne `source_centre` dans `ref/pays.csv` : 177 `wikidata`, 18 `correction`, 0 `gdelt`. Correspondance `TMP` (CAMEO) → `TLS` (ISO) pour le Timor oriental.
+- La médiane des lieux n'est plus limitée aux 500 premiers par pays : elle ne dépend plus de l'ordre des fichiers.
+- Table reconstruite : **mêmes 195 pays, mêmes codes FIPS** ; seuls les centres changent. Écarts avec les anciens centres : moins de 250 km pour la plupart, 2 017 km pour Kiribati, 353 km pour la RDC (ancien `0, 25`, maintenant `-2,88 / 23,66`).
+
+### 7.2 Lexique et condition A1 (fragilité 10.2)
+
+Relevé sur le corpus : un défaut plus grave que les homonymes. Le lieu de l'acteur étranger était ajouté aux mots du pays **même quand il était aux États-Unis** : « florida », « georgia », « seattle » dans l'adresse validaient A1 pour un acteur ghanéen ou haïtien. Et le **nom du site** comptait (« haitiantimes », « ghanamma »).
+
+- Le lieu de l'acteur ne compte que hors des États-Unis (`A1_LIEU_ACTEUR_HORS_US`).
+- Seul le chemin de l'adresse est lu, pas le nom du site (`A1_CHEMIN_SEUL`).
+- Expressions et mots trompeurs écartés (`A1_EXCLUSIONS`) : `new-mexico`, `papua-new-guinea`, `equatorial-guinea`, `indiana`, `chinatown`, `polished`, `jersey`…
+
+Effet (27/10 au 05/11) : **11 déplacements de moins**, tous des faits américains ou sans rapport (Flávio Bolsonaro à Miami, course-poursuite à Houston, restaurants de Seattle), aucun conflit étranger perdu.
+
+### 7.3 Lieu alternatif cohérent (fragilité 10.4)
+
+Le lieu de l'acteur cité dans l'article n'est retenu que s'il est dans le pays de **l'un des deux acteurs** (`RELOC_LIEU_ACTEUR_COHERENT`) ; sinon, centre du pays de l'acteur. 6 évènements changent de lieu : coupure de courant à Khartoum (Royaume-Uni → Soudan), évacués d'Oleshky (Norvège → Ukraine), preuves iraniennes d'attaques (Oman → Iran). **Un cas discutable** : une menace d'assassinat iranienne, placée à Téhéran, part au centre d'Israël.
+
+### 7.4 A2 élargi coupé (fragilité 10.5)
+
+Mesuré sur deux semaines, avec la seconde chance active :
+
+| Semaine | Articles déplacés en plus par A2 élargi | Dont vrais faits armés |
+|---|---|---|
+| 27/10 au 05/11 | 26 | 1 (cargo visé près d'Ormuz) |
+| 13 au 19/10 | 37 | environ 8, dont la plupart récupérés aussi sans A2 élargi (seconde chance) |
+
+Le reste : crapauds en Australie, cinéma hongrois, ville hantée de l'Ontario, élections au Michigan… **`RELOC_CONFLIT_ELARGI_PAYS = False`**. Les frappes russes qui avaient motivé A2 élargi (section 3.4) sont maintenant récupérées par la seconde chance, ajoutée après. Vrais faits perdus sur les deux semaines : `ukraine-hits-russian-oil-facilities` (« hits » n'est pas dans `MOTS_CONFLIT_URL`) et le cargo d'Ormuz. Sur l'échantillon de réglage, ce changement ne modifie ni la précision ni le rappel ([SCORE.md](SCORE.md)).
+
+### 7.5 Seconde chance sur une autre semaine (fragilité 10.3)
+
+13 au 19/10 : 21 évènements, **15 articles**. Environ la moitié sont des faits réels (débris de missile à Riyad, attaques de colons en Cisjordanie contre des journalistes et des diplomates, incendie d'un bâtiment de l'Aramco) ; l'autre moitié est sans rapport (festival de Busan, campagne sénatoriale en Alaska, mémoires d'un ayatollah, naufrage en Basse-Californie). Gardée : elle récupère des faits que A2 strict perdrait, au prix d'environ un déplacement inutile sur deux.
+
+### 7.6 Résultat
+
+Fenêtre du 27/10 au 05/11 : **82 évènements déplacés** sur 9 896 nettoyés (135 le 05/11, 439 avant toute correction).
+
+### 7.7 Limites qui restent
+
+- Le centre Wikidata est un point par pays, toujours arbitraire pour les grands pays (Russie : en Sibérie centrale).
+- Lexique et mots trompeurs écrits à la main ; `MOTS_CONFLIT_URL` aussi (« hits » absent).
+- Aucune décision de relocalisation n'est encore annotée : le score de confiance géographique (section 3.7) n'existe toujours pas.

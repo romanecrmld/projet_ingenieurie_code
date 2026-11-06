@@ -133,8 +133,13 @@ python3 python/diagnostic_relocalisation.py data/analyse/recent ref/pays.csv
 - **Calibrage non rejoué.** `evaluer_calibrage.py` demande `data/calibrage/brut` (fichiers du 02–03/11), absent. L'effet sur la précision et le rappel de l'échantillon de 100 n'est pas mesuré. Il devrait être minime (10 évènements sur 9 956 changent), mais ce n'est pas vérifié.
 - **Centres de pays non vérifiés un par un.** Ils viennent des lieux de niveau « pays » de GDELT, parfois approximatifs (la RDC est à `0, 25`) ou faux (le cas de Maurice). Une vérification par comparaison avec un jeu de centroïdes de référence serait utile (Natural Earth, prévu pour la couche 2).
 - **Les régions ne sont pas relocalisées.** Un acteur « The West », « Europe » (3 207 occurrences) ou « Africa » (2 961) laisse l'évènement où il est. C'est voulu, mais ces évènements restent mal placés s'ils sont aux États-Unis.
-- **Affichage non traité.** [carte.html](../carte.html) montre le nom brut de GDELT. Les évènements que GDELT place lui-même à Gaza ou en Cisjordanie gardent son libellé. Il faudra une couche de noms d'affichage dans l'application Streamlit.
+- **Affichage non traité.** La carte (`carte.html`, puis `site/` depuis le 06/11/2026) montre le nom brut de GDELT. Les évènements que GDELT place lui-même à Gaza ou en Cisjordanie gardent son libellé. Il faudra une couche de noms d'affichage dans la carte.
 - **Choix de la Palestine à confirmer.** `PSE` et `WSB` pointent vers la Cisjordanie, au point `31,95 / 35,25` (région de Ramallah). Gaza (`GZS`) est à `31,4 / 34,35`. Un acteur « palestinien » sans précision est donc toujours placé en Cisjordanie, jamais à Gaza.
 - **Nom « Palestine »** : GDELT et CAMEO utilisent « Occupied Palestinian Territory ». J'ai gardé « Palestine », comme demandé.
 - **Seuil de ressemblance des noms** (0,9) choisi à la main, validé uniquement sur les 194 codes de cette fenêtre.
 - **Autres fragilités de FRAGILITES.md** (filtre criminalité, score dépendant de la fenêtre, calibrage sur-ajusté…) : non traitées dans cette branche.
+
+
+## 7. Mise à jour du 6 novembre 2026 : centres de référence
+
+Les centres de `ref/pays.csv` viennent maintenant de Wikidata (API SPARQL, `python/centres_pays.py`, `ref/centres_pays.csv`), sauf pour les 18 corrections manuelles ; la limite des 500 premiers lieux par pays est supprimée. Codes et noms inchangés. Détail : [RELOCALISATION.md](RELOCALISATION.md), section 7.1.

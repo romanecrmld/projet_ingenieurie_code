@@ -11,14 +11,15 @@ python3 python/synthese.py data/analyse/recent data/synthese/foyers.csv --llm   
 
 ## Fonctionnement
 
-1. **Nettoyage et score** de chaque événement (`regles.nettoyer`, `regles.score`). Seuls ceux au-dessus du seuil d'affichage (50) sont gardés.
+1. **Nettoyage et score** de chaque événement (`regles.nettoyer`, `regles.score`). Seuls ceux au-dessus du seuil d'affichage sont gardés (50 jusqu'au 05/11, **60** depuis le recalibrage du 06/11/2026 sur la branche `modification-safa`, voir [reprise/SCORE.md](../reprise/SCORE.md)).
 2. **Regroupement par région** (pays + `ADM1`) : un foyer correspond à une région.
 3. **Classement du foyer** :
    - **conflit récurrent** : au moins 3 jours distincts, au moins 5 articles différents, et une zone active (combats nets au moins 30 % des jours) ;
    - **signal isolé** sinon.
 4. **Résumé** :
    - avec `--llm`, les 15 titres les plus fréquents du foyer sont envoyés à un modèle installé sur l'ordinateur (Ollama), qui répond en une ou deux phrases ;
-   - sans `--llm`, ou si Ollama ne répond pas, le résumé est la liste des 3 titres principaux.
+   - sans `--llm`, ou si Ollama ne répond pas, le résumé est la liste des 3 titres principaux ;
+   - depuis le 06/11/2026 : abandon du modèle seulement après 2 échecs consécutifs, durée totale bornée (`LLM_DUREE_MAX`, 600 s).
 
 Les titres sont tirés de **l'adresse des articles** (`.../ukrainian-nuclear-plant-worker-killed-in-drone-attack`), sans télécharger les pages.
 
@@ -26,7 +27,7 @@ Les titres sont tirés de **l'adresse des articles** (`.../ukrainian-nuclear-pla
 
 | Colonne | Contenu |
 |---|---|
-| `zone`, `pays`, `lieu`, `lat`, `lon` | Région, code pays FIPS, nom et position du lieu le plus fréquent |
+| `zone`, `pays`, `lieu`, `lat`, `lon` | Région, code pays FIPS, nom et position du lieu le plus fréquent **parmi les combats nets** du foyer (06/11/2026), sinon parmi tous ses évènements |
 | `type` | `conflit_recurrent` ou `signal_isole` |
 | `zone_active` | Part des jours avec des combats nets dans la région (0 à 1) |
 | `evenements`, `articles`, `jours` | Nombre d'événements, d'articles distincts et de jours |
@@ -34,6 +35,11 @@ Les titres sont tirés de **l'adresse des articles** (`.../ukrainian-nuclear-pla
 | `score_moyen`, `codes` | Score moyen et codes CAMEO les plus fréquents |
 | `relocalises` | Nombre d'événements déplacés depuis les États-Unis (voir [info_var.md](info_var.md)) |
 | `deplacement_refuse` | Nombre d'événements restés aux États-Unis faute de preuve (acteur sans conflit, ou adresse sans le pays) ; leur lieu alternatif est conservé dans `lieu_acteur_*` (voir [reprise/RELOCALISATION.md](../reprise/RELOCALISATION.md)) |
+| `niveau`, `doublon_pays` | `region` ou `pays` (région inconnue) ; `doublon_pays` vrai si le foyer couvre un pays entier alors qu'une région du même pays est déjà un conflit récurrent (06/11/2026) |
+| `articles_combat`, `part_combat` | Articles qui décrivent un combat net, et leur part dans le foyer (indicateur, pas un filtre : voir [reprise/FOYERS.md](../reprise/FOYERS.md)) |
+| `articles_corrobores` | Articles dont l'évènement est « corroboré » (3 sources en 48 h, [reprise/STATUTS.md](../reprise/STATUTS.md)) |
+| `premier_fait`, `dernier_fait` | Dates des faits (`Day`), et non de détection |
+| `llm_pas_de_conflit` | Vrai si le modèle a répondu « Pas de conflit armé identifié » |
 | `resume` | Résumé du LLM, ou titres principaux |
 
 ## Résultat sur les 9 derniers jours (25/10 → 03/11/2026)

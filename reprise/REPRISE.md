@@ -1,5 +1,7 @@
 # Reprise du projet « Carte des conflits »
 
+> **Mise à jour du 6 novembre 2026.** Sur la branche `modification-safa`, toutes les fragilités de [FRAGILITES.md](FRAGILITES.md) ont été traitées (statut de chacune dans son tableau de synthèse) : statuts conformes au cahier des charges, score recalibré (seuil 60), carte HTML déployable qui applique toutes les règles, ACLED/UCDP par API (en attente de jetons), 104 tests et intégration continue. Le résumé daté est dans [JOURNAL_DECISIONS.md](JOURNAL_DECISIONS.md).
+>
 > **Mise à jour du 5 novembre 2026 (soir).** Ce document décrit l'état de la branche `main`. La branche `modification-safa` va plus loin :
 > table des pays corrigée (195 lignes, liste blanche, corrections, alertes : [CORRECTION_PAYS.md](CORRECTION_PAYS.md)), relocalisation à conditions avec les deux lieux conservés ([RELOCALISATION.md](RELOCALISATION.md)), 25 tests dans `tests/`. Les fragilités restantes et nouvelles sont dans [FRAGILITES.md](FRAGILITES.md). Les chiffres de ce document (199 pays, 439 déplacements…) sont ceux d'avant ces corrections.
 
@@ -34,8 +36,8 @@ L'arbre de travail est propre (rien à commiter) au début de cette reprise.
 
 - [lancer.sh](../lancer.sh) lance la collecte en arrière-plan, démarre un serveur local (port 8000) et ouvre la carte. `Ctrl+C` arrête tout.
 - [maj.sh](../maj.sh) télécharge les fichiers GDELT toutes les 15 minutes, filtre avec `awk` (codes 18/19/20, événements principaux, moins de 2 jours) et écrit `conflits.csv`. Durées réglables : `HEURES=6 JOURS=1 bash lancer.sh`.
-- [carte.html](../carte.html) : carte Leaflet avec points colorés par code, popup avec lien vers l'article.
-- [creer_carte.sh](../creer_carte.sh) régénère `carte.html` et `maj.sh`. À supprimer quand le pipeline définitif fonctionnera.
+- `carte.html` : carte Leaflet avec points colorés par code, popup avec lien vers l'article (remplacée par `site/` sur la branche `modification-safa`, voir [CARTE.md](CARTE.md)).
+- `creer_carte.sh` régénère `carte.html` et `maj.sh` (supprimé sur la branche `modification-safa` le 06/11/2026, voir [CARTE.md](CARTE.md)).
 
 Limite : un point par article, 24 h seulement, beaucoup de faits divers.
 
