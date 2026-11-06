@@ -1,5 +1,8 @@
-# Données générées par maj.sh
+# Données générées par maj.sh et python/carte_donnees.py
 donnees/
+site/conflits.json
+site/absents.json
+site/*.tmp
 conflits.csv
 conflits.tmp
 events.zip

@@ -51,5 +51,44 @@ class TestPartZone(unittest.TestCase):
         self.assertEqual(R.parts_zone({}, set()), {})
 
 
+class TestHistoriquePersiste(unittest.TestCase):
+    """Historique écrit sur disque entre deux lots (historique_zones.py)."""
+
+    def setUp(self):
+        import tempfile
+        self.dossier = tempfile.mkdtemp()
+        self.chemin = Path(self.dossier) / "historique.json"
+        self.sauve = R.ZONE_FENETRE_FIXE
+        R.ZONE_FENETRE_FIXE = True
+
+    def tearDown(self):
+        import shutil
+        shutil.rmtree(self.dossier, ignore_errors=True)
+        R.ZONE_FENETRE_FIXE = self.sauve
+
+    def test_lots_successifs_rendent_la_zone_active(self):
+        """Quatre lots d'un jour chacun : au quatrième, la zone a 4 jours sur 9, au-dessus du seuil de 0,3."""
+        import historique_zones as H
+        for jour in ("20261102", "20261103", "20261104", "20261105"):
+            hist = H.charger(self.chemin)
+            lot = {"SY03": {jour}}
+            part = R.parts_zone(lot, {jour}, historique=hist)["SY03"]
+            H.enregistrer(H.ajouter(hist, lot), self.chemin)
+        self.assertAlmostEqual(part, 4 / 9)
+        self.assertGreaterEqual(part, R.SEUIL_ZONE_ACTIVE)
+
+    def test_fenetre_glissante_de_30_jours(self):
+        import historique_zones as H
+        hist = H.ajouter({"A": {"20260901"}, "B": {"20261001"}}, {"B": {"20261105"}})
+        self.assertNotIn("A", hist)                           # plus de 30 jours avant le 05/11
+        self.assertEqual(hist["B"], {"20261105"})
+
+    def test_fichier_absent_ou_abime(self):
+        import historique_zones as H
+        self.assertEqual(H.charger(self.chemin), {})
+        self.chemin.write_text("{pas du json", encoding="utf-8")
+        self.assertEqual(H.charger(self.chemin), {})
+
+
 if __name__ == "__main__":
     unittest.main()

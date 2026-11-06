@@ -17,7 +17,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import regles as R                       # noqa: E402
 import evaluer_calibrage as EC           # noqa: E402
-from analyse_gdelt import lire, etiquette   # noqa: E402
+from analyse_gdelt import etiquette      # noqa: E402
+from lecture import lire                 # noqa: E402
 
 VARIANTES = [("ancien", False, False, False), ("piste 1", True, False, False), ("piste 1+2", True, True, False),
              ("piste 1+2b", True, True, True)]

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Carte des conflits</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Politique de sécurité : scripts et styles seulement d'ici et de unpkg (Leaflet), images des tuiles Esri.
+       Aucun script en ligne : tout le code est dans carte.js. -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self' https://unpkg.com;
+                 img-src 'self' data: https://server.arcgisonline.com https://unpkg.com; connect-src 'self';
+                 base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <!-- Version figée et empreinte SRI : un fichier modifié sur le CDN est refusé par le navigateur -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous" defer></script>
+  <link rel="stylesheet" href="style.css">
+  <script src="carte.js" defer></script>
+</head>
+<body>
+  <div id="carte" role="region" aria-label="Carte des conflits"></div>
+  <aside id="panneau">
+    <h1>Conflits <span id="fenetre"></span></h1>
+    <p id="info" aria-live="polite">Chargement…</p>
+    <fieldset>
+      <legend>Validation</legend>
+      <label><input type="checkbox" name="statut" value="confirme" checked> confirmé (ACLED/UCDP)</label>
+      <label><input type="checkbox" name="statut" value="corrobore" checked> corroboré (3 sources en 48 h)</label>
+      <label><input type="checkbox" name="statut" value="non_verifie" checked> non vérifié</label>
+    </fieldset>
+    <fieldset>
+      <legend>Pertinence (score)</legend>
+      <label><input type="checkbox" name="pertinence" value="pertinent" checked> pertinent (≥ 50)</label>
+      <label><input type="checkbox" name="pertinence" value="a_verifier"> à vérifier (40 à 50)</label>
+    </fieldset>
+    <label><input type="checkbox" id="absents"> conflits connus d'ACLED/UCDP absents de GDELT</label>
+    <p class="limites">Codage automatique (GDELT), titres tirés des adresses, presse surtout anglophone :
+      une absence sur la carte ne veut pas dire une absence de conflit.
+      <a href="https://www.gdeltproject.org/" rel="noopener noreferrer" target="_blank">GDELT</a>.</p>
+  </aside>
+  <noscript>Cette carte a besoin de JavaScript.</noscript>
+</body>
+</html>

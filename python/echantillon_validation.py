@@ -27,7 +27,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import regles as R                       # noqa: E402
-from analyse_gdelt import lire           # noqa: E402
+from lecture import lire                 # noqa: E402
 
 def empreinte_regles():
     """Empreinte (10 caractères) de python/regles.py : change dès qu'une règle ou un seuil change."""

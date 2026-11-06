@@ -13,7 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import regles as R                       # noqa: E402
-from analyse_gdelt import lire           # noqa: E402
+from lecture import lire                 # noqa: E402
 
 CHAMPS = ["event_id", "motif", "mot", "url", "pays_action", "acteur1_pays", "acteur2_pays", "code_cameo", "filtre_correct"]
 

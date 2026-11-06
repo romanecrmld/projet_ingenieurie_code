@@ -13,7 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import regles as R                       # noqa: E402
-from analyse_gdelt import lire           # noqa: E402
+from lecture import lire                 # noqa: E402
 
 
 def diagnostic(dossier, n=20):

@@ -70,7 +70,7 @@ class TestParcoursComplet(unittest.TestCase):
         shutil.rmtree(cls.dossier, ignore_errors=True)
 
     def test_lecture(self):
-        from analyse_gdelt import lire
+        from lecture import lire
         total, erreurs, cand = lire(self.dossier)
         self.assertEqual((total, erreurs), (4, 0))
         self.assertEqual(len(cand), 3)                                  # le 4e n'est ni localisé ni de la famille 18-20

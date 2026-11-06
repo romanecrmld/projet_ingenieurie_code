@@ -1,0 +1,21 @@
+# Un passage de mise à jour (téléchargement GDELT + calcul de site/conflits.json).
+# Copier dans /etc/systemd/system/, avec carte-maj.timer, puis : systemctl enable --now carte-maj.timer
+[Unit]
+Description=Carte des conflits : mise à jour des données
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=carte
+WorkingDirectory=/srv/carte-des-conflits
+Environment=UNE_FOIS=1 HEURES=24
+# Identifiants ACLED / UCDP (facultatifs), dans un fichier lisible par l'utilisateur carte seulement
+EnvironmentFile=-/srv/carte-des-conflits/.env
+ExecStartPre=-/usr/bin/bash -c 'python3 python/references.py $(date -u -d "-3 days" +%%F) $(date -u +%%F) data/references.json'
+ExecStart=/usr/bin/bash maj.sh
+TimeoutStartSec=20min
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/srv/carte-des-conflits/donnees /srv/carte-des-conflits/data /srv/carte-des-conflits/site
+PrivateTmp=true

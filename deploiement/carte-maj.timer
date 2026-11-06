@@ -1,0 +1,10 @@
+[Unit]
+Description=Carte des conflits : mise à jour toutes les 15 minutes
+
+[Timer]
+OnBootSec=2min
+OnCalendar=*:02/15
+Persistent=true
+
+[Install]
+WantedBy=timers.target

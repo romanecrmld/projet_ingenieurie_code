@@ -21,6 +21,7 @@ from urllib.parse import urlparse
 sys.path.insert(0, str(Path(__file__).parent))
 import regles as R                       # noqa: E402
 from gdelt_schema import lire_ligne      # noqa: E402
+from lecture import lire                 # noqa: E402,F401  (gardé ici pour les anciens appels)
 
 MOTS_CONFLIT = re.compile(r"(war|military|army|troops|soldier|airstrike|air-strike|strike|missile|drone|rebel|"
                           r"militant|insurg|jihad|terror|ceasefire|shelling|bomb|gaza|ukrain|russia|hamas|hezbollah|"
@@ -37,24 +38,6 @@ def etiquette(url):
     u = url.lower()
     c, f = bool(MOTS_CONFLIT.search(u)), bool(MOTS_FAIT_DIVERS.search(u))
     return "mixte" if c and f else "conflit" if c else "fait_divers" if f else "inconnu"
-
-
-def lire(dossier):
-    """Renvoie (nb lignes totales, nb erreurs de format, candidats [(fichier, évènement)])."""
-    total, erreurs, candidats = 0, 0, []
-    for z in sorted(Path(dossier).glob("*.export.CSV.zip")):
-        with zipfile.ZipFile(z) as f:
-            texte = f.read(f.namelist()[0]).decode("utf-8", "replace")
-        for ligne in texte.splitlines():
-            total += 1
-            try:
-                e = lire_ligne(ligne)
-            except ValueError:
-                erreurs += 1
-                continue
-            if R.est_candidat(e):
-                candidats.append((z.name[:14], e))
-    return total, erreurs, candidats
 
 
 def pct(n, d):

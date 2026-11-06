@@ -30,25 +30,14 @@ from urllib.parse import urlparse
 
 sys.path.insert(0, str(Path(__file__).parent))
 import regles as R                       # noqa: E402
-from analyse_gdelt import lire           # noqa: E402
+from lecture import lire                 # noqa: E402
+from titres import titre_url             # noqa: E402
 
 JOURS_MIN = 3          # jours distincts pour parler de conflit récurrent
 ARTICLES_MIN = 5       # articles distincts pour parler de conflit récurrent
 TITRES_MAX = 15        # titres envoyés au modèle par foyer
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434/api/generate")
 OLLAMA_MODELE = os.environ.get("OLLAMA_MODELE", "llama3.2")
-
-
-def titre_url(url):
-    """Titre lisible tiré de l'adresse (segment du chemin qui contient le plus de mots), ou None."""
-    segments = [s for s in urlparse(url).path.split("/") if s]
-    if not segments:
-        return None
-    seg = max(segments, key=lambda s: s.count("-") + s.count("_"))
-    seg = re.sub(r"\.(html?|php|aspx?|cms|shtml)$", "", seg)
-    seg = re.sub(r"(^|[-_])[0-9a-f]{6,}($|[-_])|(^|[-_])\d{4,}($|[-_])", " ", seg)   # identifiants
-    titre = re.sub(r"[-_]+", " ", seg).strip()
-    return titre if len(titre.split()) >= 3 else None
 
 
 def resumer_llm(lieu, titres):

@@ -12,7 +12,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "python"))
 import regles as R                       # noqa: E402
 from gdelt_schema import COLONNES_EVENTS, lire_ligne  # noqa: E402
-from synthese import titre_url           # noqa: E402
+from titres import titre_url            # noqa: E402
 
 
 def ev(url="https://exemple.org/army-shells-city", code="190", **champs):
