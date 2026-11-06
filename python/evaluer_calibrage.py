@@ -3,7 +3,8 @@
 Utilisation : python3 python/evaluer_calibrage.py ANNOTATIONS.csv DOSSIER_ZIP_BRUTS [DOSSIER_ZONES]
 
 DOSSIER_ZONES (facultatif) : fichiers consécutifs servant à mesurer la persistance des zones
-(composante « zone » du score). Sans lui, cette composante vaut 0.
+(composante « zone » du score). Sans lui, elle est mesurée sur DOSSIER_ZIP_BRUTS (avant le 06/11/2026 : 0 sans
+prévenir, fragilité 4.4).
 
 Le CSV doit contenir `event_id`, `Opinion` (y = pertinent, n = non pertinent) et, si besoin,
 `opinion_revisee` (classement corrigé après relecture). Les événements sont retrouvés dans les
@@ -11,12 +12,11 @@ fichiers bruts par leur identifiant, pour recalculer le score avec les règles d
 """
 import csv
 import sys
-import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import regles as R                       # noqa: E402
-from gdelt_schema import lire_ligne      # noqa: E402
+from lecture import evenements           # noqa: E402
 from statistiques import texte_intervalle  # noqa: E402
 
 
@@ -26,13 +26,7 @@ def lire_annotations(chemin):
 
 
 def retrouver(ids, dossier):
-    trouves = {}
-    for z in Path(dossier).glob("*.export.CSV.zip"):
-        with zipfile.ZipFile(z) as f:
-            for ligne in f.read(f.namelist()[0]).decode("utf-8", "replace").splitlines():
-                if ligne.split("\t", 1)[0] in ids:
-                    trouves[ligne.split("\t", 1)[0]] = lire_ligne(ligne)
-    return trouves
+    return {e["GlobalEventID"]: e for e in evenements(dossier) if e["GlobalEventID"] in ids}
 
 
 def label(v):
@@ -44,15 +38,12 @@ def parts_zone(dossier):
     """Part des jours où chaque zone a eu au moins un combat net (voir regles.compte_pour_zone)."""
     from collections import defaultdict
     jours, zones = set(), defaultdict(set)
-    for z in Path(dossier).glob("*.export.CSV.zip"):
-        with zipfile.ZipFile(z) as f:
-            for ligne in f.read(f.namelist()[0]).decode("utf-8", "replace").splitlines():
-                e = lire_ligne(ligne)
-                e = R.nettoyer(e) if R.est_candidat(e) else None
-                if e:
-                    jours.add(e["DATEADDED"][:8])
-                    if R.compte_pour_zone(e):
-                        zones[R.cle_zone(e)].add(e["DATEADDED"][:8])
+    for e in evenements(dossier):
+        e = R.nettoyer(e) if R.est_candidat(e) else None
+        if e:
+            jours.add(e["DATEADDED"][:8])
+            if R.compte_pour_zone(e):
+                zones[R.cle_zone(e)].add(e["DATEADDED"][:8])
     return R.parts_zone(zones, jours)
 
 
@@ -82,8 +73,10 @@ def evaluer(annot, evts, colonne):
 if __name__ == "__main__":
     annot = lire_annotations(sys.argv[1])
     evts = retrouver({a["event_id"] for a in annot}, sys.argv[2])
-    if len(sys.argv) > 3:
-        ZONES.update(parts_zone(sys.argv[3]))
+    # Fragilité 4.4 : sans 3e argument, la composante « zone » valait 0 sans prévenir.
+    if len(sys.argv) <= 3:
+        print(f"Persistance des zones mesurée sur {sys.argv[2]} (pas de 3e argument)", file=sys.stderr)
+    ZONES.update(parts_zone(sys.argv[3] if len(sys.argv) > 3 else sys.argv[2]))
     print(f"{len(annot)} annotations, {len(evts)} évènements retrouvés, {len(ZONES)} zones mesurées")
     for col in ("Opinion", "opinion_revisee"):
         if col not in annot[0]:

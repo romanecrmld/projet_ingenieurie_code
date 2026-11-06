@@ -27,3 +27,23 @@ def lire(dossier):
             if R.est_candidat(e):
                 candidats.append((z.name[:14], e))
     return total, erreurs, candidats
+
+
+def evenements(dossier, erreurs=None):
+    """Tous les évènements des fichiers du dossier (dict), un par un. Une ligne mal formée ou un fichier abîmé est
+    compté dans `erreurs` (dict : 'lignes', 'fichiers') et ignoré : même règle pour tous les scripts (fragilité 5)."""
+    erreurs = erreurs if erreurs is not None else {}
+    erreurs.setdefault("lignes", 0)
+    erreurs.setdefault("fichiers", 0)
+    for z in sorted(Path(dossier).glob("*.export.CSV.zip")):
+        try:
+            with zipfile.ZipFile(z) as f:
+                texte = f.read(f.namelist()[0]).decode("utf-8", "replace")
+        except (zipfile.BadZipFile, IndexError, OSError):
+            erreurs["fichiers"] += 1
+            continue
+        for ligne in texte.splitlines():
+            try:
+                yield lire_ligne(ligne)
+            except ValueError:
+                erreurs["lignes"] += 1

@@ -37,7 +37,7 @@ from statistics import median
 
 sys.path.insert(0, str(Path(__file__).parent))
 from centres_pays import lire as lire_centres  # noqa: E402
-from gdelt_schema import lire_ligne      # noqa: E402
+from lecture import evenements           # noqa: E402
 
 REF = Path(__file__).resolve().parent.parent / "ref"
 MIN_OCCURRENCES = 30    # en dessous, la statistique seule n'est pas assez solide
@@ -90,27 +90,27 @@ def statistiques(dossier):
     assoc = defaultdict(Counter)
     centres, noms = {}, {}
     points = defaultdict(list)            # FIPS -> [(lat, lon, nom)] pour la médiane
-    for z in sorted(Path(dossier).glob("*.export.CSV.zip")):
-        with zipfile.ZipFile(z) as f:
-            for ligne in f.read(f.namelist()[0]).decode("utf-8", "replace").splitlines():
-                e = lire_ligne(ligne)
-                for a in ("1", "2"):
-                    pays, geo = e[f"Actor{a}CountryCode"], e[f"Actor{a}Geo_CountryCode"]
-                    if pays and geo:
-                        assoc[pays][geo] += 1
-                for p in ("Actor1Geo", "Actor2Geo", "ActionGeo"):
-                    # Plus de limite aux 500 premiers lieux (point C, 06/11/2026) : la médiane ne dépend plus
-                    # de l'ordre des fichiers.
-                    if e[f"{p}_Lat"]:
-                        points[e[f"{p}_CountryCode"]].append(
-                            (float(e[f"{p}_Lat"]), float(e[f"{p}_Long"]), e[f"{p}_FullName"].split(",")[-1].strip()))
-                    if e[f"{p}_Type"] == "1" and e[f"{p}_Lat"]:
-                        centres[e[f"{p}_CountryCode"]] = (e[f"{p}_Lat"], e[f"{p}_Long"])
-                        noms[e[f"{p}_CountryCode"]] = e[f"{p}_FullName"]
+    erreurs = {}
+    for e in evenements(dossier, erreurs):   # lignes mal formées comptées et ignorées (fragilité 5)
+        for a in ("1", "2"):
+            pays, geo = e[f"Actor{a}CountryCode"], e[f"Actor{a}Geo_CountryCode"]
+            if pays and geo:
+                assoc[pays][geo] += 1
+        for p in ("Actor1Geo", "Actor2Geo", "ActionGeo"):
+            # Plus de limite aux 500 premiers lieux (point C, 06/11/2026) : la médiane ne dépend plus
+            # de l'ordre des fichiers.
+            if e[f"{p}_Lat"]:
+                points[e[f"{p}_CountryCode"]].append(
+                    (float(e[f"{p}_Lat"]), float(e[f"{p}_Long"]), e[f"{p}_FullName"].split(",")[-1].strip()))
+            if e[f"{p}_Type"] == "1" and e[f"{p}_Lat"]:
+                centres[e[f"{p}_CountryCode"]] = (e[f"{p}_Lat"], e[f"{p}_Long"])
+                noms[e[f"{p}_CountryCode"]] = e[f"{p}_FullName"]
     for fips, pts in points.items():
         if fips not in centres and len(pts) >= 3:
             centres[fips] = (round(median(p[0] for p in pts), 4), round(median(p[1] for p in pts), 4))
             noms[fips] = Counter(p[2] for p in pts).most_common(1)[0][0]
+    if erreurs["lignes"] or erreurs["fichiers"]:
+        print(f"Ignorés : {erreurs['lignes']} lignes mal formées, {erreurs['fichiers']} fichiers illisibles")
     return assoc, centres, noms
 
 

@@ -1,0 +1,23 @@
+# Intégration continue (fragilité 10) : les tests tournent à chaque envoi et à chaque demande de fusion.
+name: tests
+on: [push, pull_request]
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Tests unitaires (bibliothèque standard seulement)
+        run: python -m unittest discover -s tests -v
+      - name: Syntaxe des scripts bash
+        run: for s in *.sh scripts/*.sh; do bash -n "$s"; done
+      - name: Un passage de mise à jour à blanc (sans réseau : dossier vide)
+        run: |
+          mkdir -p /tmp/vide
+          python python/carte_donnees.py /tmp/vide /tmp/site
+          test -s /tmp/site/conflits.json

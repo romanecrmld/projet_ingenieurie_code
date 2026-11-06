@@ -46,8 +46,9 @@ def lire_evenements(dossier):
             texte = f.read(f.namelist()[0]).decode("utf-8", "replace")
         for ligne in texte.splitlines():
             c = ligne.split("\t")
-            if len(c) != 61:
-                sys.exit(f"Format inattendu dans {z.name} : {len(c)} colonnes au lieu de 61")
+            if len(c) != 61:                  # comptée et ignorée, comme dans lecture.py (fragilité 5)
+                print(f"Ligne mal formée ignorée dans {z.name} : {len(c)} colonnes au lieu de 61", file=sys.stderr)
+                continue
             if c[FAMILLE] in ("18", "19", "20") and c[LAT]:
                 candidats.append(c)
     return candidats

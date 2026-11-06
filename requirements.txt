@@ -1,0 +1,2 @@
+# Aucune dépendance externe : le projet n'utilise que la bibliothèque standard de Python (3.10 ou plus récent).
+# Testé avec Python 3.11 (local) ; l'intégration continue teste 3.10, 3.11 et 3.12 (.github/workflows/tests.yml).

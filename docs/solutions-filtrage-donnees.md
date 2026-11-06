@@ -1,3 +1,5 @@
+> **Document historique (06/11/2026)** : les filtres `awk` décrits ici n'existent plus sous cette forme. Les règles en vigueur sont dans `python/regles.py`, décrites dans [info_var.md](info_var.md) ; les décisions et leurs raisons sont résumées dans [reprise/JOURNAL_DECISIONS.md](../reprise/JOURNAL_DECISIONS.md).
+
 # Récupérer uniquement les données géopolitiques utiles
 
 > **Place dans le projet.** Ces solutions seront codées dans le pipeline de la couche 1 (voir [SKILL.md](SKILL.md)) :
