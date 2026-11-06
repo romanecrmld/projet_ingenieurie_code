@@ -278,7 +278,7 @@ Voir [VALIDATION.md](VALIDATION.md).
 - **Aucune nouvelle mesure indépendante n'existe** : les 150 événements du deuxième échantillon ne sont annotés que par Claude (titres seuls, colonne `annotateur2`) ; la colonne humaine `annotateur1` est vide. Les chiffres des corrections de la branche (relocalisation, filtre crime, fenêtre des zones) n'ont pas d'intervalle et leurs écarts (2 à 6 points) sont **inférieurs à l'incertitude** du premier échantillon (±17 à 20 points au seuil 50).
 - **Le deuxième échantillon n'est pas totalement neuf** : même corpus de 10 jours, dont j'ai relu des adresses pour les corrections de la branche. Un échantillon d'une autre semaine serait plus sûr.
 - **Critères non validés** : la règle « les analyses et commentaires sont `n` » renverserait les étiquettes n°14, 36 et 37 du premier échantillon ; il faut décider si l'on réétiquette.
-- **Pas de kappa tant qu'`annotateur1` est vide.**
+- **Pas de kappa** : l'utilisateur n'annote pas. Mesure faite avec les seules étiquettes de Claude (titres seuls, critères stricts) : au seuil 50, précision 20 % [9-33], rappel 55 % [27-92], sur 13 pertinents. Écart avec le premier échantillon (52 %) en grande partie dû aux critères (les analyses sont `n`) : voir [VALIDATION.md](VALIDATION.md).
 
 ## 9. Ordre de correction conseillé
 

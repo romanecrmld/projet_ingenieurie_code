@@ -43,6 +43,24 @@ python3 python/echantillon_validation.py data/analyse/recent calibrage/echantill
 - **`annotateur2` rempli par Claude le 06/11/2026**, à l'aveugle (fichier de clés non ouvert), d'après le **titre tiré de l'adresse, les acteurs et le lieu seulement, sans ouvrir les articles** : 13 `y`, 121 `n`, 16 `?` (adresses illisibles ou ambiguës). Le critère « analyses et commentaires = `n` » est appliqué strictement. Le lieu manifestement faux est noté en commentaire (4 cas). Ces étiquettes sont celles d'un modèle, non d'un humain : le kappa avec `annotateur1` mesurera l'accord entre les deux, pas la vérité. **Aucune mesure n'a encore été lancée** avec ces étiquettes, pour ne pas influencer `annotateur1`.
 - Le script d'évaluation a été essayé sur de **fausses** étiquettes aléatoires (hors dépôt) : il tourne, mais ces résultats n'ont aucune valeur.
 
+### Mesure avec `annotateur2` seul (06/11/2026)
+
+L'utilisateur ne souhaite pas annoter : la mesure est faite avec les seules étiquettes de Claude (titres seuls, critères stricts), sans second lecteur ni kappa. Règles à l'empreinte `428539e2a5`. 134 événements annotés, 16 `?` exclus, **13 pertinents seulement** (9 dans la strate ≥ 50, 2 écartés par un filtre, 1 en « moyen », 1 en « bas »).
+
+| Seuil | Précision pondérée [IC 95 %] | Rappel pondéré [IC 95 %] |
+|---|---|---|
+| 40 | 13 % [5-21] | 64 % [35-100] |
+| **50** | **20 % [9-33]** | **55 % [27-92]** |
+| 60 | 30 % [9-50] | 43 % [15-78] |
+
+**Lecture prudente.** La précision au seuil 50 est de 20 %, contre 52 % sur le premier échantillon. L'écart ne se lit pas comme une chute du score :
+- **Critères différents** : le premier échantillon comptait comme pertinents des analyses et commentaires sur la guerre (n°14, 36, 37), que les critères écrits ici classent `n`. La plupart des événements bien notés du deuxième échantillon sont des commentaires ou des déclarations (Iran, Gaza, élections américaines).
+- **Titres seuls et un seul lecteur** : un modèle lisant des adresses, pas une personne lisant les articles.
+- **13 pertinents** : l'intervalle reste très large (précision 9 à 33 %, rappel 27 à 92 %).
+- Ce qui reste solide : le score laisse passer **beaucoup d'événements qui ne sont pas des faits précis de violence armée** (diplomatie, politique américaine, commentaires), et la strate « écartés » contient 2 pertinents sur 25 tirés, soit environ 8 % des écartés : les filtres perdent des faits réels, en petit nombre.
+
+Pour savoir si l'écart vient des critères ou du score, il faudrait réétiqueter le premier échantillon avec les mêmes critères, ou faire lire le deuxième par un humain.
+
 ## 4. Limites
 
 - **`annotateur1` à remplir par un humain** (150 étiquettes) avant de lancer la mesure : sinon le second lecteur est le seul et les titres seuls décident. Lire d'abord CRITERES.md, ne pas ouvrir les clés, ne pas regarder la colonne `annotateur2`.
