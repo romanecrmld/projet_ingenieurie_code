@@ -343,6 +343,7 @@ Conséquences :
 - **Alternative sans jeton, non codée** : le CSV UCDP « candidate ». Il est mis à jour une fois par mois, avec **un mois de retard** (le fichier du 06/11 s'arrête au 30/09) et un nom de fichier qui change à chaque version. Il peut alimenter la couche « absents de GDELT » (conflits installés), **pas** confirmer un évènement récent : le statut `confirme` serait presque toujours absent sur la carte du jour.
 - **Licence ACLED** : citer la source, ne pas redistribuer les données brutes ; `data/references.json` reste hors de git.
 - **Le choix « API seulement » pris avec l'utilisatrice** ne tient plus tel quel : il suppose un jeton. Décision à reprendre (fichier UCDP sans jeton, ou attente du jeton).
+- **Décision du 06/11/2026** : l'équipe choisit de croiser les évènements avec le **GKG** de GDELT (sans accès à demander). Plan : [PLAN_GKG.md](PLAN_GKG.md). Le GKG vient de la même presse : il ne règle ni `confirme` ni le biais de couverture, il apporte des signaux tirés du texte (thèmes, lieux, organisations).
 
 ## 9. Ordre de correction conseillé
 
