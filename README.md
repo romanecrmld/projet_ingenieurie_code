@@ -11,6 +11,8 @@ Une corrélation ne prouve pas une causalité : la présence de cobalt dans une 
 
 **Étape en cours : couche 1 (conflits seuls).** L'application affiche des événements de conflit **vérifiés**, toujours actifs et sans faits divers. Ils apparaissent en icônes colorées selon leur code CAMEO, avec des filtres temporels et un lien vers l'article source.
 
+> **Documentation complète : [reprise/DOCUMENTATION.md](reprise/DOCUMENTATION.md)** : ce qui a été fait dans son ensemble, avec un lien vers le détail de chaque chantier.
+
 > **État actuel (branche `deploiement-html`, 06/11/2026).** L'interface est une **page HTML** (`site/`, carte Leaflet) servie par un petit serveur Python (`python/serveur.py`, bibliothèque standard seulement), alimentée toutes les 15 minutes par les conflits de [GDELT](https://www.gdeltproject.org/) **après toutes les règles de nettoyage** (`python/mise_a_jour.py` puis `python/carte_donnees.py`) : filtres, relocalisation, score de pertinence, statut de validation. Pas de Streamlit. Les corrections et leurs mesures sont dans [reprise/](reprise/), à commencer par [reprise/FRAGILITES.md](reprise/FRAGILITES.md) et [reprise/JOURNAL_DECISIONS.md](reprise/JOURNAL_DECISIONS.md).
 
 ## Prérequis

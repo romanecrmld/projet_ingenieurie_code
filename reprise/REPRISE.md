@@ -1,5 +1,7 @@
 # Reprise du projet « Carte des conflits »
 
+> **Vue d'ensemble de tout ce qui a été fait depuis : [DOCUMENTATION.md](DOCUMENTATION.md).**
+>
 > **Mise à jour du 6 novembre 2026.** Sur la branche `modification-safa`, toutes les fragilités de [FRAGILITES.md](FRAGILITES.md) ont été traitées (statut de chacune dans son tableau de synthèse) : statuts conformes au cahier des charges, score recalibré (seuil 60), carte HTML déployable qui applique toutes les règles, ACLED/UCDP par API (en attente de jetons), 104 tests et intégration continue. Le résumé daté est dans [JOURNAL_DECISIONS.md](JOURNAL_DECISIONS.md).
 >
 > **Mise à jour du 5 novembre 2026 (soir).** Ce document décrit l'état de la branche `main`. La branche `modification-safa` va plus loin :
