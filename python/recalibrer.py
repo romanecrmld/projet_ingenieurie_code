@@ -1,4 +1,4 @@
-"""Recalibrage du score (fragilités 3.2, 3.4 et 4.1 de reprise/qualite/FRAGILITES.md).
+"""Recalibrage du score (fragilités 3.2, 3.4 et 4.1 de docs/qualite/FRAGILITES.md).
 
   python3 python/recalibrer.py reglage   # compare les variantes sur l'échantillon de RÉGLAGE (27/10 - 05/11)
   python3 python/recalibrer.py final     # mesure UNE FOIS la variante retenue sur l'échantillon de TEST (13 - 19/10)
@@ -9,7 +9,7 @@ Protocole décidé avant de regarder les résultats (06/11/2026) :
   variante ; à F1 égale à 0,02 près, la variante la plus simple (le moins de changements) est préférée ;
 - la variante retenue est ensuite mesurée une seule fois sur l'échantillon de test (calibrage/echantillon_validation2.csv),
   sans retour en arrière ; le résultat est publié tel quel, même s'il est moins bon ;
-- étiquettes : colonne `annotateur2` (Claude, titres seuls, critères de calibrage/CRITERES.md) ; les « ? » sont exclus.
+- étiquettes : colonne `annotateur2` (Claude, titres seuls, critères de docs/qualite/CRITERES.md) ; les « ? » sont exclus.
 Les poids d'échantillonnage restent ceux du tirage : ils décrivent la façon dont l'échantillon a été tiré, et restent
 valables même si les règles (donc les scores) ont changé depuis.
 """

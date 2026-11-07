@@ -12,7 +12,7 @@ Branche `modification-safa`, travail du 6 novembre 2026.
 | 10 : version de Python non fixée | `requirements.txt` (aucune dépendance externe), `.python-version` (3.11) | |
 | 10 : pas d'intégration continue | GitHub Actions : tests sur Python 3.10, 3.11 et 3.12, `bash -n`, un passage de `carte_donnees.py` à blanc | [.github/workflows/tests.yml](../../.github/workflows/tests.yml) |
 | 5 : téléchargement d'une période précise impossible | Mode `periode DEBUT FIN [NOM]` | [scripts/telecharger_echantillon.sh](../../scripts/telecharger_echantillon.sh) |
-| 8 : documentation obsolète (`solutions-filtrage-donnees.md`) | Bandeau « document historique » renvoyant aux règles en vigueur | [docs/solutions-filtrage-donnees.md](../../docs/solutions-filtrage-donnees.md) |
+| 8 : documentation obsolète (`solutions-filtrage-donnees.md`) | Bandeau « document historique » renvoyant aux règles en vigueur | [docs/reference/solutions-filtrage-donnees.md](../reference/solutions-filtrage-donnees.md) |
 | 8 : pas de journal des décisions | Journal daté, une ligne par décision, avec la mesure qui l'a justifiée | [JOURNAL_DECISIONS.md](../projet/JOURNAL_DECISIONS.md) |
 | 8 (données) : conflits mal couverts par GDELT | Croisement ACLED/UCDP par API et couche « absents de GDELT » sur la carte (sans jeton pour l'instant) | [STATUTS.md](../pipeline/STATUTS.md) |
 
@@ -26,7 +26,7 @@ python3 python/manifeste.py verifier data/analyse/recent ref/manifestes/recent_2
 
 - **Les données elles-mêmes ne sont pas versionnées** : le manifeste dit si un corpus retéléchargé est identique, il ne le reconstitue pas si GDELT ne sert plus un fichier. Un dépôt des zips (Zenodo, stockage de l'école) le permettrait.
 - **Pas de manifeste pour le calibrage du 25/10 au 03/11** de la branche principale : ces fichiers ne sont plus disponibles localement (`data/calibrage/brut` absent).
-- **Documentation toujours redondante** (`docs/`, ~1 900 lignes) : les chiffres de la branche principale (4 369 évènements, 37 conflits, 56 %/79 %) n'ont pas été réécrits dans `docs/analyse_gdelt.md`, `SKILL.md` et `synthese_conflits.md`, qui décrivent la branche principale. Les chiffres à jour sont dans les comptes rendus de `reprise/`.
+- **Documentation toujours redondante** (`docs/`, ~1 900 lignes) : les chiffres de la branche principale (4 369 évènements, 37 conflits, 56 %/79 %) n'ont pas été réécrits dans `docs/reference/analyse_gdelt.md`, `SKILL.md` et `synthese_conflits.md`, qui décrivent la branche principale. Les chiffres à jour sont dans les comptes rendus de `docs/`.
 - **Échantillonnage d'un fichier sur quatre** dans les corpus d'analyse : inchangé (c'est un choix de volume, documenté).
 - **Biais de la presse anglophone** : non corrigé par le code ; le croisement ACLED/UCDP est la seule piste, et il attend des jetons.
 - **L'intégration continue n'a pas encore tourné** : elle s'exécutera au premier envoi de la branche sur GitHub.

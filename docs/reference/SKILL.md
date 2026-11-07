@@ -167,8 +167,8 @@ L'application n'affiche par défaut que `corrobore` et `confirme`.
 
 | # | Étape | Entrée → sortie | État |
 |---|---|---|---|
-| 1 | **Nettoyer les événements** : codes de faits divers, blogs et tribunes, criminalité locale, relocalisation des événements placés à tort aux États-Unis | Fichiers GDELT → événements propres (`python/regles.py`, `nettoyer`) | **Fait** (voir `docs/info_var.md`) |
-| 2 | **Noter chaque événement** (score sur 100, seuil d'affichage 50, calibré à la main) | Événements propres → événements retenus | **Fait** (voir `docs/analyse_gdelt.md`) |
+| 1 | **Nettoyer les événements** : codes de faits divers, blogs et tribunes, criminalité locale, relocalisation des événements placés à tort aux États-Unis | Fichiers GDELT → événements propres (`python/regles.py`, `nettoyer`) | **Fait** (voir `docs/reference/info_var.md`) |
+| 2 | **Noter chaque événement** (score sur 100, seuil d'affichage 50, calibré à la main) | Événements propres → événements retenus | **Fait** (voir `docs/reference/analyse_gdelt.md`) |
 | 3 | **Regrouper par région** en foyers ; un foyer est un « conflit récurrent » s'il revient au moins 3 jours, dans au moins 5 articles, avec une zone active | Événements retenus → `data/synthese/foyers.csv` (`python/synthese.py`) | **Fait** (37 conflits récurrents sur 9 jours) |
 | 4 | **Constituer une liste de référence des conflits en cours** : nom, type, pays, régions, belligérants, groupes connus, mots-clés, date de début | Sources publiques → `ref/conflits.csv` | À faire |
 | 5 | **Rattacher chaque événement à un conflit** de la liste | Événements retenus + `ref/conflits.csv` → `python/conflits.py` | À faire |
@@ -212,7 +212,7 @@ Point de départ : les foyers déjà détectés (Gaza et Cisjordanie, Iran, Ukra
 - **ACLED** : pas de noms de conflits, mais les noms des acteurs, utiles pour les mots-clés.
 - **CrisisWatch** (International Crisis Group) : point mensuel sur les crises, pour la mise à jour.
 
-**LLM gratuit** : **Ollama**, libre et gratuit, qui tourne sur l'ordinateur. Pas de clé, pas de limite, rien n'est envoyé sur internet. On envoie au modèle les **titres** des articles, tirés des adresses, et non le texte complet : c'est rapide, et ça évite les murs payants et les questions de droits. Détail et autres options dans `docs/synthese_conflits.md`.
+**LLM gratuit** : **Ollama**, libre et gratuit, qui tourne sur l'ordinateur. Pas de clé, pas de limite, rien n'est envoyé sur internet. On envoie au modèle les **titres** des articles, tirés des adresses, et non le texte complet : c'est rapide, et ça évite les murs payants et les questions de droits. Détail et autres options dans `docs/reference/synthese_conflits.md`.
 
 ### Étape 5 : interface Streamlit (`app/app.py`)
 

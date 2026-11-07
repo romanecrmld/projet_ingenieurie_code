@@ -1,5 +1,5 @@
 """Tests des scripts : syntaxe des scripts bash (`bash -n`), compilation des scripts Python, et un parcours complet
-sur un petit fichier GDELT fabriqué (étape 6 de l'ordre de correction de reprise/qualite/FRAGILITES.md).
+sur un petit fichier GDELT fabriqué (étape 6 de l'ordre de correction de docs/qualite/FRAGILITES.md).
 
 Lancer : python3 -m unittest discover -s tests
 `bash -n` lit le script sans l'exécuter : il détecte une erreur de syntaxe, pas un mauvais comportement.

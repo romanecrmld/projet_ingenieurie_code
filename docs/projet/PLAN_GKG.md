@@ -66,13 +66,13 @@ Conclusion de cette étape : la jointure est **triviale et complète** (même ad
 ### Étape 4 : regarder avant de décider (≈ 1 jour)
 - Sur les trois échantillons annotés, croiser les étiquettes avec les thèmes : lesquels apparaissent chez les pertinents, lesquels chez les autres. **Descriptif seulement, sans choisir de règle** (les échantillons n'ont que 9 à 14 pertinents : ne pas régler dessus).
 - Constituer, d'après la liste officielle des thèmes GDELT, des **familles de thèmes décidées à l'avance** : conflit (`ARMEDCONFLICT`, `KILL`, `WOUND`, `TERROR`, `REBELS`, `CEASEFIRE`, `MILITARY`…), criminalité, sport, divertissement, élections, économie.
-- **Livrable** : tableau dans `reprise/GKG.md`, familles de thèmes écrites dans `regles.py` avec le raisonnement.
+- **Livrable** : tableau dans `docs/GKG.md`, familles de thèmes écrites dans `regles.py` avec le raisonnement.
 
 ### Étape 5 : un signal de thème dans le score (≈ 2 jours)
 - Remplacer la composante constante « importance » (10 points à 0,5 pour tous) par une composante calculée à partir des familles de thèmes. Variantes comparables : proportion de thèmes de conflit, présence d'au moins deux familles de conflit, pénalité si le texte porte surtout des thèmes de sport ou d'économie.
 - Protocole de `python/recalibrer.py` (réglage puis mesure unique). Critère F1 pondérée, comme pour le seuil 60.
 - **Point d'attention** : le thème `ARMEDCONFLICT` se déclenche sur des menaces à la bombe et des contrats d'armement ; un thème isolé ne suffit pas, d'où le test de plusieurs familles.
-- **Livrable** : variantes mesurées, une retenue ou aucune, `reprise/pipeline/SCORE.md` mis à jour.
+- **Livrable** : variantes mesurées, une retenue ou aucune, `docs/pipeline/SCORE.md` mis à jour.
 
 ### Étape 6 : remplacer ou compléter les filtres d'adresse (≈ 2 jours)
 - Tester les familles de thèmes comme filtres (criminalité locale, sport, divertissement) **à côté** des filtres actuels : combien d'évènements retirés en plus, combien de conflits perdus parmi les évènements lus à la main.
@@ -98,7 +98,7 @@ Conclusion de cette étape : la jointure est **triviale et complète** (même ad
 ### Étape 10 : conflits peu couverts (≈ 1 jour, sans grande attente)
 - Compter, pour chaque pays, les documents GKG avec un thème de conflit et les évènements extraits. Regarder si la RDC, la Birmanie, le Burkina Faso, la Centrafrique et le Mozambique ressortent mieux dans le GKG (1, 5, 1, 0 et 0 évènements sur 9 jours aujourd'hui).
 - **Je m'attends à un gain faible** : le GKG vient de la même presse. Je le dirai clairement si c'est le cas, et la fragilité 8 restera ouverte.
-- **Livrable** : tableau dans `reprise/GKG.md`.
+- **Livrable** : tableau dans `docs/GKG.md`.
 
 ### Étape 11 : intégration à la carte (≈ 2 jours)
 - `carte_donnees.py` lit les fichiers GKG des 24 dernières heures, joint, ajoute au JSON de la carte les champs retenus (thèmes de conflit, ton, nombre de documents), et le site les affiche dans les popups. Mesurer le temps d'un passage de `maj.sh` (aujourd'hui 1 min 14 s pour 24 h) et la taille des fichiers.
@@ -106,8 +106,8 @@ Conclusion de cette étape : la jointure est **triviale et complète** (même ad
 
 ### Étape 12 : validation et documents (≈ 2 jours)
 - Tirer un nouvel échantillon de validation d'une **autre semaine** (même méthode que [VALIDATION.md](../qualite/VALIDATION.md)), règles gelées avant l'annotation, et mesurer la chaîne complète avec et sans GKG.
-- Mettre à jour [FRAGILITES.md](../qualite/FRAGILITES.md) (statut de chaque ligne concernée), [JOURNAL_DECISIONS.md](JOURNAL_DECISIONS.md), [TESTS.md](../qualite/TESTS.md), le README et `docs/info_var.md` (nouveaux champs).
-- **Livrable** : `reprise/GKG.md` (compte rendu final avec chiffres), tests, documents à jour.
+- Mettre à jour [FRAGILITES.md](../qualite/FRAGILITES.md) (statut de chaque ligne concernée), [JOURNAL_DECISIONS.md](JOURNAL_DECISIONS.md), [TESTS.md](../qualite/TESTS.md), le README et `docs/reference/info_var.md` (nouveaux champs).
+- **Livrable** : `docs/GKG.md` (compte rendu final avec chiffres), tests, documents à jour.
 
 **Total : 19 jours-personne** (1+1+1+1+2+2+2+2+2+1+2+2). Ce que cela veut dire :
 - **Une « journée »** = une journée de travail d'une personne, soit 6 à 7 heures de travail concentré. Ce n'est ni du temps calendaire, ni mon temps d'exécution.

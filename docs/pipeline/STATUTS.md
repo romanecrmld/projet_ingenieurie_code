@@ -4,7 +4,7 @@ Branche `modification-safa`, travail du 6 novembre 2026. Il traite le point 3.3 
 
 ## 1. Le problème
 
-`regles.statut()` renvoyait `corrobore` dès que le **score** atteignait 50. Le cahier des charges ([docs/SKILL.md](../../docs/SKILL.md)) définit pourtant :
+`regles.statut()` renvoyait `corrobore` dès que le **score** atteignait 50. Le cahier des charges ([docs/reference/SKILL.md](../reference/SKILL.md)) définit pourtant :
 
 | Statut | Définition du cahier des charges |
 |---|---|

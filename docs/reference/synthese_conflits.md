@@ -2,7 +2,7 @@
 
 Objectif : au lieu d'un point par article (plusieurs milliers par jour), afficher **un repère par foyer de conflit**, avec un court résumé. Un sujet qui revient souvent est gardé comme conflit ; un article isolé reste un simple signal.
 
-Code : [python/synthese.py](../python/synthese.py). Sortie : `data/synthese/foyers.csv` (non commitée, régénérable).
+Code : [python/synthese.py](../../python/synthese.py). Sortie : `data/synthese/foyers.csv` (non commitée, régénérable).
 
 ```bash
 python3 python/synthese.py data/analyse/recent data/synthese/foyers.csv          # résumé = titres principaux
@@ -11,7 +11,7 @@ python3 python/synthese.py data/analyse/recent data/synthese/foyers.csv --llm   
 
 ## Fonctionnement
 
-1. **Nettoyage et score** de chaque événement (`regles.nettoyer`, `regles.score`). Seuls ceux au-dessus du seuil d'affichage sont gardés (50 jusqu'au 05/11, **60** depuis le recalibrage du 06/11/2026 sur la branche `modification-safa`, voir [reprise/pipeline/SCORE.md](../reprise/pipeline/SCORE.md)).
+1. **Nettoyage et score** de chaque événement (`regles.nettoyer`, `regles.score`). Seuls ceux au-dessus du seuil d'affichage sont gardés (50 jusqu'au 05/11, **60** depuis le recalibrage du 06/11/2026 sur la branche `modification-safa`, voir [docs/pipeline/SCORE.md](../pipeline/SCORE.md)).
 2. **Regroupement par région** (pays + `ADM1`) : un foyer correspond à une région.
 3. **Classement du foyer** :
    - **conflit récurrent** : au moins 3 jours distincts, au moins 5 articles différents, et une zone active (combats nets au moins 30 % des jours) ;
@@ -34,10 +34,10 @@ Les titres sont tirés de **l'adresse des articles** (`.../ukrainian-nuclear-pla
 | `premier_jour`, `dernier_jour` | Période couverte |
 | `score_moyen`, `codes` | Score moyen et codes CAMEO les plus fréquents |
 | `relocalises` | Nombre d'événements déplacés depuis les États-Unis (voir [info_var.md](info_var.md)) |
-| `deplacement_refuse` | Nombre d'événements restés aux États-Unis faute de preuve (acteur sans conflit, ou adresse sans le pays) ; leur lieu alternatif est conservé dans `lieu_acteur_*` (voir [reprise/pipeline/RELOCALISATION.md](../reprise/pipeline/RELOCALISATION.md)) |
+| `deplacement_refuse` | Nombre d'événements restés aux États-Unis faute de preuve (acteur sans conflit, ou adresse sans le pays) ; leur lieu alternatif est conservé dans `lieu_acteur_*` (voir [docs/pipeline/RELOCALISATION.md](../pipeline/RELOCALISATION.md)) |
 | `niveau`, `doublon_pays` | `region` ou `pays` (région inconnue) ; `doublon_pays` vrai si le foyer couvre un pays entier alors qu'une région du même pays est déjà un conflit récurrent (06/11/2026) |
-| `articles_combat`, `part_combat` | Articles qui décrivent un combat net, et leur part dans le foyer (indicateur, pas un filtre : voir [reprise/pipeline/FOYERS.md](../reprise/pipeline/FOYERS.md)) |
-| `articles_corrobores` | Articles dont l'évènement est « corroboré » (3 sources en 48 h, [reprise/pipeline/STATUTS.md](../reprise/pipeline/STATUTS.md)) |
+| `articles_combat`, `part_combat` | Articles qui décrivent un combat net, et leur part dans le foyer (indicateur, pas un filtre : voir [docs/pipeline/FOYERS.md](../pipeline/FOYERS.md)) |
+| `articles_corrobores` | Articles dont l'évènement est « corroboré » (3 sources en 48 h, [docs/pipeline/STATUTS.md](../pipeline/STATUTS.md)) |
 | `premier_fait`, `dernier_fait` | Dates des faits (`Day`), et non de détection |
 | `llm_pas_de_conflit` | Vrai si le modèle a répondu « Pas de conflit armé identifié » |
 | `resume` | Résumé du LLM, ou titres principaux |

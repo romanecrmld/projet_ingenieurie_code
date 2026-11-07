@@ -1,4 +1,4 @@
-"""Statut de validation des évènements, selon le cahier des charges (fragilité 3.3 de reprise/qualite/FRAGILITES.md).
+"""Statut de validation des évènements, selon le cahier des charges (fragilité 3.3 de docs/qualite/FRAGILITES.md).
 
   non_verifie : ni corroboré ni confirmé ;
   corrobore   : au moins SOURCES_MIN sources indépendantes (domaines différents) rapportent le même fait en 48 h ;
@@ -9,7 +9,7 @@ Ce statut est indépendant du score de pertinence (regles.score / regles.pertine
 
 Le « même fait » est approché par : même lieu précis, même famille CAMEO (EventRootCode), même paire de pays
 d'acteurs, dans une fenêtre de 48 h (DATEADDED), voir cle_fait. Deux articles du même domaine ne comptent qu'une fois. Limite connue : une dépêche d'agence
-reprise par plusieurs journaux compte pour plusieurs sources (voir reprise/pipeline/STATUTS.md).
+reprise par plusieurs journaux compte pour plusieurs sources (voir docs/pipeline/STATUTS.md).
 """
 import math
 from collections import defaultdict

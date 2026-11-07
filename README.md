@@ -11,9 +11,9 @@ Une corrélation ne prouve pas une causalité : la présence de cobalt dans une 
 
 **Étape en cours : couche 1 (conflits seuls).** L'application affiche des événements de conflit **vérifiés**, toujours actifs et sans faits divers. Ils apparaissent en icônes colorées selon leur code CAMEO, avec des filtres temporels et un lien vers l'article source.
 
-> **Documentation complète : [reprise/DOCUMENTATION.md](reprise/DOCUMENTATION.md)** : ce qui a été fait dans son ensemble, avec un lien vers le détail de chaque chantier.
+> **Documentation complète : [docs/README.md](docs/README.md)** : ce qui a été fait dans son ensemble, avec un lien vers le détail de chaque chantier.
 
-> **État actuel (branche `deploiement-html`, 06/11/2026).** L'interface est une **page HTML** (`site/`, carte Leaflet) servie par un petit serveur Python (`python/serveur.py`, bibliothèque standard seulement), alimentée toutes les 15 minutes par les conflits de [GDELT](https://www.gdeltproject.org/) **après toutes les règles de nettoyage** (`python/mise_a_jour.py` puis `python/carte_donnees.py`) : filtres, relocalisation, score de pertinence, statut de validation. Pas de Streamlit. Les corrections et leurs mesures sont dans [reprise/](reprise/), à commencer par [reprise/qualite/FRAGILITES.md](reprise/qualite/FRAGILITES.md) et [reprise/projet/JOURNAL_DECISIONS.md](reprise/projet/JOURNAL_DECISIONS.md).
+> **État actuel (branche `deploiement-html`, 06/11/2026).** L'interface est une **page HTML** (`site/`, carte Leaflet) servie par un petit serveur Python (`python/serveur.py`, bibliothèque standard seulement), alimentée toutes les 15 minutes par les conflits de [GDELT](https://www.gdeltproject.org/) **après toutes les règles de nettoyage** (`python/mise_a_jour.py` puis `python/carte_donnees.py`) : filtres, relocalisation, score de pertinence, statut de validation. Pas de Streamlit. Les corrections et leurs mesures sont dans [docs/](docs/), à commencer par [docs/qualite/FRAGILITES.md](docs/qualite/FRAGILITES.md) et [docs/projet/JOURNAL_DECISIONS.md](docs/projet/JOURNAL_DECISIONS.md).
 
 ## Prérequis
 
@@ -21,7 +21,7 @@ Une corrélation ne prouve pas une causalité : la présence de cobalt dans une 
 - **Soit** Docker (démon lancé), **soit** Python 3.10 ou plus récent avec le module `venv`
 - Une connexion internet : données GDELT, fond de carte, bibliothèque Leaflet
 - Aucune dépendance Python à installer (`requirements.txt` ne contient aucune bibliothèque externe)
-- Optionnel : identifiants ACLED et/ou UCDP dans l'environnement, pour le statut « confirmé » ([reprise/pipeline/STATUTS.md](reprise/pipeline/STATUTS.md))
+- Optionnel : identifiants ACLED et/ou UCDP dans l'environnement, pour le statut « confirmé » ([docs/pipeline/STATUTS.md](docs/pipeline/STATUTS.md))
 
 ## Lancer l'application
 
@@ -54,31 +54,27 @@ Le site a **deux pages** : la **carte** (`/`) et le **tableau de bord** (`/dashb
 
 **Le tableau de bord** : une rangée de filtres (pertinence, validation, période) qui règlent tout le reste ; un chiffre phare et quatre tuiles ; les pays les plus cités ; les évènements par heure ; la répartition par statut ; les sites qui publient le plus ; la réponse de l'API (« Dans la presse ») ; les évènements les mieux notés. Chaque graphique a une infobulle et une **version en tableau** (bouton « Voir en tableau »). Les graphiques sont écrits à la main en HTML et SVG, sans bibliothèque. Les deux pages relisent les données chaque minute.
 
-Pour un serveur public (nginx, systemd) : [deploiement/DEPLOIEMENT.md](deploiement/DEPLOIEMENT.md).
+Pour un serveur public (nginx, systemd) : [docs/deploiement/DEPLOIEMENT.md](docs/deploiement/DEPLOIEMENT.md).
 
 ## Organisation des fichiers
 
 ```
 projet/
 ├── README.md                     ce fichier : présentation, lancement, organisation
-├── docs/                         documentation du projet
-│   ├── SKILL.md                  cahier des charges : objectifs, architecture cible, étapes, planning
-│   ├── info_var.md               référence des données GDELT, règles de nettoyage, score
-│   ├── analyse_gdelt.md          analyse de 308 fichiers GDELT, calibrage manuel, filtres du 4 novembre
-│   ├── synthese_conflits.md      carte synthétique : foyers de conflit et résumés par LLM
-│   └── solutions-filtrage-donnees.md   premières pistes de filtrage
+├── docs/                         TOUTE la documentation (vue d'ensemble : docs/README.md)
+│   ├── README.md                 ce qui a été fait dans son ensemble, avec les liens vers le détail
+│   ├── pipeline/                 le traitement des données : pays, relocalisation, filtres, zones, score, statuts, foyers
+│   ├── qualite/                  fragilités, validation, critères d'étiquetage, tests, données
+│   ├── deploiement/              interface, mise en ligne, avancement de la consigne du cours
+│   ├── projet/                   journal des décisions, état d'origine, plan GKG
+│   └── reference/                cahier des charges, variables GDELT, analyse initiale, foyers, premières pistes
 │
 ├── deploy.sh                     déploiement en une commande (Docker ou environnement virtuel)
 ├── Dockerfile, docker-compose.yml, .dockerignore, docker/entrypoint.sh   conteneur
 ├── lancer.sh                     raccourci vers ./deploy.sh local
 ├── maj.sh                        lance python/mise_a_jour.py (boucle de 15 min ou UNE_FOIS=1)
 ├── site/                         l'interface HTML : index.html, carte.js, style.css
-├── deploiement/                  nginx.conf, carte-maj.service, carte-maj.timer, DEPLOIEMENT.md
-├── reprise/                      comptes rendus de ce qui a été fait, rangés par thème (voir reprise/DOCUMENTATION.md)
-│   ├── pipeline/                 pays, relocalisation, filtres, zones, score, statuts, foyers
-│   ├── qualite/                  fragilités, validation, tests, données
-│   ├── deploiement/              interface et mise en ligne
-│   └── projet/                   journal des décisions, état d'origine, plan GKG
+├── deploiement/                  nginx.conf, carte-maj.service, carte-maj.timer (le guide : docs/deploiement/DEPLOIEMENT.md)
 ├── requirements.txt, .python-version, .github/workflows/tests.yml
 │
 ├── python/                       code Python (bibliothèque standard uniquement)
@@ -135,8 +131,7 @@ projet/
 │   ├── echantillon_100_annote.csv   100 événements classés à la main
 │   ├── echantillon_validation.csv   150 événements du 2e échantillon (27/10-05/11), annotateur2 rempli
 │   ├── echantillon_validation2.csv  150 événements du 3e échantillon (13-19/10), annotateur2 rempli
-│   ├── echantillon_validation*_cles.csv  strates, poids, scores (ne pas ouvrir avant la fin)
-│   └── CRITERES.md                  critères d'étiquetage
+│   └── echantillon_validation*_cles.csv  strates, poids, scores (ne pas ouvrir avant la fin)
 │
 ├── donnees/                      généré : fichiers GDELT bruts des dernières 24 h (carte)
 └── data/                         généré : données d'analyse
@@ -147,17 +142,19 @@ projet/
     └── synthese/foyers.csv       foyers de conflit (carte synthétique)
 ```
 
-### Documentation (`docs/`)
+### Documentation de référence (`docs/reference/`)
+
+La vue d'ensemble de ce qui a été fait est dans [docs/README.md](docs/README.md) ; les documents ci-dessous sont la référence technique d'origine.
 
 | Fichier | Contenu | À lire quand… |
 |---|---|---|
-| [SKILL.md](docs/SKILL.md) | Objectifs, architecture cible du pipeline, étapes, règles du projet, planning | On se demande ce qu'il reste à construire |
-| [info_var.md](docs/info_var.md) | Les 61 colonnes GDELT, les tables de codes CAMEO, les colonnes retenues, le score de pertinence | On touche au nettoyage ou au score |
-| [analyse_gdelt.md](docs/analyse_gdelt.md) | Étapes et résultats de l'analyse, calibrage manuel, règles révisées | On veut savoir pourquoi les règles sont ce qu'elles sont |
-| [synthese_conflits.md](docs/synthese_conflits.md) | Regroupement en foyers de conflit, résumés par un LLM gratuit (Ollama) | On travaille sur la carte synthétique |
-| [solutions-filtrage-donnees.md](docs/solutions-filtrage-donnees.md) | Premières pistes pour écarter les faits divers et suivre les conflits durables | Pour l'historique des idées |
+| [SKILL.md](docs/reference/SKILL.md) | Objectifs, architecture cible du pipeline, étapes, règles du projet, planning | On se demande ce qu'il reste à construire |
+| [info_var.md](docs/reference/info_var.md) | Les 61 colonnes GDELT, les tables de codes CAMEO, les colonnes retenues, le score de pertinence | On touche au nettoyage ou au score |
+| [analyse_gdelt.md](docs/reference/analyse_gdelt.md) | Étapes et résultats de l'analyse, calibrage manuel, règles révisées | On veut savoir pourquoi les règles sont ce qu'elles sont |
+| [synthese_conflits.md](docs/reference/synthese_conflits.md) | Regroupement en foyers de conflit, résumés par un LLM gratuit (Ollama) | On travaille sur la carte synthétique |
+| [solutions-filtrage-donnees.md](docs/reference/solutions-filtrage-donnees.md) | Premières pistes pour écarter les faits divers et suivre les conflits durables | Pour l'historique des idées |
 
-Ordre de lecture conseillé : README → SKILL → info_var → analyse_gdelt.
+Ordre de lecture conseillé : README → [docs/README.md](docs/README.md) → SKILL → info_var → analyse_gdelt.
 
 ### Prototype de la carte (racine)
 
@@ -169,7 +166,7 @@ Ordre de lecture conseillé : README → SKILL → info_var → analyse_gdelt.
 | `site/index.html`, `site/carte.js`, `site/style.css` | Carte Leaflet : relit `conflits.json` chaque minute ; aucune donnée insérée comme HTML |
 | `deploiement/` | Exemples nginx et systemd pour un serveur public |
 
-`carte.html` et `creer_carte.sh` ont été supprimés le 06/11/2026 (voir [reprise/deploiement/CARTE.md](reprise/deploiement/CARTE.md)).
+`carte.html` et `creer_carte.sh` ont été supprimés le 06/11/2026 (voir [docs/deploiement/CARTE.md](docs/deploiement/CARTE.md)).
 
 ### Code d'analyse et de nettoyage (`python/`, `scripts/`)
 
@@ -192,7 +189,7 @@ Les scripts d'analyse importent `gdelt_schema.py` et `regles.py` : il suffit de 
 | Fichier | Contenu |
 |---|---|
 | `calibrage/echantillon_100_annote.csv` | 100 événements tirés au hasard, avec le classement manuel (`Opinion` : y/n), le classement corrigé (`opinion_revisee`) et le classement selon les critères stricts (`opinion_criteres`, Claude) |
-| `calibrage/echantillon_validation.csv`, `echantillon_validation2.csv`, `_cles.csv`, `CRITERES.md` | 2e et 3e échantillons de 150 événements (autre moment puis autre semaine, stratifiés par score), annotés par Claude seul, ses clés et les critères d'étiquetage ([reprise/qualite/VALIDATION.md](reprise/qualite/VALIDATION.md)) |
+| `calibrage/echantillon_validation.csv`, `echantillon_validation2.csv`, `_cles.csv` (les critères d'étiquetage sont dans [docs/qualite/CRITERES.md](docs/qualite/CRITERES.md)) | 2e et 3e échantillons de 150 événements (autre moment puis autre semaine, stratifiés par score), annotés par Claude seul, ses clés et les critères d'étiquetage ([docs/qualite/VALIDATION.md](docs/qualite/VALIDATION.md)) |
 
 ### Données générées (ignorées par git)
 
@@ -220,7 +217,7 @@ python3 python/evaluer_calibrage.py calibrage/echantillon_100_annote.csv data/ca
 python3 python/construire_ref_pays.py data/analyse/recent ref/pays.csv     # seulement pour reconstruire la table des pays
 python3 python/synthese.py data/analyse/recent data/synthese/foyers.csv   # ajouter --llm si Ollama est installé
 python3 python/manifeste.py verifier data/analyse/recent ref/manifestes/recent_20261027_20261105.csv
-python3 python/recalibrer.py reglage                                       # recalibrage (reprise/pipeline/SCORE.md)
+python3 python/recalibrer.py reglage                                       # recalibrage (docs/pipeline/SCORE.md)
 python3 -m unittest discover -s tests                                      # 104 tests
 ```
 
@@ -232,7 +229,7 @@ python3 -m unittest discover -s tests                                      # 104
 
 ## Feuille de route
 
-Le prototype sera remplacé par des scripts modulaires, chacun chargé d'une seule étape. Détail complet dans [docs/SKILL.md](docs/SKILL.md).
+Le prototype sera remplacé par des scripts modulaires, chacun chargé d'une seule étape. Détail complet dans [docs/reference/SKILL.md](docs/reference/SKILL.md).
 
 ```
 installer.sh                    crée .venv, installe requirements.txt

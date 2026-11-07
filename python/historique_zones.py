@@ -1,4 +1,4 @@
-"""Historique persisté des jours de combat par zone (fragilité 3.1 de reprise/qualite/FRAGILITES.md).
+"""Historique persisté des jours de combat par zone (fragilité 3.1 de docs/qualite/FRAGILITES.md).
 
 Un lot de 15 minutes ne contient qu'un jour : sans mémoire des lots précédents, regles.parts_zone ne peut pas savoir
 qu'une zone est en guerre depuis des semaines. Ce module garde, dans un fichier JSON, pour chaque zone, les jours

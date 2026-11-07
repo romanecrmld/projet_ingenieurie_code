@@ -24,7 +24,7 @@ Fichiers :
 | [python/export_decisions_lieu.py](../../python/export_decisions_lieu.py) | Export des décisions et des indices, à annoter |
 | [tests/test_relocalisation.py](../../tests/test_relocalisation.py) | 10 tests sur des événements fabriqués |
 | [python/synthese.py](../../python/synthese.py) | Nouvelle colonne `deplacement_refuse` dans `foyers.csv` |
-| [docs/info_var.md](../../docs/info_var.md), [docs/synthese_conflits.md](../../docs/synthese_conflits.md), [README.md](../../README.md) | Documentation mise à jour |
+| [docs/reference/info_var.md](../reference/info_var.md), [docs/reference/synthese_conflits.md](../reference/synthese_conflits.md), [README.md](../../README.md) | Documentation mise à jour |
 
 ## 2. Comment ça marche
 

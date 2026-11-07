@@ -1,4 +1,4 @@
-"""Tests de la carte (fragilité 9 de reprise/qualite/FRAGILITES.md) : préparation des données et règles de sécurité du site.
+"""Tests de la carte (fragilité 9 de docs/qualite/FRAGILITES.md) : préparation des données et règles de sécurité du site.
 
 Le JavaScript n'est pas exécuté (pas de navigateur dans les tests) : on vérifie statiquement qu'il n'insère pas de
 HTML venu des données, et que la page charge Leaflet avec une empreinte SRI.

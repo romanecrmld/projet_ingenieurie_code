@@ -1,4 +1,4 @@
-"""Mesure l'effet des corrections du filtre « criminalité locale » (point 2.1 de reprise/qualite/FRAGILITES.md).
+"""Mesure l'effet des corrections du filtre « criminalité locale » (point 2.1 de docs/qualite/FRAGILITES.md).
 
 Utilisation : python3 python/mesure_filtre_crime.py DOSSIER_ZIP ANNOTATIONS.csv [--liste]
 

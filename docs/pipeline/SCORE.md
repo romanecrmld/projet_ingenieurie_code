@@ -4,7 +4,7 @@ Branche `modification-safa`, travail du 6 novembre 2026, demandé par l'utilisat
 
 ## 1. Point de départ
 
-Les deux échantillons de validation ([VALIDATION.md](../qualite/VALIDATION.md)), annotés par Claude avec les critères stricts de [calibrage/CRITERES.md](../../calibrage/CRITERES.md), donnaient au seuil 50 une précision pondérée de **20 % et 22 %**. Le score gardait surtout des commentaires, de la diplomatie et de la politique américaine.
+Les deux échantillons de validation ([VALIDATION.md](../qualite/VALIDATION.md)), annotés par Claude avec les critères stricts de [docs/qualite/CRITERES.md](../qualite/CRITERES.md), donnaient au seuil 50 une précision pondérée de **20 % et 22 %**. Le score gardait surtout des commentaires, de la diplomatie et de la politique américaine.
 
 ## 2. Protocole (fixé avant de regarder les résultats)
 

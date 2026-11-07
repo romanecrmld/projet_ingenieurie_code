@@ -1,7 +1,7 @@
 """Lecture des fichiers GDELT bruts (bibliothèque partagée par les scripts).
 
 Avant le 06/11/2026, cette fonction était dans analyse_gdelt.py et les autres scripts l'importaient de ce script
-(fragilité 6 de reprise/qualite/FRAGILITES.md : deux scripts ne devraient pas dépendre l'un de l'autre). Une ligne mal formée
+(fragilité 6 de docs/qualite/FRAGILITES.md : deux scripts ne devraient pas dépendre l'un de l'autre). Une ligne mal formée
 est comptée et ignorée, partout de la même façon (fragilité 5 : comportement incohérent entre scripts).
 """
 import zipfile

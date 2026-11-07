@@ -1,4 +1,4 @@
-"""Tests de la fenêtre fixe de persistance des zones (regles.parts_zone, point 3.1 de reprise/qualite/FRAGILITES.md).
+"""Tests de la fenêtre fixe de persistance des zones (regles.parts_zone, point 3.1 de docs/qualite/FRAGILITES.md).
 
 Lancer : python3 -m unittest discover -s tests
 """

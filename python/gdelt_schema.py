@@ -26,7 +26,7 @@ COLONNES_EVENTS = (
 )
 assert len(COLONNES_EVENTS) == 61
 
-# Colonnes gardées après le nettoyage (voir docs/info_var.md, « Colonnes retenues »)
+# Colonnes gardées après le nettoyage (voir docs/reference/info_var.md, « Colonnes retenues »)
 COLONNES_UTILES = [
     "GlobalEventID", "Day",
     "Actor1Code", "Actor1Name", "Actor1CountryCode", "Actor1KnownGroupCode",

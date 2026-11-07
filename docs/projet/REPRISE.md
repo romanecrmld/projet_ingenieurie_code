@@ -1,6 +1,6 @@
 # Reprise du projet « Carte des conflits »
 
-> **Vue d'ensemble de tout ce qui a été fait depuis : [DOCUMENTATION.md](../DOCUMENTATION.md).**
+> **Vue d'ensemble de tout ce qui a été fait depuis : [DOCUMENTATION.md](../README.md).**
 >
 > **Mise à jour du 6 novembre 2026.** Sur la branche `modification-safa`, toutes les fragilités de [FRAGILITES.md](../qualite/FRAGILITES.md) ont été traitées (statut de chacune dans son tableau de synthèse) : statuts conformes au cahier des charges, score recalibré (seuil 60), carte HTML déployable qui applique toutes les règles, ACLED/UCDP par API (en attente de jetons), 104 tests et intégration continue. Le résumé daté est dans [JOURNAL_DECISIONS.md](JOURNAL_DECISIONS.md).
 >
@@ -99,11 +99,11 @@ Seuil abaissé de 60 à 50 : à 60, on perdait plus de la moitié des vrais conf
 | Fichier | Rôle |
 |---|---|
 | [README.md](../../README.md) | Présentation, lancement, organisation, feuille de route |
-| [docs/SKILL.md](../../docs/SKILL.md) | Cahier des charges : architecture cible, étapes, règles, planning, pièges |
-| [docs/info_var.md](../../docs/info_var.md) | Colonnes GDELT, tables CAMEO, règles de nettoyage, score |
-| [docs/analyse_gdelt.md](../../docs/analyse_gdelt.md) | Analyse, calibrage, filtres du 04/11, limites |
-| [docs/synthese_conflits.md](../../docs/synthese_conflits.md) | Foyers, résumés LLM, options gratuites |
-| [docs/solutions-filtrage-donnees.md](../../docs/solutions-filtrage-donnees.md) | Premières pistes (historique) |
+| [docs/reference/SKILL.md](../reference/SKILL.md) | Cahier des charges : architecture cible, étapes, règles, planning, pièges |
+| [docs/reference/info_var.md](../reference/info_var.md) | Colonnes GDELT, tables CAMEO, règles de nettoyage, score |
+| [docs/reference/analyse_gdelt.md](../reference/analyse_gdelt.md) | Analyse, calibrage, filtres du 04/11, limites |
+| [docs/reference/synthese_conflits.md](../reference/synthese_conflits.md) | Foyers, résumés LLM, options gratuites |
+| [docs/reference/solutions-filtrage-donnees.md](../reference/solutions-filtrage-donnees.md) | Premières pistes (historique) |
 
 ## 4. Ce qui reste à faire
 
@@ -177,7 +177,7 @@ Point de départ de la liste : les foyers déjà détectés, plus les conflits m
 - Installer Ollama (`ollama pull llama3.2`, ou mistral / qwen2.5 pour le français) et comparer les résumés.
 - Écrire `installer.sh`, `requirements.txt`, `tout_lancer.sh`, puis supprimer le prototype (`lancer.sh`, `maj.sh`, `carte.html`, `creer_carte.sh`) une fois le pipeline validé.
 - Mettre à jour le README à chaque changement visible.
-- Tests de validation de la section « Validation avant de livrer une étape » de [SKILL.md](../../docs/SKILL.md) : installation propre, scripts lancés seuls, rapport qualité cohérent, contrôle à la main de 10 événements, zones connues visibles sur 30 jours, tolérance aux pannes, `git status` sans données ni clés.
+- Tests de validation de la section « Validation avant de livrer une étape » de [SKILL.md](../reference/SKILL.md) : installation propre, scripts lancés seuls, rapport qualité cohérent, contrôle à la main de 10 événements, zones connues visibles sur 30 jours, tolérance aux pannes, `git status` sans données ni clés.
 - Couches 2 et 3 : uniquement une fois la couche 1 opérationnelle (USGS, BGS, World Mining Data, liste UE des matières critiques, Natural Earth, UN Comtrade). Attention aux codes pays : GDELT utilise FIPS, les autres sources ISO (`CG` = RDC en FIPS, Congo-Brazzaville en ISO).
 
 ## 5. Planning proposé (d'après SKILL.md)
@@ -230,4 +230,4 @@ Note : l'évaluation du calibrage a besoin de `data/calibrage/brut` (fichiers du
 - `README.md` et `SKILL.md` citent des chiffres de l'analyse du 03–04/11 (4 369 événements, 37 conflits récurrents) que l'on ne peut pas revérifier sans retélécharger `data/`.
 - La précision de 56 % au seuil 50 repose sur 19 pertinents : une tendance, pas une mesure fiable.
 - Les chiffres de l'étiquette faible comparent des règles entre elles, ils ne mesurent pas la précision réelle.
-- `docs/solutions-filtrage-donnees.md` reste utile comme historique, mais son filtre `awk` a été remplacé par `regles.py`.
+- `docs/reference/solutions-filtrage-donnees.md` reste utile comme historique, mais son filtre `awk` a été remplacé par `regles.py`.

@@ -10,7 +10,7 @@ services:
       HEURES: "${HEURES:-24}"
       HEURES_INITIALE: "${HEURES_INITIALE:-3}"
       SANS_DONNEES: "${SANS_DONNEES:-0}"
-      # Accès facultatifs aux données de référence (voir deploiement/DEPLOIEMENT.md), jamais écrits dans l'image :
+      # Accès facultatifs aux données de référence (voir docs/deploiement/DEPLOIEMENT.md), jamais écrits dans l'image :
       UCDP_TOKEN: "${UCDP_TOKEN:-}"
       UCDP_VERSION: "${UCDP_VERSION:-}"
       ACLED_EMAIL: "${ACLED_EMAIL:-}"

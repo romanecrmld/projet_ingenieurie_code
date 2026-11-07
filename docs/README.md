@@ -13,34 +13,50 @@ Tout le travail est sur la branche `deploiement-html` (créée à partir de `mod
 
 ## Arborescence des documents
 
+Toute la documentation est dans `docs/` : la vue d'ensemble est ce fichier, et le détail est rangé par thème dans les sous-dossiers. Chaque sous-dossier a son propre `README.md` qui liste ses documents.
+
 ```
-README.md                           lancer l'application
-reprise/                            ce qui a été fait (comptes rendus)
-├── DOCUMENTATION.md                ce document
-├── pipeline/                       le traitement des données
-│   ├── CORRECTION_PAYS.md          table des pays
-│   ├── RELOCALISATION.md           déplacement des évènements mal placés
-│   ├── FILTRE_CRIME.md             filtre « criminalité locale »
-│   ├── FENETRE_ZONE.md             persistance des zones
-│   ├── SCORE.md                    recalibrage du score
-│   ├── STATUTS.md                  statuts de validation, ACLED/UCDP
-│   └── FOYERS.md                   regroupement en foyers
-├── qualite/                        mesurer, tester, lister les défauts
-│   ├── FRAGILITES.md               tous les défauts et leur statut
-│   ├── VALIDATION.md               échantillons et annotation
-│   ├── TESTS.md                    les tests
-│   └── DONNEES.md                  reproductibilité des données
-├── deploiement/                    interface et mise en ligne
-│   ├── AVANCEMENT_DEPLOIEMENT.md   déploiement et consigne du cours
-│   └── CARTE.md                    première version de la carte (historique)
-└── projet/                         pilotage
-    ├── JOURNAL_DECISIONS.md        une ligne par décision
-    ├── REPRISE.md                  état d'origine (branche main)
-    └── PLAN_GKG.md                 plan non réalisé
-docs/                               documentation de référence (cahier des charges, variables GDELT, analyse)
-calibrage/CRITERES.md               critères d'étiquetage
-deploiement/DEPLOIEMENT.md          nginx et systemd
+README.md                            (à la racine) lancer l'application
+docs/
+├── README.md                        ce document : tout ce qui a été fait, avec les liens vers le détail
+├── pipeline/                        le traitement des données
+│   ├── README.md
+│   ├── CORRECTION_PAYS.md           table des pays
+│   ├── RELOCALISATION.md            déplacement des évènements mal placés
+│   ├── FILTRE_CRIME.md              filtre « criminalité locale »
+│   ├── FENETRE_ZONE.md              persistance des zones
+│   ├── SCORE.md                     recalibrage du score
+│   ├── STATUTS.md                   statuts de validation, ACLED/UCDP
+│   └── FOYERS.md                    regroupement en foyers
+├── qualite/                         mesurer, tester, lister les défauts
+│   ├── README.md
+│   ├── FRAGILITES.md                tous les défauts et leur statut
+│   ├── VALIDATION.md                échantillons et annotation
+│   ├── CRITERES.md                  critères d'étiquetage
+│   ├── TESTS.md                     les tests
+│   └── DONNEES.md                   reproductibilité des données
+├── deploiement/                     interface et mise en ligne
+│   ├── README.md
+│   ├── AVANCEMENT_DEPLOIEMENT.md    déploiement et consigne du cours
+│   ├── DEPLOIEMENT.md               nginx, systemd, serveur public
+│   └── CARTE.md                     première version de la carte (historique)
+├── projet/                          pilotage
+│   ├── README.md
+│   ├── JOURNAL_DECISIONS.md         une ligne par décision
+│   ├── REPRISE.md                   état d'origine (branche main)
+│   └── PLAN_GKG.md                  plan non réalisé
+└── reference/                       documentation de référence
+    ├── README.md
+    ├── SKILL.md                     cahier des charges
+    ├── info_var.md                  variables GDELT, règles, score
+    ├── analyse_gdelt.md             analyse initiale
+    ├── synthese_conflits.md         foyers et résumés
+    └── solutions-filtrage-donnees.md   premières pistes (historique)
 ```
+
+Les fichiers de configuration de mise en ligne (`nginx.conf`, `carte-maj.service`, `carte-maj.timer`) restent dans le dossier `deploiement/` à la racine, à côté des scripts qui les utilisent.
+
+---
 
 ## 1. Le projet en deux minutes
 
@@ -100,7 +116,7 @@ Chaque chantier répond à une ou plusieurs fragilités de l'[inventaire](qualit
 - **Fait :** intervalles de confiance, **deux nouveaux échantillons de 150 évènements** (autre moment, autre semaine), annotés à l'aveugle avec des critères écrits, règles gelées avant la mesure.
 - **Constat :** au seuil de 50, la précision pondérée n'était que de 20 à 22 %.
 - **Limite importante :** les étiquettes sont celles d'un modèle (titres seuls), avec 13 à 14 pertinents par échantillon.
-- **Détail :** [VALIDATION.md](qualite/VALIDATION.md) · critères : [CRITERES.md](../calibrage/CRITERES.md)
+- **Détail :** [VALIDATION.md](qualite/VALIDATION.md) · critères : [CRITERES.md](qualite/CRITERES.md)
 
 ### G. Recalibrage du score
 - **Fait :** sept variantes comparées sur l'échantillon de réglage, la retenue mesurée **une seule fois** sur l'échantillon de test : catégorie « deux pays » de 0,7 à 0,4 et seuil d'affichage de 50 à 60.
@@ -134,7 +150,7 @@ Chaque chantier répond à une ou plusieurs fragilités de l'[inventaire](qualit
   - un `Dockerfile` et un `docker-compose.yml` ;
   - **un appel d'API REST** (GDELT DOC) pour le panneau « Dans la presse » ([api_gdelt.py](../python/api_gdelt.py)).
 - **Résultat :** déploiement de zéro en 29 secondes (Windows) ; l'API a répondu avec 250 articles.
-- **Détail :** [AVANCEMENT_DEPLOIEMENT.md](deploiement/AVANCEMENT_DEPLOIEMENT.md), [DEPLOIEMENT.md](../deploiement/DEPLOIEMENT.md) · [CARTE.md](deploiement/CARTE.md) décrit la première version de la carte (état antérieur)
+- **Détail :** [AVANCEMENT_DEPLOIEMENT.md](deploiement/AVANCEMENT_DEPLOIEMENT.md), [DEPLOIEMENT.md](deploiement/DEPLOIEMENT.md) · [CARTE.md](deploiement/CARTE.md) décrit la première version de la carte (état antérieur)
 
 ### L. Prévu mais pas réalisé : croiser avec le GKG
 - Plan de 12 étapes pour enrichir les évènements avec les thèmes, lieux et organisations du GKG de GDELT. Jointure vérifiée sur un exemple (536 adresses sur 536 retrouvées). Rien n'est codé.
@@ -183,11 +199,11 @@ Les mesures de qualité reposent sur peu de pertinents et des étiquettes de mod
 
 ## 6. Index de tous les documents
 
-### Comptes rendus des changements (`reprise/`, rangés en `pipeline/`, `qualite/`, `deploiement/`, `projet/`)
+### Comptes rendus des changements (`docs/pipeline/`, `docs/qualite/`, `docs/deploiement/`, `docs/projet/`)
 
 | Document | Contenu | À lire quand |
 |---|---|---|
-| [DOCUMENTATION.md](DOCUMENTATION.md) | Ce document | On découvre le projet |
+| [README.md](README.md) | Ce document | On découvre le projet |
 | [JOURNAL_DECISIONS.md](projet/JOURNAL_DECISIONS.md) | Une ligne par décision, avec la mesure qui l'a justifiée | On se demande « pourquoi ? » |
 | [FRAGILITES.md](qualite/FRAGILITES.md) | Tous les défauts constatés, leur statut, ceux introduits par les corrections | On veut l'état exact des problèmes |
 | [REPRISE.md](projet/REPRISE.md) | Note de passation décrivant l'état de `main` au 5 novembre | On veut l'état d'origine |
@@ -205,18 +221,18 @@ Les mesures de qualité reposent sur peu de pertinents et des étiquettes de mod
 | [AVANCEMENT_DEPLOIEMENT.md](deploiement/AVANCEMENT_DEPLOIEMENT.md) | Déploiement et phase 1 de la consigne du cours | On prépare le rendu |
 | [PLAN_GKG.md](projet/PLAN_GKG.md) | Plan (non réalisé) de croisement avec le GKG | On envisage la suite |
 
-### Documentation de référence (`docs/`, `calibrage/`, `deploiement/`)
+### Documentation de référence et de mise en ligne (`docs/reference/`, `docs/qualite/`, `docs/deploiement/`)
 
 | Document | Contenu | À lire quand |
 |---|---|---|
 | [README](../README.md) | Lancer l'application, organisation des fichiers | On démarre |
-| [DEPLOIEMENT.md](../deploiement/DEPLOIEMENT.md) | nginx, systemd, mise en ligne | On met en ligne |
-| [CRITERES.md](../calibrage/CRITERES.md) | Critères d'étiquetage d'un évènement | On annote |
-| [SKILL.md](../docs/SKILL.md) | Cahier des charges : architecture cible, étapes, planning | On se demande ce qu'il reste à construire |
-| [info_var.md](../docs/info_var.md) | Les 61 colonnes GDELT, les codes, le score | On touche au nettoyage ou au score |
-| [analyse_gdelt.md](../docs/analyse_gdelt.md) | Analyse initiale des données et du calibrage de `main` | On veut l'origine des règles |
-| [synthese_conflits.md](../docs/synthese_conflits.md) | Foyers et résumés | On touche à la carte synthétique |
-| [solutions-filtrage-donnees.md](../docs/solutions-filtrage-donnees.md) | Premières pistes de filtrage (document historique) | On veut l'historique des idées |
+| [DEPLOIEMENT.md](deploiement/DEPLOIEMENT.md) | nginx, systemd, mise en ligne | On met en ligne |
+| [CRITERES.md](qualite/CRITERES.md) | Critères d'étiquetage d'un évènement | On annote |
+| [SKILL.md](reference/SKILL.md) | Cahier des charges : architecture cible, étapes, planning | On se demande ce qu'il reste à construire |
+| [info_var.md](reference/info_var.md) | Les 61 colonnes GDELT, les codes, le score | On touche au nettoyage ou au score |
+| [analyse_gdelt.md](reference/analyse_gdelt.md) | Analyse initiale des données et du calibrage de `main` | On veut l'origine des règles |
+| [synthese_conflits.md](reference/synthese_conflits.md) | Foyers et résumés | On touche à la carte synthétique |
+| [solutions-filtrage-donnees.md](reference/solutions-filtrage-donnees.md) | Premières pistes de filtrage (document historique) | On veut l'historique des idées |
 
 ---
 

@@ -1,4 +1,4 @@
-"""Évènements de référence ACLED et UCDP, lus UNIQUEMENT par leurs API (fragilités 3.3 et 8 de reprise/qualite/FRAGILITES.md).
+"""Évènements de référence ACLED et UCDP, lus UNIQUEMENT par leurs API (fragilités 3.3 et 8 de docs/qualite/FRAGILITES.md).
 
 Utilisation : python3 python/references.py AAAA-MM-JJ AAAA-MM-JJ [SORTIE.json]
 

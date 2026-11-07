@@ -355,9 +355,9 @@ Ne sont **pas** retirés :
 Un article est retiré si son titre (lu dans l'adresse) contient un mot de **criminalité** et **aucun** mot de **conflit armé**.
 - **Criminalité sûre** (`CRIME_SURS`) : plead, guilty, sexual, rape, porn, abuse, murder, homicide, stabbing, robbery, arrest, charged, sentenced, jail, prison, court, trial, suspect, sheriff, deputy, accident, domestic-violence, obituary…
 - **Criminalité ambiguë** (`CRIME_AMBIGUS`) : gang, cartel, narco, drug, trafficking, smuggling, kidnap. Ces mots désignent aussi des violences armées : ils ne retirent **rien** dans les pays de `ZONES_VIOLENCE_ARMEE_CRIMINELLE` (Haïti, Mexique, Colombie, Nigeria, Sahel…) quand l'événement a aussi un acteur armé ou un code de conflit.
-- **Conflit armé (protège l'article)** : war, military, army, troops, soldier, airstrike, missile, drone, rebel, militant, insurgent, jihad, terror, ceasefire, shelling, bomb, IDF, Hamas, Hezbollah, Houthi, ISIS, ISWAP, Boko Haram, al-Shabaab, RSF, junta, militia, invasion, frontline, offensive, occupation, Gaza, Ukraine, genocide, massacre, coup, armed. Depuis le 06/11/2026, cette liste est aussi cherchée en **mots entiers** (`coup` ne trouve plus `couple`, `isis` plus `crisis`) : point 2.2 de `reprise/qualite/FRAGILITES.md`.
+- **Conflit armé (protège l'article)** : war, military, army, troops, soldier, airstrike, missile, drone, rebel, militant, insurgent, jihad, terror, ceasefire, shelling, bomb, IDF, Hamas, Hezbollah, Houthi, ISIS, ISWAP, Boko Haram, al-Shabaab, RSF, junta, militia, invasion, frontline, offensive, occupation, Gaza, Ukraine, genocide, massacre, coup, armed. Depuis le 06/11/2026, cette liste est aussi cherchée en **mots entiers** (`coup` ne trouve plus `couple`, `isis` plus `crisis`) : point 2.2 de `docs/qualite/FRAGILITES.md`.
 
-Les mots de criminalité sont cherchés comme **mots entiers** avec leurs terminaisons (05/11/2026) : `industrial` ne contient plus `trial`, `injury` ne contient plus `jury`. Chaque événement écarté garde son motif (`motif_ecartement`) ; `python/export_filtre.py` les exporte pour relecture. Détail et mesures dans [reprise/pipeline/FILTRE_CRIME.md](../reprise/pipeline/FILTRE_CRIME.md).
+Les mots de criminalité sont cherchés comme **mots entiers** avec leurs terminaisons (05/11/2026) : `industrial` ne contient plus `trial`, `injury` ne contient plus `jury`. Chaque événement écarté garde son motif (`motif_ecartement`) ; `python/export_filtre.py` les exporte pour relecture. Détail et mesures dans [docs/pipeline/FILTRE_CRIME.md](../pipeline/FILTRE_CRIME.md).
 
 Exemples retirés : « Mexican cops search for child porn in storage unit… », « Cape Breton man pleads not guilty to sexually assaulting… », « St. Paul man charged in Green Line shooting ».
 
@@ -369,9 +369,9 @@ GDELT place souvent un événement là où il est **commenté**, pas là où il 
 
 **Règle** : si le lieu de l'action est aux États-Unis et qu'un acteur est d'un autre pays, `localiser` propose un lieu alternatif :
 1. le **lieu de cet acteur cité dans l'article** (colonnes `Actor1Geo_*`, `Actor2Geo_*`), s'il est hors des États-Unis ;
-2. sinon le **centre du pays de l'acteur**, lu dans [ref/pays.csv](../ref/pays.csv), avec la précision « pays » (type 1).
+2. sinon le **centre du pays de l'acteur**, lu dans [ref/pays.csv](../../ref/pays.csv), avec la précision « pays » (type 1).
 
-**Conditions pour déplacer** (05/11/2026, détail et mesures dans [reprise/pipeline/RELOCALISATION.md](../reprise/pipeline/RELOCALISATION.md)). Le lieu alternatif n'est appliqué que si :
+**Conditions pour déplacer** (05/11/2026, détail et mesures dans [docs/pipeline/RELOCALISATION.md](../pipeline/RELOCALISATION.md)). Le lieu alternatif n'est appliqué que si :
 - **A2** : l'événement a un acteur armé, un code de conflit, ou deux pays différents (ex. RUSSIA contre UKRAINE) ;
 - **A1** : l'adresse de l'article contient un mot lié au pays de l'acteur (nom du pays, nom de l'acteur, lieu cité, lexique `ref/mots_pays.csv`) ;
 - **seconde chance** : un événement refusé par A2 est déplacé quand même si l'adresse parle du pays **et** contient un mot de conflit (`strike`, `missile`, `attack`…).
@@ -390,7 +390,7 @@ Sinon l'événement **reste où GDELT l'a mis** : un fait qui a lieu aux États-
 
 `regles.lieu_a_afficher(e, prefere="gdelt" | "acteur")` renvoie le lieu à montrer.
 
-**Table `ref/pays.csv`** : code CAMEO de l'acteur (3 lettres), code FIPS du lieu (2 lettres), nom, centre. Elle est construite par `python/construire_ref_pays.py` : liste blanche des vrais pays (`ref/CAMEO.country.txt`), corrections manuelles (`ref/pays_corrections.csv`), statistique validée par le nom FIPS, alertes dans `ref/pays_a_verifier.csv` (voir [reprise/pipeline/CORRECTION_PAYS.md](../reprise/pipeline/CORRECTION_PAYS.md)). La Palestine (PSE) est rattachée à la Cisjordanie (WE).
+**Table `ref/pays.csv`** : code CAMEO de l'acteur (3 lettres), code FIPS du lieu (2 lettres), nom, centre. Elle est construite par `python/construire_ref_pays.py` : liste blanche des vrais pays (`ref/CAMEO.country.txt`), corrections manuelles (`ref/pays_corrections.csv`), statistique validée par le nom FIPS, alertes dans `ref/pays_a_verifier.csv` (voir [docs/pipeline/CORRECTION_PAYS.md](../pipeline/CORRECTION_PAYS.md)). La Palestine (PSE) est rattachée à la Cisjordanie (WE).
 
 ---
 
@@ -411,12 +411,12 @@ Avant le score, trois filtres stricts écartent les cas évidents, puis les év�
 
 | Composante | Poids | Variables | Calcul (valeur entre 0 et 1) |
 |---|---|---|---|
-| **Acteurs** | 30 | 8, 9, 13-15, 18, 19, 23-25 | 1 si un acteur est armé (`MIL`, `REB`, `INS`, `SEP`, `UAF`, `IMG`) ; 0,4 si deux pays différents sans type (ex. RUSSIA contre UKRAINE ; 0,7 avant le recalibrage du 06/11/2026, voir [reprise/pipeline/SCORE.md](../reprise/pipeline/SCORE.md)) ; 0,5 si `GOV`, `SPY`, `OPP`, `PKO` ou groupe connu ; 0,2 pour les autres rôles (presse, justice, éducation…) ; 0 si seulement `COP`, `CRM`, `CVL` ou vide |
+| **Acteurs** | 30 | 8, 9, 13-15, 18, 19, 23-25 | 1 si un acteur est armé (`MIL`, `REB`, `INS`, `SEP`, `UAF`, `IMG`) ; 0,4 si deux pays différents sans type (ex. RUSSIA contre UKRAINE ; 0,7 avant le recalibrage du 06/11/2026, voir [docs/pipeline/SCORE.md](../pipeline/SCORE.md)) ; 0,5 si `GOV`, `SPY`, `OPP`, `PKO` ou groupe connu ; 0,2 pour les autres rôles (presse, justice, éducation…) ; 0 si seulement `COP`, `CRM`, `CVL` ou vide |
 | **Type d'action** | 20 | 27 `EventCode` | 1 pour les codes « Conflit » (183x, 184, 191, 192, 194-196, 20x) ; **0,5 pour les codes ambigus** (190, 193) |
 | **Couverture** | 20 | 34 `NumArticles`, puis table Mentions | Au début : `min(log(1 + articles) / log(11), 1)`, soit 1 à partir de 10 articles. Avec la table Mentions : `min(sources distinctes en 48 h / 5, 1)` |
 | **Importance dans l'article** | 10 | Plus tard : `Confidence` (Mentions) | **0,5 pour tous** : `IsRootEvent` ne distingue pas les conflits (voir [analyse_gdelt.md](analyse_gdelt.md)). Avec Mentions : confiance moyenne / 100 |
 | **Précision du lieu** | 10 | 52 `ActionGeo_Type` | 1 pour une ville hors US (4), 0,6 pour une région hors US (5), 0,5 pour le centre d'un pays (1), **0 pour un état ou une ville des États-Unis (2, 3)**, surtout des faits divers |
-| **Zone de conflit actif** | 10 | 54, 55, historique 30 jours | Part des `JOURS_FENETRE_ZONE` (9, cible 30) derniers jours, dénominateur fixe (06/11/2026, voir [reprise/pipeline/FENETRE_ZONE.md](../reprise/pipeline/FENETRE_ZONE.md)), où la région (`ADM1`) a eu au moins un **combat net** : acteur armé avec un code de conflit ou 190, ou deux pays avec un code de conflit (pas 190) ; ville ou région précise, hors États-Unis. Zone active au-delà de 30 % des jours |
+| **Zone de conflit actif** | 10 | 54, 55, historique 30 jours | Part des `JOURS_FENETRE_ZONE` (9, cible 30) derniers jours, dénominateur fixe (06/11/2026, voir [docs/pipeline/FENETRE_ZONE.md](../pipeline/FENETRE_ZONE.md)), où la région (`ADM1`) a eu au moins un **combat net** : acteur armé avec un code de conflit ou 190, ou deux pays avec un code de conflit (pas 190) ; ville ou région précise, hors États-Unis. Zone active au-delà de 30 % des jours |
 | **Malus d'ancienneté** | −15 | 2 `Day`, 60 `DATEADDED` | −15 si l'écart dépasse 7 jours **et** que la zone n'est pas active, sinon 0 |
 
 **Exclues du score :**
@@ -427,7 +427,7 @@ Avant le score, trois filtres stricts écartent les cas évidents, puis les év�
 
 ### De la note à la décision
 
-**Depuis le 06/11/2026** (branche `modification-safa`), le score et le statut de validation sont deux informations séparées (voir [reprise/pipeline/STATUTS.md](../reprise/pipeline/STATUTS.md) et [reprise/pipeline/SCORE.md](../reprise/pipeline/SCORE.md)).
+**Depuis le 06/11/2026** (branche `modification-safa`), le score et le statut de validation sont deux informations séparées (voir [docs/pipeline/STATUTS.md](../pipeline/STATUTS.md) et [docs/pipeline/SCORE.md](../pipeline/SCORE.md)).
 
 | Score | Pertinence (`regles.pertinence`) | Affichage |
 |---|---|---|

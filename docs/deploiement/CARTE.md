@@ -18,7 +18,7 @@ Branche `modification-safa`, travail du 6 novembre 2026. Choix de l'utilisatrice
 | Doublons | lignes identiques seulement | un point par article et par lieu |
 | Filtre `JOURS=2` | date des faits contre le jour courant | supprimé : le malus d'ancienneté du score s'en charge |
 | `creer_carte.sh` | régénérait et écrasait `carte.html` et `maj.sh` | **supprimé** (avec `carte.html`), toujours dans l'historique git (`1be0f70`) |
-| Déploiement | aucun | `UNE_FOIS=1 bash maj.sh`, exemples nginx et systemd : [deploiement/DEPLOIEMENT.md](../../deploiement/DEPLOIEMENT.md) |
+| Déploiement | aucun | `UNE_FOIS=1 bash maj.sh`, exemples nginx et systemd : [docs/deploiement/DEPLOIEMENT.md](DEPLOIEMENT.md) |
 
 ## 2. Fichiers
 

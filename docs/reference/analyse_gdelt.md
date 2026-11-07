@@ -195,7 +195,7 @@ Modifications intégrées dans `python/regles.py` et reportées dans [info_var.m
 ### Données
 
 - Échantillon : 100 événements tirés au hasard (graine 42) parmi 2 023 candidats de 24 fichiers du 2 au 3 novembre 2026, un seul par article (`python/echantillon_calibrage.py`).
-- Classement à la main dans un tableur Numbers (colonne `Opinion` : y = pertinent, n = non pertinent), exporté en CSV dans [calibrage/echantillon_100_annote.csv](../calibrage/echantillon_100_annote.csv).
+- Classement à la main dans un tableur Numbers (colonne `Opinion` : y = pertinent, n = non pertinent), exporté en CSV dans [calibrage/echantillon_100_annote.csv](../../calibrage/echantillon_100_annote.csv).
 - Résultat : **16 pertinents sur 100**. GDELT est donc très bruité : sur 6 « conflits », 5 ne sont pas pertinents.
 
 ### Vérification du classement

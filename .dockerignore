@@ -10,7 +10,6 @@ site/conflits.json
 site/absents.json
 tests
 calibrage
-reprise
 docs
 deploiement
 *.md

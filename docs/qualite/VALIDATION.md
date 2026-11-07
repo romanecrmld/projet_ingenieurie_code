@@ -12,7 +12,7 @@ Branche `modification-safa`, travail du 6 novembre 2026. Il traite les points 4.
 | 4.1 : règles et seuil décidés sur les mêmes 100 événements | **Deuxième échantillon** de 150 événements, d'un autre moment (jours 02 et 03/11 exclus, événements du premier exclus), règles gelées (empreinte de `regles.py` notée) | [python/echantillon_validation.py](../../python/echantillon_validation.py), [calibrage/echantillon_validation.csv](../../calibrage/echantillon_validation.csv) |
 | 4.1 : 19 % de pertinents seulement | **Tirage stratifié par score** (écarté par un filtre 25, score < 30 : 30, 30 à 50 : 40, ≥ 50 : 55), avec poids pour retrouver les vraies proportions | idem |
 | 4.1 : un événement par article | Tirage **par événement** (la carte affiche des événements) ; l'incertitude est calculée en rééchantillonnant les **articles** pour ne pas la sous-estimer | [python/evaluer_validation.py](../../python/evaluer_validation.py) |
-| 4.2 : pas de critère écrit | [calibrage/CRITERES.md](../../calibrage/CRITERES.md) (règle explicite pour les analyses et commentaires, cas limites, procédure) | |
+| 4.2 : pas de critère écrit | [docs/qualite/CRITERES.md](CRITERES.md) (règle explicite pour les analyses et commentaires, cas limites, procédure) | |
 | 4.2 : un seul annotateur | Deux colonnes `annotateur1` / `annotateur2`, accord brut et kappa de Cohen, liste des désaccords | `evaluer_validation.py` |
 | 4.2 : étiquette ajustée au score | Fichier à annoter **sans score, strate ni poids** ; ceux-ci sont dans `echantillon_validation_cles.csv` | |
 | Outils | 6 tests (Wilson, pondération, rééchantillonnage par article, kappa) : [tests/test_statistiques.py](../../tests/test_statistiques.py). Suite : 45 tests, 2 échecs attendus (point 2.2) | |

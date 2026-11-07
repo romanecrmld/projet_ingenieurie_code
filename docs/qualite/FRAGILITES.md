@@ -162,7 +162,7 @@ Le filtre rate donc des faits divers, et en retire des vrais conflits : les deux
 
 > **06/11/2026** : le premier échantillon a reçu une colonne `opinion_criteres` (Claude, critères stricts : 9 pertinents au lieu de 19). Toujours pas de second lecteur humain.
 
-> **Correction du 06/11/2026** : [calibrage/CRITERES.md](../../calibrage/CRITERES.md) (proposition à valider), deux colonnes d'annotateurs, kappa, fichier sans score. Le premier échantillon **n'a pas été réétiqueté**.
+> **Correction du 06/11/2026** : [docs/qualite/CRITERES.md](CRITERES.md) (proposition à valider), deux colonnes d'annotateurs, kappa, fichier sans score. Le premier échantillon **n'a pas été réétiqueté**.
 
 - Un seul annotateur, sans critère écrit avant de commencer. Les cas ambigus (analyses de guerre, diplomatie, violence armée non étatique, essais de missiles) sont classés sans règle unique : n°86 est « n » et n°14, 36, 37 sont « y » pour des textes du même genre.
 - Cinq étiquettes ont été corrigées **après** avoir vu les scores. Les corrections sont justifiées dans le document, mais le risque d'ajuster l'étiquette au score existe. Les deux colonnes (`Opinion`, `opinion_revisee`) sont conservées, ce qui limite le problème.
@@ -231,7 +231,7 @@ Le filtre rate donc des faits divers, et en retire des vrais conflits : les deux
 - **`data/` n'est pas versionné** : les chiffres (4 369 événements, 558 foyers, 37 conflits, 56 %/79 %) ne sont rejouables qu'en retéléchargeant, et les fichiers actuels de GDELT ne seront plus ceux du 25/10 au 03/11 pour le calibrage (`data/calibrage/brut` est à retélécharger). Aucune version de données figée (hachage, liste de fichiers) n'est conservée.
 - **Pas de `requirements.txt` ni d'environnement** : le code n'utilise que la bibliothèque standard, mais la version de Python n'est pas fixée.
 - **Documentation volumineuse et redondante** : ~1 900 lignes dans `docs/`. Les mêmes chiffres apparaissent dans `README.md`, `SKILL.md`, `analyse_gdelt.md` et `synthese_conflits.md`. Une modification d'un chiffre demande de le corriger à quatre endroits ; des incohérences se sont déjà glissées (tableau corrigé, voir 4.4).
-- **`docs/solutions-filtrage-donnees.md`** décrit des filtres `awk` qui n'existent plus dans leur forme d'origine : source de confusion.
+- **`docs/reference/solutions-filtrage-donnees.md`** décrit des filtres `awk` qui n'existent plus dans leur forme d'origine : source de confusion.
 - **Seuils et listes de mots dispersés** : `regles.py` regroupe bien les poids, mais les listes de mots existent aussi dans `analyse_gdelt.py` (étiquette faible) avec des écarts.
 - **Dates** : la documentation parle d'actions « du 4 novembre », alors que les commits sont du 03 et du 05/11 : la chronologie est à vérifier.
 - **Pas de journal des décisions** : les raisons de chaque règle sont dans `analyse_gdelt.md`, mais éparpillées.

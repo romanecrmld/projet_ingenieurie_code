@@ -1,4 +1,4 @@
-"""Tire un deuxième échantillon de validation, à annoter À L'AVEUGLE (points 4.1 et 4.2 de reprise/qualite/FRAGILITES.md).
+"""Tire un deuxième échantillon de validation, à annoter À L'AVEUGLE (points 4.1 et 4.2 de docs/qualite/FRAGILITES.md).
 
 Utilisation :
   python3 python/echantillon_validation.py DOSSIER_ZIP SORTIE.csv [N] [--exclure-jours 20261102,20261103]
@@ -14,7 +14,7 @@ Ce qui change par rapport à python/echantillon_calibrage.py :
 - **à l'aveugle** : le fichier à annoter ne contient NI score NI strate NI poids. Ils sont dans SORTIE_cles.csv,
   à ne pas ouvrir avant la fin de l'annotation (sinon on ajuste l'étiquette au score) ;
 - **deux colonnes d'étiquettes** (annotateur1, annotateur2) pour mesurer l'accord entre deux lecteurs.
-  Critères d'étiquetage écrits : calibrage/CRITERES.md, à lire AVANT d'annoter.
+  Critères d'étiquetage écrits : docs/qualite/CRITERES.md, à lire AVANT d'annoter.
 
 Les règles (regles.py) doivent être GELÉES avant l'annotation : l'empreinte de regles.py est notée dans le fichier de clés et ne rien
 changer aux filtres ni au score avant d'avoir mesuré (sinon l'échantillon n'est plus indépendant des règles).

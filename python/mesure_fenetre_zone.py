@@ -1,4 +1,4 @@
-"""Mesure la dépendance du score à la taille du lot analysé (point 3.1 de reprise/qualite/FRAGILITES.md).
+"""Mesure la dépendance du score à la taille du lot analysé (point 3.1 de docs/qualite/FRAGILITES.md).
 
 Utilisation : python3 python/mesure_fenetre_zone.py DOSSIER_ZIP ANNOTATIONS.csv
 
