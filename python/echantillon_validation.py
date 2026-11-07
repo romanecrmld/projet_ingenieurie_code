@@ -1,4 +1,4 @@
-"""Tire un deuxième échantillon de validation, à annoter À L'AVEUGLE (points 4.1 et 4.2 de reprise/FRAGILITES.md).
+"""Tire un deuxième échantillon de validation, à annoter À L'AVEUGLE (points 4.1 et 4.2 de reprise/qualite/FRAGILITES.md).
 
 Utilisation :
   python3 python/echantillon_validation.py DOSSIER_ZIP SORTIE.csv [N] [--exclure-jours 20261102,20261103]

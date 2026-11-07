@@ -6,15 +6,15 @@ Branche `modification-safa`, travail du 6 novembre 2026.
 
 | Fragilité | Correction | Fichier |
 |---|---|---|
-| 5 : une ligne mal formée était ignorée dans un script et arrêtait les autres | Une seule règle partout : comptée et ignorée ; un fichier zip abîmé aussi | [python/lecture.py](../python/lecture.py) (`lire`, `evenements`), `construire_ref_pays.py`, `echantillon_calibrage.py`, `evaluer_calibrage.py`, `carte_donnees.py` |
-| 4.4 : sans 3e argument, `evaluer_calibrage.py` mettait la zone à 0 sans prévenir | La persistance est mesurée par défaut sur le dossier des fichiers bruts, avec un message | [python/evaluer_calibrage.py](../python/evaluer_calibrage.py) |
-| 10 : `data/` non versionné, aucune trace des fichiers utilisés | **Manifestes** versionnés (nom, taille, SHA-256) et vérification d'un corpus retéléchargé | [python/manifeste.py](../python/manifeste.py), [ref/manifestes/](../ref/manifestes/) |
+| 5 : une ligne mal formée était ignorée dans un script et arrêtait les autres | Une seule règle partout : comptée et ignorée ; un fichier zip abîmé aussi | [python/lecture.py](../../python/lecture.py) (`lire`, `evenements`), `construire_ref_pays.py`, `echantillon_calibrage.py`, `evaluer_calibrage.py`, `carte_donnees.py` |
+| 4.4 : sans 3e argument, `evaluer_calibrage.py` mettait la zone à 0 sans prévenir | La persistance est mesurée par défaut sur le dossier des fichiers bruts, avec un message | [python/evaluer_calibrage.py](../../python/evaluer_calibrage.py) |
+| 10 : `data/` non versionné, aucune trace des fichiers utilisés | **Manifestes** versionnés (nom, taille, SHA-256) et vérification d'un corpus retéléchargé | [python/manifeste.py](../../python/manifeste.py), [ref/manifestes/](../../ref/manifestes/) |
 | 10 : version de Python non fixée | `requirements.txt` (aucune dépendance externe), `.python-version` (3.11) | |
-| 10 : pas d'intégration continue | GitHub Actions : tests sur Python 3.10, 3.11 et 3.12, `bash -n`, un passage de `carte_donnees.py` à blanc | [.github/workflows/tests.yml](../.github/workflows/tests.yml) |
-| 5 : téléchargement d'une période précise impossible | Mode `periode DEBUT FIN [NOM]` | [scripts/telecharger_echantillon.sh](../scripts/telecharger_echantillon.sh) |
-| 8 : documentation obsolète (`solutions-filtrage-donnees.md`) | Bandeau « document historique » renvoyant aux règles en vigueur | [docs/solutions-filtrage-donnees.md](../docs/solutions-filtrage-donnees.md) |
-| 8 : pas de journal des décisions | Journal daté, une ligne par décision, avec la mesure qui l'a justifiée | [JOURNAL_DECISIONS.md](JOURNAL_DECISIONS.md) |
-| 8 (données) : conflits mal couverts par GDELT | Croisement ACLED/UCDP par API et couche « absents de GDELT » sur la carte (sans jeton pour l'instant) | [STATUTS.md](STATUTS.md) |
+| 10 : pas d'intégration continue | GitHub Actions : tests sur Python 3.10, 3.11 et 3.12, `bash -n`, un passage de `carte_donnees.py` à blanc | [.github/workflows/tests.yml](../../.github/workflows/tests.yml) |
+| 5 : téléchargement d'une période précise impossible | Mode `periode DEBUT FIN [NOM]` | [scripts/telecharger_echantillon.sh](../../scripts/telecharger_echantillon.sh) |
+| 8 : documentation obsolète (`solutions-filtrage-donnees.md`) | Bandeau « document historique » renvoyant aux règles en vigueur | [docs/solutions-filtrage-donnees.md](../../docs/solutions-filtrage-donnees.md) |
+| 8 : pas de journal des décisions | Journal daté, une ligne par décision, avec la mesure qui l'a justifiée | [JOURNAL_DECISIONS.md](../projet/JOURNAL_DECISIONS.md) |
+| 8 (données) : conflits mal couverts par GDELT | Croisement ACLED/UCDP par API et couche « absents de GDELT » sur la carte (sans jeton pour l'instant) | [STATUTS.md](../pipeline/STATUTS.md) |
 
 Manifestes écrits : `ref/manifestes/recent_20261027_20261105.csv` (216 fichiers) et `ref/manifestes/validation2_20261013_20261019.csv` (168 fichiers). La vérification du premier sur les fichiers locaux donne 0 manquant, 0 différent.
 

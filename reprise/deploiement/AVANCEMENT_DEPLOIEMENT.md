@@ -65,7 +65,7 @@ Ce document couvre les critères, les prérequis et la **phase 1** de la consign
   >
   > **Limites.** Codage automatique, presse surtout anglophone : une absence ne signifie pas l'absence de conflit.
 
-  Les chiffres exacts (précision d'environ 20 à 45 % selon le seuil et l'échantillon) sont dans `reprise/SCORE.md`.
+  Les chiffres exacts (précision d'environ 20 à 45 % selon le seuil et l'échantillon) sont dans `reprise/pipeline/SCORE.md`.
 - **Reste :** coller ce texte en tête du README, ranger l'ancien contenu du README dans `docs/`.
 
 ### Étape 4. Gérer les données via appels API
@@ -95,7 +95,7 @@ Ce document couvre les critères, les prérequis et la **phase 1** de la consign
 - **Défaut corrigé :** `maj.sh` et `python/mise_a_jour.py` avaient des fins de ligne Windows (CRLF), qui auraient cassé le script dans un conteneur Linux. Ils sont en LF, et un test vérifie maintenant tous les scripts.
 - **Intégration continue** : désormais lance `./deploy.sh local --smoke` et construit l'image Docker (`./deploy.sh docker --smoke`). Elle n'a **pas encore tourné** (rien n'est poussé).
 - `lancer.sh` n'est plus qu'un raccourci vers `./deploy.sh local`.
-- Les documents `reprise/CARTE.md` et `deploiement/DEPLOIEMENT.md` décrivaient l'ancien lancement (port 8000, données dans `site/`) : `DEPLOIEMENT.md` et `nginx.conf` sont à jour, `CARTE.md` porte un bandeau qui renvoie au README.
+- Les documents `reprise/deploiement/CARTE.md` et `deploiement/DEPLOIEMENT.md` décrivaient l'ancien lancement (port 8000, données dans `site/`) : `DEPLOIEMENT.md` et `nginx.conf` sont à jour, `CARTE.md` porte un bandeau qui renvoie au README.
 
 ## 5. Ce qu'il reste à faire pour la phase 1, dans l'ordre
 

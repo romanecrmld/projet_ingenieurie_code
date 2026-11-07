@@ -1,4 +1,4 @@
-"""Tests des outils d'incertitude du calibrage (python/statistiques.py, points 4.1 et 4.2 de reprise/FRAGILITES.md)."""
+"""Tests des outils d'incertitude du calibrage (python/statistiques.py, points 4.1 et 4.2 de reprise/qualite/FRAGILITES.md)."""
 import sys
 import unittest
 from pathlib import Path

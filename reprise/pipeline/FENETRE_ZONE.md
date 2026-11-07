@@ -1,6 +1,6 @@
 # Fenêtre fixe pour la composante « zone » (fragilité 3.1)
 
-Branche `modification-safa`, travail du 6 novembre 2026. Il traite le point 3.1 de [FRAGILITES.md](FRAGILITES.md) : la part de jours d'une zone (`part_zone`) était divisée par le nombre de jours **du lot analysé**. Le score d'un même événement changeait donc avec la taille du lot.
+Branche `modification-safa`, travail du 6 novembre 2026. Il traite le point 3.1 de [FRAGILITES.md](../qualite/FRAGILITES.md) : la part de jours d'une zone (`part_zone`) était divisée par le nombre de jours **du lot analysé**. Le score d'un même événement changeait donc avec la taille du lot.
 
 ## 1. Le problème
 
@@ -17,14 +17,14 @@ Le calcul était recopié dans six scripts (`analyse_gdelt.py`, `synthese.py`, `
 
 ## 2. Ce qui a été fait
 
-Une seule fonction, `parts_zone(zone_jours, jours_corpus, historique=None)` dans [python/regles.py](../python/regles.py), appelée par les six scripts.
+Une seule fonction, `parts_zone(zone_jours, jours_corpus, historique=None)` dans [python/regles.py](../../python/regles.py), appelée par les six scripts.
 
 - **Dénominateur fixe** : `JOURS_FENETRE_ZONE = 9` jours, quelle que soit la taille du lot.
 - **Fenêtre glissante** : seuls les 9 derniers jours comptent (le dernier jour est celui du lot, ou de l'historique s'il est plus récent).
 - **Paramètre `historique`** : jours déjà connus par zone, issus de lots précédents, fusionnés au lot. C'est le point d'entrée pour la collecte de 15 minutes. Le stockage a été écrit le 06/11 (section 6).
 - Interrupteur `ZONE_FENETRE_FIXE` : à `False`, ancien calcul (pour les mesures).
-- Tests : [tests/test_part_zone.py](../tests/test_part_zone.py) (5 tests). Suite complète : 39 tests, tous passent, 2 échecs attendus (point 2.2).
-- Mesure : [python/mesure_fenetre_zone.py](../python/mesure_fenetre_zone.py).
+- Tests : [tests/test_part_zone.py](../../tests/test_part_zone.py) (5 tests). Suite complète : 39 tests, tous passent, 2 échecs attendus (point 2.2).
+- Mesure : [python/mesure_fenetre_zone.py](../../python/mesure_fenetre_zone.py).
 
 ## 3. Mesures
 
@@ -75,14 +75,14 @@ Calibrage manuel (classement révisé, 19 pertinents, corpus complet, seuil 50) 
 - **Seuil de 0,3** : jamais calibré sur 30 jours. Il faut le recalibrer avec la fenêtre choisie (un échantillon à date différente serait nécessaire).
 - **Taille des zones** : la zone est toujours la région ADM1 (ou le pays si elle est inconnue) ; une grande région noie un foyer local. Non traité.
 - **Date utilisée** : toujours `DATEADDED` (date de détection), pas la date des faits. Non traité.
-- **Seuil d'affichage de 50** : il a été réglé avec l'ancien calcul. Voir le point 3 de [FRAGILITES.md](FRAGILITES.md).
+- **Seuil d'affichage de 50** : il a été réglé avec l'ancien calcul. Voir le point 3 de [FRAGILITES.md](../qualite/FRAGILITES.md).
 
 Pour retrouver l'ancien comportement : `ZONE_FENETRE_FIXE = False` dans `python/regles.py`.
 
 
 ## 6. Historique persisté (6 novembre 2026)
 
-[python/historique_zones.py](../python/historique_zones.py) garde dans `data/historique_zones.json` les jours de combat net de chaque zone, sur **30 jours glissants** ; écriture atomique ; un fichier absent ou abîmé fait repartir de zéro sans planter. [python/carte_donnees.py](../python/carte_donnees.py) le charge à chaque passage de `maj.sh`, le fusionne au lot (`parts_zone(..., historique=...)`) et l'enregistre.
+[python/historique_zones.py](../../python/historique_zones.py) garde dans `data/historique_zones.json` les jours de combat net de chaque zone, sur **30 jours glissants** ; écriture atomique ; un fichier absent ou abîmé fait repartir de zéro sans planter. [python/carte_donnees.py](../../python/carte_donnees.py) le charge à chaque passage de `maj.sh`, le fusionne au lot (`parts_zone(..., historique=...)`) et l'enregistre.
 
 Test : quatre lots successifs d'un jour chacun donnent 4/9 au quatrième (zone active), au lieu de 1/9 sans historique.
 

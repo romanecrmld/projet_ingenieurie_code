@@ -1,6 +1,6 @@
 """Tests du statut de validation (python/validation.py) et des clients ACLED / UCDP (python/references.py).
 
-Fragilités 3.3 et 8 de reprise/FRAGILITES.md. Aucun appel réseau : les API sont simulées.
+Fragilités 3.3 et 8 de reprise/qualite/FRAGILITES.md. Aucun appel réseau : les API sont simulées.
 """
 import sys
 import unittest

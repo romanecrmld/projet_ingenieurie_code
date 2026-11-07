@@ -1,4 +1,4 @@
-"""Tests des règles de score et de filtrage (regles.py), étape 6 de l'ordre de correction de reprise/FRAGILITES.md.
+"""Tests des règles de score et de filtrage (regles.py), étape 6 de l'ordre de correction de reprise/qualite/FRAGILITES.md.
 
 Lancer : python3 -m unittest discover -s tests
 Les valeurs attendues du score sont calculées à la main à partir des poids de regles.POIDS (voir les commentaires).

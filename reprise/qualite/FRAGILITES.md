@@ -1,6 +1,6 @@
 # Fragilités des actions déjà réalisées
 
-Complément de [REPRISE.md](REPRISE.md), écrit le 5 novembre 2026 après relecture du code et de la documentation. **Mis à jour le 6 novembre 2026** après le traitement de l'ensemble des fragilités : statuts dans le tableau de synthèse, encadrés « Correction du 06/11 » dans les sections, nouvelles fragilités en 10.11. Les décisions et leurs mesures sont résumées dans [JOURNAL_DECISIONS.md](JOURNAL_DECISIONS.md).
+Complément de [REPRISE.md](../projet/REPRISE.md), écrit le 5 novembre 2026 après relecture du code et de la documentation. **Mis à jour le 6 novembre 2026** après le traitement de l'ensemble des fragilités : statuts dans le tableau de synthèse, encadrés « Correction du 06/11 » dans les sections, nouvelles fragilités en 10.11. Les décisions et leurs mesures sont résumées dans [JOURNAL_DECISIONS.md](../projet/JOURNAL_DECISIONS.md).
 
 Légende :
 - **[Vérifié]** : constaté en exécutant le code ou en lisant les données du dépôt.
@@ -12,16 +12,16 @@ Légende :
 
 | # | Fragilité | Gravité | Zone | Statut |
 |---|---|---|---|---|
-| 1 | `ref/pays.csv` contient des correspondances fausses (Palestine → Israël, « Occident » → Russie…) | Haute | Relocalisation | **Corrigé** ([CORRECTION_PAYS.md](CORRECTION_PAYS.md)) |
-| 1b | La relocalisation déplace trop (faits réellement aux États-Unis, fausses alertes), centres de pays arbitraires | Haute | Relocalisation | **Corrigé** : conditions A1/A2, lexique, lieu cohérent, centres Wikidata, plus de limite de 500 lieux ([RELOCALISATION.md](RELOCALISATION.md), section 7) ; score de confiance géographique non construit |
-| 2 | Filtre « criminalité locale » : recherche par fragments de mots, il retire de vrais conflits (gangs en Haïti, enlèvements au Nigeria) | Haute | Filtres | **Corrigé** (2.1 et 2.2, [FILTRE_CRIME.md](FILTRE_CRIME.md)) |
-| 3 | Le seuil de 50 a été réglé et évalué sur le même échantillon de 100 (19 pertinents) | Haute | Calibrage | **Partiel** : intervalles, deux échantillons de validation, recalibrage réglé sur l'un et mesuré une fois sur l'autre (seuil 60, précision 22 → 45 %) ([VALIDATION.md](VALIDATION.md), [SCORE.md](SCORE.md)) ; étiquettes de Claude seulement, 13 à 14 pertinents |
-| 4 | La composante « zone » dépend de la taille de la fenêtre : inutilisable telle quelle sur 15 minutes de données | Haute | Score | **Corrigé** : fenêtre fixe et historique persisté sur 30 jours, utilisé par la carte ([FENETRE_ZONE.md](FENETRE_ZONE.md)) ; fenêtre de 30 jours pour le score non calibrée |
-| 5 | Les statuts `corrobore` / `non_verifie` ne correspondent pas à la définition du cahier des charges | Moyenne | Score | **Corrigé** : score → `pertinence` ; `corrobore` = 3 sources en 48 h ; `confirme` codé (API ACLED/UCDP) mais **sans jeton**, jamais exécuté, accès non obtenu (10.12) ([STATUTS.md](STATUTS.md)) |
-| 6 | Un foyer = une région, pas un conflit ; faux positifs (Toronto, Pékin, Séoul) | Moyenne | Synthèse | **Partiel** : nom, doublons, dates, indicateurs, LLM robuste ([FOYERS.md](FOYERS.md)) ; faux positifs toujours là, conflits nommés non faits |
+| 1 | `ref/pays.csv` contient des correspondances fausses (Palestine → Israël, « Occident » → Russie…) | Haute | Relocalisation | **Corrigé** ([CORRECTION_PAYS.md](../pipeline/CORRECTION_PAYS.md)) |
+| 1b | La relocalisation déplace trop (faits réellement aux États-Unis, fausses alertes), centres de pays arbitraires | Haute | Relocalisation | **Corrigé** : conditions A1/A2, lexique, lieu cohérent, centres Wikidata, plus de limite de 500 lieux ([RELOCALISATION.md](../pipeline/RELOCALISATION.md), section 7) ; score de confiance géographique non construit |
+| 2 | Filtre « criminalité locale » : recherche par fragments de mots, il retire de vrais conflits (gangs en Haïti, enlèvements au Nigeria) | Haute | Filtres | **Corrigé** (2.1 et 2.2, [FILTRE_CRIME.md](../pipeline/FILTRE_CRIME.md)) |
+| 3 | Le seuil de 50 a été réglé et évalué sur le même échantillon de 100 (19 pertinents) | Haute | Calibrage | **Partiel** : intervalles, deux échantillons de validation, recalibrage réglé sur l'un et mesuré une fois sur l'autre (seuil 60, précision 22 → 45 %) ([VALIDATION.md](VALIDATION.md), [SCORE.md](../pipeline/SCORE.md)) ; étiquettes de Claude seulement, 13 à 14 pertinents |
+| 4 | La composante « zone » dépend de la taille de la fenêtre : inutilisable telle quelle sur 15 minutes de données | Haute | Score | **Corrigé** : fenêtre fixe et historique persisté sur 30 jours, utilisé par la carte ([FENETRE_ZONE.md](../pipeline/FENETRE_ZONE.md)) ; fenêtre de 30 jours pour le score non calibrée |
+| 5 | Les statuts `corrobore` / `non_verifie` ne correspondent pas à la définition du cahier des charges | Moyenne | Score | **Corrigé** : score → `pertinence` ; `corrobore` = 3 sources en 48 h ; `confirme` codé (API ACLED/UCDP) mais **sans jeton**, jamais exécuté, accès non obtenu (10.12) ([STATUTS.md](../pipeline/STATUTS.md)) |
+| 6 | Un foyer = une région, pas un conflit ; faux positifs (Toronto, Pékin, Séoul) | Moyenne | Synthèse | **Partiel** : nom, doublons, dates, indicateurs, LLM robuste ([FOYERS.md](../pipeline/FOYERS.md)) ; faux positifs toujours là, conflits nommés non faits |
 | 7 | Tout repose sur l'adresse de l'article (titre tiré de l'URL) | Moyenne | Filtres, synthèse | **Non traité** (limite de fond) : A1 ne lit plus le nom du site ; lire les pages demanderait un téléchargement par article |
-| 8 | Les conflits mal couverts par GDELT sont absents, sans solution à ce jour | Haute | Données | **Partiel** : couche « absents de GDELT » sur la carte, par les API ACLED/UCDP ; **bloqué par l'accès** : toutes les API demandent une inscription ou un e-mail (10.12) ; UCDP existe aussi en fichier sans jeton, avec un mois de retard ([STATUTS.md](STATUTS.md)) |
-| 9 | Prototype : pas de portabilité Linux (`open`), pas d'échappement HTML, pas de verrou | Moyenne | Prototype | **Corrigé** : site statique sécurisé, données par `carte_donnees.py`, verrou, portabilité, déploiement nginx/systemd ([CARTE.md](CARTE.md)) ; JavaScript non exécuté dans un navigateur |
+| 8 | Les conflits mal couverts par GDELT sont absents, sans solution à ce jour | Haute | Données | **Partiel** : couche « absents de GDELT » sur la carte, par les API ACLED/UCDP ; **bloqué par l'accès** : toutes les API demandent une inscription ou un e-mail (10.12) ; UCDP existe aussi en fichier sans jeton, avec un mois de retard ([STATUTS.md](../pipeline/STATUTS.md)) |
+| 9 | Prototype : pas de portabilité Linux (`open`), pas d'échappement HTML, pas de verrou | Moyenne | Prototype | **Corrigé** : site statique sécurisé, données par `carte_donnees.py`, verrou, portabilité, déploiement nginx/systemd ([CARTE.md](../deploiement/CARTE.md)) ; JavaScript non exécuté dans un navigateur |
 | 10 | Aucun test automatisé, `data/` non versionné | Moyenne | Méthode | **Partiel** : 104 tests ([TESTS.md](TESTS.md)), intégration continue écrite (pas encore exécutée), manifestes SHA-256 des corpus, lecture commune ([DONNEES.md](DONNEES.md)) ; les zips eux-mêmes ne sont pas archivés |
 | 11 | Fragilités propres aux corrections de la branche | Moyenne | Toutes | **Nouveau** : voir section 10 (10.11 et 10.12 pour celles du 06/11) |
 
@@ -29,9 +29,9 @@ Légende :
 
 ## 1. Relocalisation et table des pays
 
-### 1.1 `ref/pays.csv` contient des correspondances fausses [Vérifié, corrigé sur la branche `modification-safa`, voir [CORRECTION_PAYS.md](CORRECTION_PAYS.md)]
+### 1.1 `ref/pays.csv` contient des correspondances fausses [Vérifié, corrigé sur la branche `modification-safa`, voir [CORRECTION_PAYS.md](../pipeline/CORRECTION_PAYS.md)]
 
-[construire_ref_pays.py](../python/construire_ref_pays.py) déduit le code pays FIPS de chaque code CAMEO en prenant le plus fréquent, sans vérifier que le code CAMEO est bien un **pays**. Or GDELT utilise aussi des codes de **régions et de groupes** (Occident, Asie du Sud-Est…). Extrait du fichier généré :
+[construire_ref_pays.py](../../python/construire_ref_pays.py) déduit le code pays FIPS de chaque code CAMEO en prenant le plus fréquent, sans vérifier que le code CAMEO est bien un **pays**. Or GDELT utilise aussi des codes de **régions et de groupes** (Occident, Asie du Sud-Est…). Extrait du fichier généré :
 
 | Code CAMEO | Signification réelle | Associé à | Occurrences |
 |---|---|---|---|
@@ -53,7 +53,7 @@ Conséquence : quand un événement est placé aux États-Unis avec un acteur «
 
 Piste : exclure les codes qui ne sont pas des pays (table officielle `CAMEO.country.txt`), ou comparer avec une table ISO de référence.
 
-### 1.2 Principe de la relocalisation [Lecture ; corrigé sur la branche `modification-safa`, voir [RELOCALISATION.md](RELOCALISATION.md)]
+### 1.2 Principe de la relocalisation [Lecture ; corrigé sur la branche `modification-safa`, voir [RELOCALISATION.md](../pipeline/RELOCALISATION.md)]
 
 > **Correction du 06/11/2026** : centres de pays de référence (Wikidata, point B) et fin de la limite de 500 lieux (point C) ; lexique A1 corrigé, lieu alternatif cohérent, A2 élargi coupé. 82 déplacements sur 9 896 (439 avant toute correction). Détail : section 7 de RELOCALISATION.md.
 
@@ -66,11 +66,11 @@ Piste : exclure les codes qui ne sont pas des pays (table officielle `CAMEO.coun
 
 ## 2. Filtres de nettoyage
 
-### 2.1 Filtre « criminalité locale » trop large [Vérifié ; corrigé sur la branche `modification-safa`, voir [FILTRE_CRIME.md](FILTRE_CRIME.md)]
+### 2.1 Filtre « criminalité locale » trop large [Vérifié ; corrigé sur la branche `modification-safa`, voir [FILTRE_CRIME.md](../pipeline/FILTRE_CRIME.md)]
 
 > **Correction du 05/11/2026** : mots entiers avec leurs terminaisons, mots ambigus (`gang`, `cartel`, `kidnap`, `drug`…) ignorés dans les pays de violence armée si l'événement a aussi un acteur armé ou un code de conflit, trace du motif de retrait, 34 tests. Les quatre adresses du tableau ci-dessous ne sont plus retirées. Coût mesuré : voir section 10.8. Le texte ci-dessous décrit l'état **avant** correction.
 
-[regles.py](../python/regles.py) (`MOTS_CRIME`) cherche des **fragments** dans l'adresse, sans limite de mot. Résultats de test :
+[regles.py](../../python/regles.py) (`MOTS_CRIME`) cherche des **fragments** dans l'adresse, sans limite de mot. Résultats de test :
 
 | Adresse | Filtre crime | Pourquoi | Verdict |
 |---|---|---|---|
@@ -81,7 +81,7 @@ Piste : exclure les codes qui ne sont pas des pays (table officielle `CAMEO.coun
 
 Le filtre retire aussi `cartel` et `drug` (guerre de la drogue au Mexique) sauf si un mot de conflit apparaît. Les 35 événements « tous non pertinents » retirés dans l'échantillon sont corrects, mais l'échantillon ne contenait pas ces cas.
 
-### 2.2 Les mots de conflit qui annulent le filtre sont aussi des fragments [Vérifié ; corrigé sur la branche `modification-safa`, voir [FILTRE_CRIME.md](FILTRE_CRIME.md), section 6]
+### 2.2 Les mots de conflit qui annulent le filtre sont aussi des fragments [Vérifié ; corrigé sur la branche `modification-safa`, voir [FILTRE_CRIME.md](../pipeline/FILTRE_CRIME.md), section 6]
 
 > **Correction du 06/11/2026** : mots entiers ; 32 articles de faits divers de plus écartés, aucun conflit. Le texte ci-dessous décrit l'état **avant** correction.
 
@@ -97,7 +97,7 @@ Le filtre rate donc des faits divers, et en retire des vrais conflits : les deux
 
 ### 2.3 Filtre blogs [Lecture ; non traité, 2 tests ajoutés]
 
-> **06/11/2026** : `est_blog` est testé (5 blogs, 3 articles et un live-blog, [tests/test_regles.py](../tests/test_regles.py)), mais les listes n'ont pas changé.
+> **06/11/2026** : `est_blog` est testé (5 blogs, 3 articles et un live-blog, [tests/test_regles.py](../../tests/test_regles.py)), mais les listes n'ont pas changé.
 
 - Les listes de domaines et de chemins (`/commentary/`, `/editorial/`, `/tag/`…) sont écrites à la main. Sur 9 jours, aucun article n'était sur une plateforme de blog : cette partie n'a jamais été testée sur un vrai cas.
 - Le chemin `/category/` a été retiré après un faux positif (la frappe birmane n°88). Les chemins `/column/`, `/blog/` peuvent produire le même type d'erreur sur d'autres médias.
@@ -111,9 +111,9 @@ Le filtre rate donc des faits divers, et en retire des vrais conflits : les deux
 
 ## 3. Score
 
-### 3.1 Composante « zone » dépendante de la fenêtre [Vérifié ; corrigé sur la branche `modification-safa`, voir [FENETRE_ZONE.md](FENETRE_ZONE.md)]
+### 3.1 Composante « zone » dépendante de la fenêtre [Vérifié ; corrigé sur la branche `modification-safa`, voir [FENETRE_ZONE.md](../pipeline/FENETRE_ZONE.md)]
 
-> **Correction du 06/11/2026 (suite)** : historique persisté sur 30 jours ([python/historique_zones.py](../python/historique_zones.py)), chargé et enregistré par la carte à chaque passage. Reste : fenêtre de 30 jours pour le score, seuil 0,3 à recalibrer.
+> **Correction du 06/11/2026 (suite)** : historique persisté sur 30 jours ([python/historique_zones.py](../../python/historique_zones.py)), chargé et enregistré par la carte à chaque passage. Reste : fenêtre de 30 jours pour le score, seuil 0,3 à recalibrer.
 
 > **Correction du 06/11/2026** : une seule fonction `parts_zone` (six scripts la recopiaient) avec un dénominateur fixe de 9 jours et une fenêtre glissante. Sur un lot d'un jour, plus aucune région n'est « active » à tort (13 sur 13 avant, 0 sur 13 maintenant). **Non résolu** : le score d'un même événement ne devient pas plus stable (écart moyen 1,28 → 1,41 point) ; il faut un historique persisté, dont seul le paramètre existe. Coût mesuré : voir section 10.9. Le texte ci-dessous décrit l'état **avant** correction.
 
@@ -125,7 +125,7 @@ Le filtre rate donc des faits divers, et en retire des vrais conflits : les deux
 - La zone est la région ADM1, ou le pays si la région est inconnue : une grande région noie un foyer local.
 - Le jour utilisé est `DATEADDED` (date de détection), pas la date des faits.
 
-### 3.2 Composantes neutres ou faibles [Lecture ; mesuré le 06/11, voir [SCORE.md](SCORE.md)]
+### 3.2 Composantes neutres ou faibles [Lecture ; mesuré le 06/11, voir [SCORE.md](../pipeline/SCORE.md)]
 
 > **06/11/2026** : 7 variantes comparées sur un échantillon de réglage. Retirer l'importance constante revient à décaler le seuil (même F1) : gardée. Redistribuer les poids (acteurs, action, zone) n'améliore pas. Seuls la catégorie « pays » et le seuil ont changé (3.4).
 
@@ -134,13 +134,13 @@ Le filtre rate donc des faits divers, et en retire des vrais conflits : les deux
 - Les poids (30/20/20/10/10/10) ont été choisis à la main puis seuls les lieux ont été recalibrés. Aucune optimisation, aucune validation croisée.
 - Le malus d'ancienneté (15 points si écart > 7 jours) ne concerne que 1,6 % des événements. Il n'est pas validé sur l'échantillon.
 
-### 3.3 Statuts qui ne veulent pas dire ce qu'ils disent [Lecture ; corrigé sur la branche `modification-safa`, voir [STATUTS.md](STATUTS.md)]
+### 3.3 Statuts qui ne veulent pas dire ce qu'ils disent [Lecture ; corrigé sur la branche `modification-safa`, voir [STATUTS.md](../pipeline/STATUTS.md)]
 
 > **Correction du 06/11/2026** : le score donne une **pertinence** (`pertinent`, `a_verifier`, `rejete`) ; le **statut** (`non_verifie`, `corrobore`, `confirme`) est calculé à part : 3 domaines en 48 h sur le même fait, ou correspondance ACLED/UCDP par API (sans jeton à ce jour). Le texte ci-dessous décrit l'état **avant** correction.
 
 `statut()` renvoie `corrobore` dès que le **score** est ≥ 50. Dans le cahier des charges, `corrobore` signifie « au moins 3 sources indépendantes en 48 h ». Un événement à une seule source peut donc être « corroboré ». Le statut `confirme` (ACLED/UCDP) n'est produit nulle part. Risque : afficher « vérifié » sur une carte alors que rien n'a été vérifié.
 
-### 3.4 Catégories d'acteurs [Lecture ; corrigé en partie, voir [SCORE.md](SCORE.md)]
+### 3.4 Catégories d'acteurs [Lecture ; corrigé en partie, voir [SCORE.md](../pipeline/SCORE.md)]
 
 > **Correction du 06/11/2026** : catégorie `pays` 0,7 → 0,4 (retenue sur l'échantillon de réglage, précision de test 22 → 45 % avec le seuil 60). Le cas GOV + COP (Yémen et prix du pétrole) n'est pas traité.
 
@@ -162,7 +162,7 @@ Le filtre rate donc des faits divers, et en retire des vrais conflits : les deux
 
 > **06/11/2026** : le premier échantillon a reçu une colonne `opinion_criteres` (Claude, critères stricts : 9 pertinents au lieu de 19). Toujours pas de second lecteur humain.
 
-> **Correction du 06/11/2026** : [calibrage/CRITERES.md](../calibrage/CRITERES.md) (proposition à valider), deux colonnes d'annotateurs, kappa, fichier sans score. Le premier échantillon **n'a pas été réétiqueté**.
+> **Correction du 06/11/2026** : [calibrage/CRITERES.md](../../calibrage/CRITERES.md) (proposition à valider), deux colonnes d'annotateurs, kappa, fichier sans score. Le premier échantillon **n'a pas été réétiqueté**.
 
 - Un seul annotateur, sans critère écrit avant de commencer. Les cas ambigus (analyses de guerre, diplomatie, violence armée non étatique, essais de missiles) sont classés sans règle unique : n°86 est « n » et n°14, 36, 37 sont « y » pour des textes du même genre.
 - Cinq étiquettes ont été corrigées **après** avoir vu les scores. Les corrections sont justifiées dans le document, mais le risque d'ajuster l'étiquette au score existe. Les deux colonnes (`Opinion`, `opinion_revisee`) sont conservées, ce qui limite le problème.
@@ -190,9 +190,9 @@ Le filtre rate donc des faits divers, et en retire des vrais conflits : les deux
 - **Sources anglophones et occidentales dominantes** : un biais éditorial (ce qui est couvert, ce qui est qualifié de « combat ») que le score ne corrige pas.
 - **Dépendance à GDELT** : service public sans garantie, format sans en-tête, 61 colonnes fixes (`lire_ligne` lève une erreur si le format change). Dans `analyse_gdelt.lire`, une ligne mal formée est comptée comme erreur et ignorée ; dans `construire_ref_pays.py` et `echantillon_calibrage.py`, elle arrête le programme (`ValueError` ou `sys.exit`) : comportement incohérent.
 
-## 6. Synthèse en foyers ([synthese.py](../python/synthese.py))
+## 6. Synthèse en foyers ([synthese.py](../../python/synthese.py))
 
-> **Correction du 06/11/2026** ([FOYERS.md](FOYERS.md)) : nom pris parmi les combats, colonnes `niveau`, `doublon_pays`, `premier_fait`/`dernier_fait`, `articles_combat`, `part_combat`, `articles_corrobores`, `llm_pas_de_conflit` ; LLM : abandon après 2 échecs consécutifs, durée bornée ; `lire` et `titre_url` en bibliothèque. Une règle « part de combat ≥ 0,3 » a été essayée et **rejetée** (retire Kharkiv sur une autre semaine). Toronto, Londres, Paris et Bondi Beach restent des « conflits récurrents ».
+> **Correction du 06/11/2026** ([FOYERS.md](../pipeline/FOYERS.md)) : nom pris parmi les combats, colonnes `niveau`, `doublon_pays`, `premier_fait`/`dernier_fait`, `articles_combat`, `part_combat`, `articles_corrobores`, `llm_pas_de_conflit` ; LLM : abandon après 2 échecs consécutifs, durée bornée ; `lire` et `titre_url` en bibliothèque. Une règle « part de combat ≥ 0,3 » a été essayée et **rejetée** (retire Kharkiv sur une autre semaine). Toronto, Londres, Paris et Bondi Beach restent des « conflits récurrents ».
 
 - **Un foyer = une région, pas un sujet** : Téhéran fusionne la guerre Iran–Israël et les élections israéliennes. Les foyers « pays » (`IS`, `IR`, `RS`) doublonnent les foyers régionaux.
 - **Nom du foyer = lieu le plus fréquent**, qui peut être une capitale où l'on parle de la guerre sans qu'elle s'y déroule (Moscou, Riyad, Pékin, Séoul figurent parmi les « conflits récurrents »).
@@ -210,9 +210,9 @@ Le filtre rate donc des faits divers, et en retire des vrais conflits : les deux
 
 ## 7. Prototype de carte
 
-> **Correction du 06/11/2026** ([CARTE.md](CARTE.md)) : tous les points ci-dessous sont traités, sauf les dépendances externes (Leaflet sur unpkg, désormais avec empreinte SRI ; tuiles Esri à vérifier pour un usage public). `carte.html` et `creer_carte.sh` sont remplacés par `site/` et supprimés. Le texte ci-dessous décrit l'état **avant** correction.
+> **Correction du 06/11/2026** ([CARTE.md](../deploiement/CARTE.md)) : tous les points ci-dessous sont traités, sauf les dépendances externes (Leaflet sur unpkg, désormais avec empreinte SRI ; tuiles Esri à vérifier pour un usage public). `carte.html` et `creer_carte.sh` sont remplacés par `site/` et supprimés. Le texte ci-dessous décrit l'état **avant** correction.
 
-- **Portabilité** : [lancer.sh](../lancer.sh) utilise `open` (macOS uniquement). Sous Linux, le serveur démarre mais la carte ne s'ouvre pas. Sous Windows, il faut Git Bash ou WSL. Le README annonce « macOS ou Linux ».
+- **Portabilité** : [lancer.sh](../../lancer.sh) utilise `open` (macOS uniquement). Sous Linux, le serveur démarre mais la carte ne s'ouvre pas. Sous Windows, il faut Git Bash ou WSL. Le README annonce « macOS ou Linux ».
 - **Sécurité (carte.html)** : le lieu, la date et l'URL de la source sont insérés dans `bindPopup` **sans échappement HTML**. Ces valeurs viennent de GDELT, donc d'un tiers : une adresse `javascript:…` ou un lieu contenant du HTML serait exécuté. Risque faible en local, mais à corriger avant toute mise en ligne.
 - **CSV fragile** : `maj.sh` sépare par des virgules, remplace seulement celles du lieu ; une adresse contenant une virgule casse les colonnes (la carte recolle le reste avec `reste.join(',')`, mais `awk -F,` a déjà décalé).
 - **Dédoublonnage** : seulement sur des lignes **identiques** (`!vu[$0]++`). Le même article indexé dans deux fichiers différents avec un lieu légèrement différent est affiché deux fois.
@@ -225,7 +225,7 @@ Le filtre rate donc des faits divers, et en retire des vrais conflits : les deux
 
 ## 8. Méthode, reproductibilité et documentation
 
-> **Correction du 06/11/2026** ([DONNEES.md](DONNEES.md), [TESTS.md](TESTS.md)) : 104 tests, intégration continue (GitHub Actions, pas encore exécutée), `requirements.txt` et `.python-version`, manifestes des corpus, bandeau « historique » sur `solutions-filtrage-donnees.md`, [journal des décisions](JOURNAL_DECISIONS.md). Restent vrais : données non archivées, documentation de `docs/` redondante et décrivant la branche principale, listes de mots de l'étiquette faible séparées de celles de `regles.py`.
+> **Correction du 06/11/2026** ([DONNEES.md](DONNEES.md), [TESTS.md](TESTS.md)) : 104 tests, intégration continue (GitHub Actions, pas encore exécutée), `requirements.txt` et `.python-version`, manifestes des corpus, bandeau « historique » sur `solutions-filtrage-donnees.md`, [journal des décisions](../projet/JOURNAL_DECISIONS.md). Restent vrais : données non archivées, documentation de `docs/` redondante et décrivant la branche principale, listes de mots de l'étiquette faible séparées de celles de `regles.py`.
 
 - **Tests automatisés : 76 depuis le 06/11/2026** (voir [TESTS.md](TESTS.md)), mais seulement avec `unittest`, sans intégration continue, et les scripts bash ne sont lus que par `bash -n`. Avant la branche : aucun test, les contrôles étaient des exécutions manuelles et des tableaux dans la documentation.
 - **`data/` n'est pas versionné** : les chiffres (4 369 événements, 558 foyers, 37 conflits, 56 %/79 %) ne sont rejouables qu'en retéléchargeant, et les fichiers actuels de GDELT ne seront plus ceux du 25/10 au 03/11 pour le calibrage (`data/calibrage/brut` est à retélécharger). Aucune version de données figée (hachage, liste de fichiers) n'est conservée.
@@ -238,13 +238,13 @@ Le filtre rate donc des faits divers, et en retire des vrais conflits : les deux
 
 ## 10. Fragilités introduites ou révélées par les corrections (branche `modification-safa`)
 
-Ajout du 5 novembre 2026, après [CORRECTION_PAYS.md](CORRECTION_PAYS.md) et [RELOCALISATION.md](RELOCALISATION.md).
+Ajout du 5 novembre 2026, après [CORRECTION_PAYS.md](../pipeline/CORRECTION_PAYS.md) et [RELOCALISATION.md](../pipeline/RELOCALISATION.md).
 
 ### 10.1 La relocalisation dépend encore de l'adresse de l'article [Vérifié]
 
 A1 refuse tout déplacement si l'adresse ne contient pas de mot du pays. Une adresse sans titre lisible (`/opinion/88795`, `/story/9381824/`) échoue même pour un vrai conflit. Sur l'échantillon de 100, le seul pertinent perdu (n°25) l'est pour cette raison : **rappel 79 % → 74 %, précision 58 % → 56 %** au seuil 50. Le coût est mesuré sur un seul événement, donc dans le bruit.
 
-### 10.2 Lexiques écrits à la main [Lecture ; corrigé en partie le 06/11, voir [RELOCALISATION.md](RELOCALISATION.md), 7.2]
+### 10.2 Lexiques écrits à la main [Lecture ; corrigé en partie le 06/11, voir [RELOCALISATION.md](../pipeline/RELOCALISATION.md), 7.2]
 
 > **06/11/2026** : le lieu de l'acteur ne compte plus s'il est aux États-Unis (« florida », « seattle » validaient A1), le nom du site ne compte plus (« haitiantimes »), expressions et mots trompeurs écartés (`new-mexico`, `indiana`, `chinatown`…) : 11 déplacements à tort de moins. Les listes restent écrites à la main.
 
@@ -287,17 +287,17 @@ La version « deux pays comptent comme conflit » conserve des frappes russes su
 
 ### 10.8 Filtre « criminalité locale » corrigé : ce que la correction coûte et ce qu'elle laisse [Vérifié]
 
-Voir [FILTRE_CRIME.md](FILTRE_CRIME.md).
+Voir [FILTRE_CRIME.md](../pipeline/FILTRE_CRIME.md).
 
 - **Le filtre cachait des faiblesses du score.** L'ancien filtre écartait par accident des articles sans rapport (`injury` contenait `jury`, `Sussex` et `Sensex` contenaient `sex-`, `industrial` contenait `trial`). Ils reviennent : sur 19 articles regagnés, 5 sont de vrais conflits et 14 sont du bruit. C'est au score de les écarter. Dans l'échantillon, le n°78 (soirée électorale d'un cabinet nommé Sussex) revient à 56,2 et est affiché : **précision 56 % → 54 %** au seuil 50, rappel inchangé.
 - **Le rappel n'est pas mesurable.** L'ancien filtre ne retirait aucun pertinent de l'échantillon : on ne peut pas chiffrer les conflits qu'il faisait perdre.
 - **Liste de pays écrite à la main** (`ZONES_VIOLENCE_ARMEE_CRIMINELLE`, 18 codes) : le Nigeria mêle banditisme armé et criminalité de droit commun. La condition « acteur armé ou code de conflit » (2b) dépend du codage automatique de GDELT.
 - **Le point 2.2 reste ouvert** : `couple-charged-with-theft` et `man-arrested-after-crisis-talks` passent le filtre.
-- **Chiffres de [RELOCALISATION.md](RELOCALISATION.md) légèrement dépassés** : établis avec l'ancien filtre (30 événements de plus passent maintenant).
+- **Chiffres de [RELOCALISATION.md](../pipeline/RELOCALISATION.md) légèrement dépassés** : établis avec l'ancien filtre (30 événements de plus passent maintenant).
 
 ### 10.9 Fenêtre fixe des zones : ce qu'elle corrige et ce qu'elle laisse [Vérifié]
 
-Voir [FENETRE_ZONE.md](FENETRE_ZONE.md).
+Voir [FENETRE_ZONE.md](../pipeline/FENETRE_ZONE.md).
 
 - **Un lot court sous-estime maintenant la persistance** au lieu de la surestimer : sans historique, la part d'une zone sur un lot de 15 minutes vaut au plus 1/9 (0,11), sous le seuil de 0,3. La composante « zone » est alors presque nulle et le malus d'ancienneté s'applique aux événements anciens de zones pourtant actives.
 - **Pas de stockage de l'historique** : le paramètre `historique` existe et est testé, mais aucun fichier ne le conserve entre deux lots. C'est la condition pour que le correctif serve en production.
@@ -307,7 +307,7 @@ Voir [FENETRE_ZONE.md](FENETRE_ZONE.md).
 
 ### 10.10 Validation : ce que la correction ne fait pas [Vérifié]
 
-> **06/11/2026** : les échantillons ont servi au recalibrage (réglage sur l'un, mesure unique sur l'autre, [SCORE.md](SCORE.md)) ; le premier a reçu une colonne `opinion_criteres`. Le kappa reste impossible (pas d'annotation humaine).
+> **06/11/2026** : les échantillons ont servi au recalibrage (réglage sur l'un, mesure unique sur l'autre, [SCORE.md](../pipeline/SCORE.md)) ; le premier a reçu une colonne `opinion_criteres`. Le kappa reste impossible (pas d'annotation humaine).
 
 Voir [VALIDATION.md](VALIDATION.md).
 
@@ -318,11 +318,11 @@ Voir [VALIDATION.md](VALIDATION.md).
 
 ### 10.11 Fragilités introduites ou révélées le 6 novembre 2026 [Vérifié]
 
-- **Recalibrage sur peu de pertinents et des étiquettes d'un modèle** : 13 pertinents pour régler, 14 pour tester, étiquettes de Claude sur titres seuls avec des critères stricts. Le premier échantillon (critères stricts, 9 pertinents) ne confirme pas le seuil 60 : rappel 89 % → 44 %, précision inchangée. Le seuil de 60 divise par 2,5 le nombre d'évènements affichés (4 248 → 1 731). Voir [SCORE.md](SCORE.md).
+- **Recalibrage sur peu de pertinents et des étiquettes d'un modèle** : 13 pertinents pour régler, 14 pour tester, étiquettes de Claude sur titres seuls avec des critères stricts. Le premier échantillon (critères stricts, 9 pertinents) ne confirme pas le seuil 60 : rappel 89 % → 44 %, précision inchangée. Le seuil de 60 divise par 2,5 le nombre d'évènements affichés (4 248 → 1 731). Voir [SCORE.md](../pipeline/SCORE.md).
 - **Règles modifiées après la mesure de test** : A2 élargi a été coupé après la mesure unique du test ; l'effet sur l'échantillon de réglage est nul, l'échantillon de test n'a pas été remesuré.
-- **`corrobore` approximatif** : dépêches d'agence reprises comptées comme sources indépendantes ; « même fait » défini par lieu, famille CAMEO et pays d'acteurs. Voir [STATUTS.md](STATUTS.md).
+- **`corrobore` approximatif** : dépêches d'agence reprises comptées comme sources indépendantes ; « même fait » défini par lieu, famille CAMEO et pays d'acteurs. Voir [STATUTS.md](../pipeline/STATUTS.md).
 - **Clients ACLED/UCDP jamais exécutés contre les vraies API** (pas de jeton) : noms de champs et pagination tirés des documentations, testés seulement avec des réponses simulées. `UCDP_VERSION` à relever chaque mois.
-- **JavaScript de la carte non exécuté** : vérifié seulement statiquement. À ouvrir dans un navigateur avant tout déploiement. Voir [CARTE.md](CARTE.md).
+- **JavaScript de la carte non exécuté** : vérifié seulement statiquement. À ouvrir dans un navigateur avant tout déploiement. Voir [CARTE.md](../deploiement/CARTE.md).
 - **Dépendance à Wikidata** pour les centres de pays : figés dans `ref/centres_pays.csv` (la carte n'appelle pas l'API), mais une reconstruction future peut donner d'autres points si Wikidata change.
 - **`creer_carte.sh` et `carte.html` supprimés** : quiconque suit l'ancien README sur la branche principale ne les trouvera plus sur cette branche (ils restent dans l'historique git).
 - **Seconde chance gardée malgré un déplacement inutile sur deux** sur la semaine du 13 au 19/10.
@@ -343,7 +343,7 @@ Conséquences :
 - **Alternative sans jeton, non codée** : le CSV UCDP « candidate ». Il est mis à jour une fois par mois, avec **un mois de retard** (le fichier du 06/11 s'arrête au 30/09) et un nom de fichier qui change à chaque version. Il peut alimenter la couche « absents de GDELT » (conflits installés), **pas** confirmer un évènement récent : le statut `confirme` serait presque toujours absent sur la carte du jour.
 - **Licence ACLED** : citer la source, ne pas redistribuer les données brutes ; `data/references.json` reste hors de git.
 - **Le choix « API seulement » pris avec l'utilisatrice** ne tient plus tel quel : il suppose un jeton. Décision à reprendre (fichier UCDP sans jeton, ou attente du jeton).
-- **Décision du 06/11/2026** : l'équipe choisit de croiser les évènements avec le **GKG** de GDELT (sans accès à demander). Plan : [PLAN_GKG.md](PLAN_GKG.md). Le GKG vient de la même presse : il ne règle ni `confirme` ni le biais de couverture, il apporte des signaux tirés du texte (thèmes, lieux, organisations).
+- **Décision du 06/11/2026** : l'équipe choisit de croiser les évènements avec le **GKG** de GDELT (sans accès à demander). Plan : [PLAN_GKG.md](../projet/PLAN_GKG.md). Le GKG vient de la même presse : il ne règle ni `confirme` ni le biais de couverture, il apporte des signaux tirés du texte (thèmes, lieux, organisations).
 
 ## 9. Ordre de correction conseillé
 

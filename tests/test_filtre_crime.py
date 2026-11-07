@@ -1,4 +1,4 @@
-"""Tests du filtre « criminalité locale » (regles.py, point 2.1 de reprise/FRAGILITES.md).
+"""Tests du filtre « criminalité locale » (regles.py, point 2.1 de reprise/qualite/FRAGILITES.md).
 
 Lancer : python3 -m unittest discover -s tests
 Liste d'adresses connues (piste 4) : des conflits à garder, des faits divers à retirer, des cas qui

@@ -1,6 +1,6 @@
 # Plan : croiser les évènements GDELT avec le GKG
 
-Rédigé le 6 novembre 2026, branche `modification-safa`. **Ce document est un plan : rien de ce qui suit n'est codé.** Il fait suite au constat de [FRAGILITES.md](FRAGILITES.md), 10.12 : ACLED et UCDP demandent une démarche personnelle (e-mail ou inscription), alors que le GKG, lui, est en accès libre comme le reste de GDELT.
+Rédigé le 6 novembre 2026, branche `modification-safa`. **Ce document est un plan : rien de ce qui suit n'est codé.** Il fait suite au constat de [FRAGILITES.md](../qualite/FRAGILITES.md), 10.12 : ACLED et UCDP demandent une démarche personnelle (e-mail ou inscription), alors que le GKG, lui, est en accès libre comme le reste de GDELT.
 
 Écrit pour : l'équipe du projet (étudiants), qui doit décider de l'ordre et du périmètre avant que je commence.
 
@@ -36,7 +36,7 @@ Conclusion de cette étape : la jointure est **triviale et complète** (même ad
 
 ## 3. Principes du travail
 
-1. **Aucun réglage sur l'échantillon de test.** Même protocole que [SCORE.md](SCORE.md) : choisir les thèmes à l'avance d'après la liste officielle des thèmes GDELT, comparer des variantes sur l'échantillon de réglage (27/10-05/11), mesurer **une seule fois** la variante retenue sur l'échantillon du 13-19/10.
+1. **Aucun réglage sur l'échantillon de test.** Même protocole que [SCORE.md](../pipeline/SCORE.md) : choisir les thèmes à l'avance d'après la liste officielle des thèmes GDELT, comparer des variantes sur l'échantillon de réglage (27/10-05/11), mesurer **une seule fois** la variante retenue sur l'échantillon du 13-19/10.
 2. **Chaque variante est un interrupteur** dans `regles.py` (comme `CRIME_MOTS_ENTIERS`), pour retrouver l'ancien comportement et mesurer l'effet isolé.
 3. **Chaque étape se termine par une mesure, un test et une ligne du [journal des décisions](JOURNAL_DECISIONS.md).**
 4. **Une étape peut échouer.** Si un signal n'améliore rien (ou dégrade), je le publie tel quel et je ne le garde pas.
@@ -72,28 +72,28 @@ Conclusion de cette étape : la jointure est **triviale et complète** (même ad
 - Remplacer la composante constante « importance » (10 points à 0,5 pour tous) par une composante calculée à partir des familles de thèmes. Variantes comparables : proportion de thèmes de conflit, présence d'au moins deux familles de conflit, pénalité si le texte porte surtout des thèmes de sport ou d'économie.
 - Protocole de `python/recalibrer.py` (réglage puis mesure unique). Critère F1 pondérée, comme pour le seuil 60.
 - **Point d'attention** : le thème `ARMEDCONFLICT` se déclenche sur des menaces à la bombe et des contrats d'armement ; un thème isolé ne suffit pas, d'où le test de plusieurs familles.
-- **Livrable** : variantes mesurées, une retenue ou aucune, `reprise/SCORE.md` mis à jour.
+- **Livrable** : variantes mesurées, une retenue ou aucune, `reprise/pipeline/SCORE.md` mis à jour.
 
 ### Étape 6 : remplacer ou compléter les filtres d'adresse (≈ 2 jours)
 - Tester les familles de thèmes comme filtres (criminalité locale, sport, divertissement) **à côté** des filtres actuels : combien d'évènements retirés en plus, combien de conflits perdus parmi les évènements lus à la main.
 - Relire à la main les adresses retirées en plus (comme pour `FILTRE_CRIME.md`), avec `python/export_filtre.py` étendu.
-- **Livrable** : mesure, interrupteurs, tests ; mise à jour de [FILTRE_CRIME.md](FILTRE_CRIME.md).
+- **Livrable** : mesure, interrupteurs, tests ; mise à jour de [FILTRE_CRIME.md](../pipeline/FILTRE_CRIME.md).
 
 ### Étape 7 : statut `corrobore` à partir des documents GKG (≈ 2 jours)
 - Compter les **domaines distincts** des documents GKG qui parlent du même lieu (code pays/ADM1, coordonnées arrondies) avec un thème de conflit commun, sur 48 h. Le GKG voit environ 4 fois plus d'articles que les évènements (2 332 contre 536 adresses sur un quart d'heure).
 - Comparer à la définition actuelle (clé par lieu précis et famille CAMEO) : part d'évènements corroborés (29 % aujourd'hui), cas qui changent, lecture à la main de 30 cas.
 - **Risque** : le seuil de trois sources n'a pas été calibré ; des dépêches d'agence reprises par plusieurs journaux comptent encore pour plusieurs sources. Je ne peux pas le corriger avec ces seules colonnes ; je regarderai si le champ `SourceCollectionIdentifier` et le ton aident.
-- **Livrable** : variante mesurée, [STATUTS.md](STATUTS.md) mis à jour.
+- **Livrable** : variante mesurée, [STATUTS.md](../pipeline/STATUTS.md) mis à jour.
 
 ### Étape 8 : relocalisation par les lieux du texte (≈ 2 jours)
 - Pour un évènement placé aux États-Unis avec un acteur étranger, regarder les lieux cités par `V2Locations` : un lieu du pays de l'acteur, mentionné près d'un thème de conflit, peut remplacer le lieu proposé aujourd'hui (lexique écrit à la main + lieu de l'acteur).
 - **Limite assumée** : aucune décision de relocalisation n'est annotée à ce jour. La mesure sera donc un **export à annoter** (`python/export_decisions_lieu.py` étendu), puis une relecture de ma part sur 50 cas, sans humain tiers.
-- **Livrable** : interrupteur, export, lecture, [RELOCALISATION.md](RELOCALISATION.md) mis à jour.
+- **Livrable** : interrupteur, export, lecture, [RELOCALISATION.md](../pipeline/RELOCALISATION.md) mis à jour.
 
 ### Étape 9 : foyers par organisations (≈ 2 jours)
 - Dans un foyer, regrouper par organisations citées (IDF, Hamas, Hezbollah, RSF, Houthis, armée russe…) pour séparer les conflits d'une même région (Téhéran : guerre Iran–Israël et élections).
 - **Mesure** : sur les deux semaines, nombre de foyers qui se scindent et lecture des scissions. Si le résultat est confus, je ne le garde pas.
-- **Livrable** : colonnes ajoutées à `foyers.csv`, [FOYERS.md](FOYERS.md) mis à jour.
+- **Livrable** : colonnes ajoutées à `foyers.csv`, [FOYERS.md](../pipeline/FOYERS.md) mis à jour.
 
 ### Étape 10 : conflits peu couverts (≈ 1 jour, sans grande attente)
 - Compter, pour chaque pays, les documents GKG avec un thème de conflit et les évènements extraits. Regarder si la RDC, la Birmanie, le Burkina Faso, la Centrafrique et le Mozambique ressortent mieux dans le GKG (1, 5, 1, 0 et 0 évènements sur 9 jours aujourd'hui).
@@ -105,8 +105,8 @@ Conclusion de cette étape : la jointure est **triviale et complète** (même ad
 - **Livrable** : carte mise à jour, test du passage complet avec des fichiers GKG fabriqués.
 
 ### Étape 12 : validation et documents (≈ 2 jours)
-- Tirer un nouvel échantillon de validation d'une **autre semaine** (même méthode que [VALIDATION.md](VALIDATION.md)), règles gelées avant l'annotation, et mesurer la chaîne complète avec et sans GKG.
-- Mettre à jour [FRAGILITES.md](FRAGILITES.md) (statut de chaque ligne concernée), [JOURNAL_DECISIONS.md](JOURNAL_DECISIONS.md), [TESTS.md](TESTS.md), le README et `docs/info_var.md` (nouveaux champs).
+- Tirer un nouvel échantillon de validation d'une **autre semaine** (même méthode que [VALIDATION.md](../qualite/VALIDATION.md)), règles gelées avant l'annotation, et mesurer la chaîne complète avec et sans GKG.
+- Mettre à jour [FRAGILITES.md](../qualite/FRAGILITES.md) (statut de chaque ligne concernée), [JOURNAL_DECISIONS.md](JOURNAL_DECISIONS.md), [TESTS.md](../qualite/TESTS.md), le README et `docs/info_var.md` (nouveaux champs).
 - **Livrable** : `reprise/GKG.md` (compte rendu final avec chiffres), tests, documents à jour.
 
 **Total : 19 jours-personne** (1+1+1+1+2+2+2+2+2+1+2+2). Ce que cela veut dire :

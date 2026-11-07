@@ -13,7 +13,7 @@ Une corrélation ne prouve pas une causalité : la présence de cobalt dans une 
 
 > **Documentation complète : [reprise/DOCUMENTATION.md](reprise/DOCUMENTATION.md)** : ce qui a été fait dans son ensemble, avec un lien vers le détail de chaque chantier.
 
-> **État actuel (branche `deploiement-html`, 06/11/2026).** L'interface est une **page HTML** (`site/`, carte Leaflet) servie par un petit serveur Python (`python/serveur.py`, bibliothèque standard seulement), alimentée toutes les 15 minutes par les conflits de [GDELT](https://www.gdeltproject.org/) **après toutes les règles de nettoyage** (`python/mise_a_jour.py` puis `python/carte_donnees.py`) : filtres, relocalisation, score de pertinence, statut de validation. Pas de Streamlit. Les corrections et leurs mesures sont dans [reprise/](reprise/), à commencer par [reprise/FRAGILITES.md](reprise/FRAGILITES.md) et [reprise/JOURNAL_DECISIONS.md](reprise/JOURNAL_DECISIONS.md).
+> **État actuel (branche `deploiement-html`, 06/11/2026).** L'interface est une **page HTML** (`site/`, carte Leaflet) servie par un petit serveur Python (`python/serveur.py`, bibliothèque standard seulement), alimentée toutes les 15 minutes par les conflits de [GDELT](https://www.gdeltproject.org/) **après toutes les règles de nettoyage** (`python/mise_a_jour.py` puis `python/carte_donnees.py`) : filtres, relocalisation, score de pertinence, statut de validation. Pas de Streamlit. Les corrections et leurs mesures sont dans [reprise/](reprise/), à commencer par [reprise/qualite/FRAGILITES.md](reprise/qualite/FRAGILITES.md) et [reprise/projet/JOURNAL_DECISIONS.md](reprise/projet/JOURNAL_DECISIONS.md).
 
 ## Prérequis
 
@@ -21,7 +21,7 @@ Une corrélation ne prouve pas une causalité : la présence de cobalt dans une 
 - **Soit** Docker (démon lancé), **soit** Python 3.10 ou plus récent avec le module `venv`
 - Une connexion internet : données GDELT, fond de carte, bibliothèque Leaflet
 - Aucune dépendance Python à installer (`requirements.txt` ne contient aucune bibliothèque externe)
-- Optionnel : identifiants ACLED et/ou UCDP dans l'environnement, pour le statut « confirmé » ([reprise/STATUTS.md](reprise/STATUTS.md))
+- Optionnel : identifiants ACLED et/ou UCDP dans l'environnement, pour le statut « confirmé » ([reprise/pipeline/STATUTS.md](reprise/pipeline/STATUTS.md))
 
 ## Lancer l'application
 
@@ -74,7 +74,11 @@ projet/
 ├── maj.sh                        lance python/mise_a_jour.py (boucle de 15 min ou UNE_FOIS=1)
 ├── site/                         l'interface HTML : index.html, carte.js, style.css
 ├── deploiement/                  nginx.conf, carte-maj.service, carte-maj.timer, DEPLOIEMENT.md
-├── reprise/                      comptes rendus des corrections, fragilités, journal des décisions
+├── reprise/                      comptes rendus de ce qui a été fait, rangés par thème (voir reprise/DOCUMENTATION.md)
+│   ├── pipeline/                 pays, relocalisation, filtres, zones, score, statuts, foyers
+│   ├── qualite/                  fragilités, validation, tests, données
+│   ├── deploiement/              interface et mise en ligne
+│   └── projet/                   journal des décisions, état d'origine, plan GKG
 ├── requirements.txt, .python-version, .github/workflows/tests.yml
 │
 ├── python/                       code Python (bibliothèque standard uniquement)
@@ -165,7 +169,7 @@ Ordre de lecture conseillé : README → SKILL → info_var → analyse_gdelt.
 | `site/index.html`, `site/carte.js`, `site/style.css` | Carte Leaflet : relit `conflits.json` chaque minute ; aucune donnée insérée comme HTML |
 | `deploiement/` | Exemples nginx et systemd pour un serveur public |
 
-`carte.html` et `creer_carte.sh` ont été supprimés le 06/11/2026 (voir [reprise/CARTE.md](reprise/CARTE.md)).
+`carte.html` et `creer_carte.sh` ont été supprimés le 06/11/2026 (voir [reprise/deploiement/CARTE.md](reprise/deploiement/CARTE.md)).
 
 ### Code d'analyse et de nettoyage (`python/`, `scripts/`)
 
@@ -188,7 +192,7 @@ Les scripts d'analyse importent `gdelt_schema.py` et `regles.py` : il suffit de 
 | Fichier | Contenu |
 |---|---|
 | `calibrage/echantillon_100_annote.csv` | 100 événements tirés au hasard, avec le classement manuel (`Opinion` : y/n), le classement corrigé (`opinion_revisee`) et le classement selon les critères stricts (`opinion_criteres`, Claude) |
-| `calibrage/echantillon_validation.csv`, `echantillon_validation2.csv`, `_cles.csv`, `CRITERES.md` | 2e et 3e échantillons de 150 événements (autre moment puis autre semaine, stratifiés par score), annotés par Claude seul, ses clés et les critères d'étiquetage ([reprise/VALIDATION.md](reprise/VALIDATION.md)) |
+| `calibrage/echantillon_validation.csv`, `echantillon_validation2.csv`, `_cles.csv`, `CRITERES.md` | 2e et 3e échantillons de 150 événements (autre moment puis autre semaine, stratifiés par score), annotés par Claude seul, ses clés et les critères d'étiquetage ([reprise/qualite/VALIDATION.md](reprise/qualite/VALIDATION.md)) |
 
 ### Données générées (ignorées par git)
 
@@ -216,7 +220,7 @@ python3 python/evaluer_calibrage.py calibrage/echantillon_100_annote.csv data/ca
 python3 python/construire_ref_pays.py data/analyse/recent ref/pays.csv     # seulement pour reconstruire la table des pays
 python3 python/synthese.py data/analyse/recent data/synthese/foyers.csv   # ajouter --llm si Ollama est installé
 python3 python/manifeste.py verifier data/analyse/recent ref/manifestes/recent_20261027_20261105.csv
-python3 python/recalibrer.py reglage                                       # recalibrage (reprise/SCORE.md)
+python3 python/recalibrer.py reglage                                       # recalibrage (reprise/pipeline/SCORE.md)
 python3 -m unittest discover -s tests                                      # 104 tests
 ```
 

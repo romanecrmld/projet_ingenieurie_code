@@ -1,4 +1,4 @@
-"""Tests de la synthèse en foyers (python/synthese.py, fragilité 6 de reprise/FRAGILITES.md). Le modèle est simulé."""
+"""Tests de la synthèse en foyers (python/synthese.py, fragilité 6 de reprise/qualite/FRAGILITES.md). Le modèle est simulé."""
 import sys
 import unittest
 from pathlib import Path

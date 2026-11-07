@@ -1,4 +1,4 @@
-"""Incertitude des mesures de calibrage (point 4.1 de reprise/FRAGILITES.md).
+"""Incertitude des mesures de calibrage (point 4.1 de reprise/qualite/FRAGILITES.md).
 
 Sans dépendance : intervalle de Wilson (proportion simple) et rééchantillonnage par article pondéré par strate.
 """

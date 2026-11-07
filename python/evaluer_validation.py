@@ -1,4 +1,4 @@
-"""Évalue le score sur l'échantillon de validation annoté à l'aveugle (points 4.1 et 4.2 de reprise/FRAGILITES.md).
+"""Évalue le score sur l'échantillon de validation annoté à l'aveugle (points 4.1 et 4.2 de reprise/qualite/FRAGILITES.md).
 
 Utilisation :
   python3 python/evaluer_validation.py ANNOTES.csv CLES.csv DOSSIER_ZIP [--colonne=annotateur1]

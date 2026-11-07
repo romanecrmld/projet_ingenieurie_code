@@ -1,6 +1,6 @@
 # Correction du filtre « criminalité locale » (fragilité 2.1)
 
-Branche `modification-safa`, travail du 5 novembre 2026. Il traite le point 2.1 de [FRAGILITES.md](FRAGILITES.md) : le filtre qui écarte la criminalité locale cherchait des **fragments** de mots dans l'adresse de l'article. Il retirait de vrais conflits (gangs armés en Haïti, enlèvements au Nigeria) et des articles sans rapport (`industrial`, `courtesy`).
+Branche `modification-safa`, travail du 5 novembre 2026. Il traite le point 2.1 de [FRAGILITES.md](../qualite/FRAGILITES.md) : le filtre qui écarte la criminalité locale cherchait des **fragments** de mots dans l'adresse de l'article. Il retirait de vrais conflits (gangs armés en Haïti, enlèvements au Nigeria) et des articles sans rapport (`industrial`, `courtesy`).
 
 Le point 2.2 (les mots de conflit qui annulent le filtre sont eux aussi des fragments : `coup` dans `couple`, `isis` dans `crisis`) a été corrigé le lendemain : voir la section 6.
 
@@ -23,11 +23,11 @@ Deux ajustements pour ne pas affaiblir le filtre : les terminaisons usuelles son
 
 Les mots `CRIME_AMBIGUS` désignent aussi des violences armées (gangs d'Haïti, cartels mexicains, enlèvements de groupes armés au Nigeria). Ils ne retirent rien si l'événement concerne un pays de `ZONES_VIOLENCE_ARMEE_CRIMINELLE` : Haïti, Mexique, Colombie, Équateur, Salvador, Honduras, Guatemala, Brésil, Venezuela, Nigeria, Niger, Mali, Burkina Faso, Cameroun, Somalie, RDC, Centrafrique, Libye (liste de codes FIPS écrite à la main). Le pays est celui du lieu de l'action, du lieu des acteurs, ou du pays des acteurs.
 
-Première version (piste 2) : la zone suffit. Elle gardait aussi « le gouverneur demande la peine de mort pour les ravisseurs » (n°8 du calibrage, non pertinent, score 54,4). **Version retenue (2b)** : dans la zone, il faut en plus un acteur armé ou un code de conflit. Interrupteurs : `CRIME_MOTS_ENTIERS`, `CRIME_ZONES_ARMEES`, `CRIME_AMBIGUS_EXIGE_CONFLIT` dans [python/regles.py](../python/regles.py).
+Première version (piste 2) : la zone suffit. Elle gardait aussi « le gouverneur demande la peine de mort pour les ravisseurs » (n°8 du calibrage, non pertinent, score 54,4). **Version retenue (2b)** : dans la zone, il faut en plus un acteur armé ou un code de conflit. Interrupteurs : `CRIME_MOTS_ENTIERS`, `CRIME_ZONES_ARMEES`, `CRIME_AMBIGUS_EXIGE_CONFLIT` dans [python/regles.py](../../python/regles.py).
 
 ### Piste 3 : trace
 
-`motif_ecartement(e)` renvoie le motif et le mot : `code_non_conflit`, `blog`, `crime`, `crime_ambigu` (ou `garde`). [python/export_filtre.py](../python/export_filtre.py) écrit les événements écartés avec une colonne `filtre_correct` à remplir (`y` : bien écarté, `n` : conflit retiré à tort) :
+`motif_ecartement(e)` renvoie le motif et le mot : `code_non_conflit`, `blog`, `crime`, `crime_ambigu` (ou `garde`). [python/export_filtre.py](../../python/export_filtre.py) écrit les événements écartés avec une colonne `filtre_correct` à remplir (`y` : bien écarté, `n` : conflit retiré à tort) :
 
 ```bash
 python3 python/export_filtre.py data/analyse/recent data/filtre/ecartes.csv [N] [--motif crime_ambigu]
@@ -37,7 +37,7 @@ Sur la fenêtre étudiée : 2 157 adresses distinctes écartées, dont 809 par u
 
 ### Piste 4 : tests
 
-[tests/test_filtre_crime.py](../tests/test_filtre_crime.py) contient 9 tests : 13 faits divers à retirer, 4 conflits à garder (Haïti, Nigeria, Matamoros, Plateau), 6 faux positifs de l'ancien filtre qui sont maintenant gardés (le test vérifie aussi que l'ancien filtre se trompait), le cas du gouverneur, le pays de l'acteur, la trace du motif, et **deux échecs attendus** pour le point 2.2 (`couple-charged-with-theft`, `man-arrested-after-crisis-talks`). Suite complète : **34 tests, tous passent, 2 échecs attendus**.
+[tests/test_filtre_crime.py](../../tests/test_filtre_crime.py) contient 9 tests : 13 faits divers à retirer, 4 conflits à garder (Haïti, Nigeria, Matamoros, Plateau), 6 faux positifs de l'ancien filtre qui sont maintenant gardés (le test vérifie aussi que l'ancien filtre se trompait), le cas du gouverneur, le pays de l'acteur, la trace du motif, et **deux échecs attendus** pour le point 2.2 (`couple-charged-with-theft`, `man-arrested-after-crisis-talks`). Suite complète : **34 tests, tous passent, 2 échecs attendus**.
 
 ## 2. Mesures
 

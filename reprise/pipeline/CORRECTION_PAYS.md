@@ -1,18 +1,18 @@
 # Correction de la table des pays (fragilité 1.1)
 
-Branche `modification-safa`, travail du 5 novembre 2026. Il traite le point 1.1 de [FRAGILITES.md](FRAGILITES.md) : la table `ref/pays.csv` associait mal des codes CAMEO à des pays, ce qui déplaçait des évènements au mauvais endroit lors de la relocalisation.
+Branche `modification-safa`, travail du 5 novembre 2026. Il traite le point 1.1 de [FRAGILITES.md](../qualite/FRAGILITES.md) : la table `ref/pays.csv` associait mal des codes CAMEO à des pays, ce qui déplaçait des évènements au mauvais endroit lors de la relocalisation.
 
 ## 1. Ce qui a été fait
 
 | # | Action prévue | Réalisé | Fichiers |
 |---|---|---|---|
-| 1 | Liste blanche des vrais pays d'après la table officielle | Oui, avec une adaptation (voir 2.1) | [python/construire_ref_pays.py](../python/construire_ref_pays.py), [ref/CAMEO.country.txt](../ref/CAMEO.country.txt) |
-| 2 | Corrections manuelles qui priment sur la statistique | Oui, 18 lignes | [ref/pays_corrections.csv](../ref/pays_corrections.csv) |
-| 3 | Statistique gardée comme contrôle, alertes pour les cas douteux | Oui, avec une règle différente de celle annoncée (voir 2.2) | [ref/pays_a_verifier.csv](../ref/pays_a_verifier.csv), [ref/FIPS.country.txt](../ref/FIPS.country.txt) |
-| 4 | Tests contre le retour des erreurs, et diagnostic de la relocalisation | Oui | [tests/test_ref_pays.py](../tests/test_ref_pays.py), [python/diagnostic_relocalisation.py](../python/diagnostic_relocalisation.py) |
+| 1 | Liste blanche des vrais pays d'après la table officielle | Oui, avec une adaptation (voir 2.1) | [python/construire_ref_pays.py](../../python/construire_ref_pays.py), [ref/CAMEO.country.txt](../../ref/CAMEO.country.txt) |
+| 2 | Corrections manuelles qui priment sur la statistique | Oui, 18 lignes | [ref/pays_corrections.csv](../../ref/pays_corrections.csv) |
+| 3 | Statistique gardée comme contrôle, alertes pour les cas douteux | Oui, avec une règle différente de celle annoncée (voir 2.2) | [ref/pays_a_verifier.csv](../../ref/pays_a_verifier.csv), [ref/FIPS.country.txt](../../ref/FIPS.country.txt) |
+| 4 | Tests contre le retour des erreurs, et diagnostic de la relocalisation | Oui | [tests/test_ref_pays.py](../../tests/test_ref_pays.py), [python/diagnostic_relocalisation.py](../../python/diagnostic_relocalisation.py) |
 | + | Palestine nommée « Palestine » et placée en Cisjordanie | Oui | `PSE`, `WSB`, `GZS` dans les corrections |
 
-Autres modifications : deux adresses ajoutées dans [python/gdelt_schema.py](../python/gdelt_schema.py) (`country`, `fips`), les nouveaux fichiers listés dans [README.md](../README.md).
+Autres modifications : deux adresses ajoutées dans [python/gdelt_schema.py](../../python/gdelt_schema.py) (`country`, `fips`), les nouveaux fichiers listés dans [README.md](../../README.md).
 
 ## 2. Comment la table est construite maintenant
 
@@ -78,7 +78,7 @@ Les alertes ont fait ressortir des défauts des tables elles-mêmes. Chacun est 
 
 ### 3.4 Correction d'une erreur de ma part
 
-Dans une première version de FRAGILITES.md, je citais `MUS` (« Musulmans ») et `ISL` (« Islamique ») parmi les codes qui ne sont pas des pays. C'était faux : dans le champ pays de l'acteur, `MUS` est Maurice et `ISL` l'Islande (table officielle). Ces deux lignes étaient correctes ; [FRAGILITES.md](FRAGILITES.md) est corrigé.
+Dans une première version de FRAGILITES.md, je citais `MUS` (« Musulmans ») et `ISL` (« Islamique ») parmi les codes qui ne sont pas des pays. C'était faux : dans le champ pays de l'acteur, `MUS` est Maurice et `ISL` l'Islande (table officielle). Ces deux lignes étaient correctes ; [FRAGILITES.md](../qualite/FRAGILITES.md) est corrigé.
 
 ## 4. Effet mesuré
 

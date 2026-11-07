@@ -2,7 +2,7 @@
 
 > **Mise à jour du 06/11/2026** : voir la section 7 (centres Wikidata, lexique, lieu alternatif, A2 élargi coupé, seconde chance mesurée sur une autre semaine). Les chiffres des sections 3 à 6 datent du 05/11 et décrivent l'état d'alors.
 
-Branche `modification-safa`, travail du 5 novembre 2026. Il traite le point 1.2 de [FRAGILITES.md](FRAGILITES.md) : la relocalisation déplaçait tout événement situé aux États-Unis dès qu'un acteur était étranger, même quand le fait avait vraiment eu lieu aux États-Unis, et un déplacement pouvait faire passer un article hors sujet au-dessus du seuil d'affichage.
+Branche `modification-safa`, travail du 5 novembre 2026. Il traite le point 1.2 de [FRAGILITES.md](../qualite/FRAGILITES.md) : la relocalisation déplaçait tout événement situé aux États-Unis dès qu'un acteur était étranger, même quand le fait avait vraiment eu lieu aux États-Unis, et un déplacement pouvait faire passer un article hors sujet au-dessus du seuil d'affichage.
 
 Les points B (centres de pays arbitraires) et C (limite de 500 lieux dans `construire_ref_pays.py`) du plan proposé ne sont **pas** traités ici.
 
@@ -18,13 +18,13 @@ Fichiers :
 
 | Fichier | Rôle |
 |---|---|
-| [ref/mots_pays.csv](../ref/mots_pays.csv) | Lexique de mots par pays pour A1 (démonymes, capitales, théâtres) |
-| [python/regles.py](../python/regles.py) | Les trois options, interrupteurs `RELOC_EXIGE_CONFLIT`, `RELOC_EXIGE_PAYS_DANS_URL`, `RELOC_CONFLIT_ELARGI_PAYS` |
-| [python/mesure_relocalisation.py](../python/mesure_relocalisation.py) | Compare cinq variantes sur les données et sur le calibrage manuel |
-| [python/export_decisions_lieu.py](../python/export_decisions_lieu.py) | Export des décisions et des indices, à annoter |
-| [tests/test_relocalisation.py](../tests/test_relocalisation.py) | 10 tests sur des événements fabriqués |
-| [python/synthese.py](../python/synthese.py) | Nouvelle colonne `deplacement_refuse` dans `foyers.csv` |
-| [docs/info_var.md](../docs/info_var.md), [docs/synthese_conflits.md](../docs/synthese_conflits.md), [README.md](../README.md) | Documentation mise à jour |
+| [ref/mots_pays.csv](../../ref/mots_pays.csv) | Lexique de mots par pays pour A1 (démonymes, capitales, théâtres) |
+| [python/regles.py](../../python/regles.py) | Les trois options, interrupteurs `RELOC_EXIGE_CONFLIT`, `RELOC_EXIGE_PAYS_DANS_URL`, `RELOC_CONFLIT_ELARGI_PAYS` |
+| [python/mesure_relocalisation.py](../../python/mesure_relocalisation.py) | Compare cinq variantes sur les données et sur le calibrage manuel |
+| [python/export_decisions_lieu.py](../../python/export_decisions_lieu.py) | Export des décisions et des indices, à annoter |
+| [tests/test_relocalisation.py](../../tests/test_relocalisation.py) | 10 tests sur des événements fabriqués |
+| [python/synthese.py](../../python/synthese.py) | Nouvelle colonne `deplacement_refuse` dans `foyers.csv` |
+| [docs/info_var.md](../../docs/info_var.md), [docs/synthese_conflits.md](../../docs/synthese_conflits.md), [README.md](../../README.md) | Documentation mise à jour |
 
 ## 2. Comment ça marche
 
@@ -188,7 +188,7 @@ L'objectif n'est plus seulement de décider oui ou non, mais de pouvoir **mesure
 | `lieu_mot_conflit_url` | `0`, `1` | L'adresse contient un mot de conflit |
 | `lieu_motif` | `deplace`, `deplace_seconde_chance`, `refus_pas_de_conflit`, `refus_url_sans_pays` | Décision |
 
-[python/export_decisions_lieu.py](../python/export_decisions_lieu.py) écrit une ligne par décision avec tous ces champs et une colonne vide `lieu_correct` (`y` / `n` / `?`) à remplir à la main. Sur la fenêtre étudiée : **439 décisions** (113 déplacements, 22 secondes chances, 149 refus « pas de conflit », 155 refus « adresse sans pays » ; 239 lieux au centre d'un pays, 200 au lieu de l'acteur).
+[python/export_decisions_lieu.py](../../python/export_decisions_lieu.py) écrit une ligne par décision avec tous ces champs et une colonne vide `lieu_correct` (`y` / `n` / `?`) à remplir à la main. Sur la fenêtre étudiée : **439 décisions** (113 déplacements, 22 secondes chances, 149 refus « pas de conflit », 155 refus « adresse sans pays » ; 239 lieux au centre d'un pays, 200 au lieu de l'acteur).
 
 La suite prévue, **non faite** : annoter un échantillon de ces lignes (par exemple 150 tirées au hasard avec `python3 python/export_decisions_lieu.py DOSSIER SORTIE.csv 150`), estimer pour chaque indice la part de lieux corrects, puis en tirer un score (régression logistique simple ou table de fiabilités) au lieu de poids écrits à la main. Il faut au moins quelques centaines de lignes annotées pour que le résultat ait un sens ; avec 22 secondes chances et 13 articles, on en est loin.
 
@@ -235,8 +235,8 @@ Pour retrouver l'ancien comportement : `RELOC_EXIGE_CONFLIT = False` et `RELOC_E
 
 ### 7.1 Centres de pays de référence (point B) et fin de la limite de 500 lieux (point C)
 
-- [python/centres_pays.py](../python/centres_pays.py) interroge l'**API SPARQL de Wikidata** (sans clé) : coordonnée (P625) de chaque pays par son code ISO alpha-3 (P298). Résultat versionné dans `ref/centres_pays.csv` (257 pays) ; la carte n'appelle pas l'API.
-- [python/construire_ref_pays.py](../python/construire_ref_pays.py) prend ce centre pour chaque pays, sauf décision manuelle ; le centre tiré de GDELT ne sert plus qu'en repli. Nouvelle colonne `source_centre` dans `ref/pays.csv` : 177 `wikidata`, 18 `correction`, 0 `gdelt`. Correspondance `TMP` (CAMEO) → `TLS` (ISO) pour le Timor oriental.
+- [python/centres_pays.py](../../python/centres_pays.py) interroge l'**API SPARQL de Wikidata** (sans clé) : coordonnée (P625) de chaque pays par son code ISO alpha-3 (P298). Résultat versionné dans `ref/centres_pays.csv` (257 pays) ; la carte n'appelle pas l'API.
+- [python/construire_ref_pays.py](../../python/construire_ref_pays.py) prend ce centre pour chaque pays, sauf décision manuelle ; le centre tiré de GDELT ne sert plus qu'en repli. Nouvelle colonne `source_centre` dans `ref/pays.csv` : 177 `wikidata`, 18 `correction`, 0 `gdelt`. Correspondance `TMP` (CAMEO) → `TLS` (ISO) pour le Timor oriental.
 - La médiane des lieux n'est plus limitée aux 500 premiers par pays : elle ne dépend plus de l'ordre des fichiers.
 - Table reconstruite : **mêmes 195 pays, mêmes codes FIPS** ; seuls les centres changent. Écarts avec les anciens centres : moins de 250 km pour la plupart, 2 017 km pour Kiribati, 353 km pour la RDC (ancien `0, 25`, maintenant `-2,88 / 23,66`).
 

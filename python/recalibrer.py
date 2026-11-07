@@ -1,4 +1,4 @@
-"""Recalibrage du score (fragilités 3.2, 3.4 et 4.1 de reprise/FRAGILITES.md).
+"""Recalibrage du score (fragilités 3.2, 3.4 et 4.1 de reprise/qualite/FRAGILITES.md).
 
   python3 python/recalibrer.py reglage   # compare les variantes sur l'échantillon de RÉGLAGE (27/10 - 05/11)
   python3 python/recalibrer.py final     # mesure UNE FOIS la variante retenue sur l'échantillon de TEST (13 - 19/10)

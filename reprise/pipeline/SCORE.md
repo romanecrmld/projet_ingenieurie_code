@@ -4,7 +4,7 @@ Branche `modification-safa`, travail du 6 novembre 2026, demandé par l'utilisat
 
 ## 1. Point de départ
 
-Les deux échantillons de validation ([VALIDATION.md](VALIDATION.md)), annotés par Claude avec les critères stricts de [calibrage/CRITERES.md](../calibrage/CRITERES.md), donnaient au seuil 50 une précision pondérée de **20 % et 22 %**. Le score gardait surtout des commentaires, de la diplomatie et de la politique américaine.
+Les deux échantillons de validation ([VALIDATION.md](../qualite/VALIDATION.md)), annotés par Claude avec les critères stricts de [calibrage/CRITERES.md](../../calibrage/CRITERES.md), donnaient au seuil 50 une précision pondérée de **20 % et 22 %**. Le score gardait surtout des commentaires, de la diplomatie et de la politique américaine.
 
 ## 2. Protocole (fixé avant de regarder les résultats)
 
@@ -12,7 +12,7 @@ Les deux échantillons de validation ([VALIDATION.md](VALIDATION.md)), annotés 
 - **Test** : échantillon du 13 au 19/10 (`calibrage/echantillon_validation2.csv`, 131 annotés, 14 pertinents), **mesuré une seule fois**, résultat publié tel quel.
 - **Critère** : F1 pondérée (précision et rappel pondérés par le poids de strate), au meilleur seuil de chaque variante (30 à 80 par pas de 5). À 0,02 près, la variante la plus simple l'emporte.
 - **Variantes** : chacune répond à une fragilité écrite avant : importance constante (3.2), catégorie « deux pays » trop forte (3.4), poids jamais optimisés (3.2).
-- Script : [python/recalibrer.py](../python/recalibrer.py) (`reglage`, puis `final VARIANTE SEUIL`).
+- Script : [python/recalibrer.py](../../python/recalibrer.py) (`reglage`, puis `final VARIANTE SEUIL`).
 
 ## 3. Résultats sur l'échantillon de réglage
 
@@ -35,7 +35,7 @@ Retirer l'importance constante (5 points pour tous) revient à décaler le seuil
 | D'avant | 50 | 22 % | 66 % |
 | **Retenues** (« pays » 0,4) | **60** | **45 % [24-67]** | **59 % [32-90]** |
 
-**Appliqué dans [python/regles.py](../python/regles.py)** : `SCORE_ACTEURS["pays"] = 0.4`, `SEUIL_AFFICHAGE = 60`, `SEUIL_CANDIDAT = 50` (la bande « à vérifier » garde 10 points de large).
+**Appliqué dans [python/regles.py](../../python/regles.py)** : `SCORE_ACTEURS["pays"] = 0.4`, `SEUIL_AFFICHAGE = 60`, `SEUIL_CANDIDAT = 50` (la bande « à vérifier » garde 10 points de large).
 
 ## 5. Le premier échantillon ne confirme pas
 

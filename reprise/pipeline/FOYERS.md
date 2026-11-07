@@ -1,6 +1,6 @@
 # Foyers de conflit (fragilité 6)
 
-Branche `modification-safa`, travail du 6 novembre 2026. Il traite la section 6 de [FRAGILITES.md](FRAGILITES.md) ([python/synthese.py](../python/synthese.py)).
+Branche `modification-safa`, travail du 6 novembre 2026. Il traite la section 6 de [FRAGILITES.md](../qualite/FRAGILITES.md) ([python/synthese.py](../../python/synthese.py)).
 
 ## 1. Ce qui a été corrigé
 
@@ -12,11 +12,11 @@ Branche `modification-safa`, travail du 6 novembre 2026. Il traite la section 6 
 | Résumé LLM : au premier échec, tout s'arrête | Abandon seulement après 2 échecs **consécutifs** (`LLM_ECHECS_MAX`) |
 | Pas de limite de temps globale | `LLM_DUREE_MAX` (600 s par défaut, variable d'environnement) |
 | « Pas de conflit armé identifié » enregistré sans effet | Colonne `llm_pas_de_conflit`, pour masquer le foyer |
-| `synthese.py` importait `lire` d'un autre script | Bibliothèques [python/lecture.py](../python/lecture.py) et [python/titres.py](../python/titres.py) |
+| `synthese.py` importait `lire` d'un autre script | Bibliothèques [python/lecture.py](../../python/lecture.py) et [python/titres.py](../../python/titres.py) |
 | Aucun indicateur de solidité | Colonnes `articles_combat`, `part_combat`, `articles_corrobores` (statut de [STATUTS.md](STATUTS.md)) |
-| `titre_url` non testée | 3 tests ([tests/test_regles.py](../tests/test_regles.py)) |
+| `titre_url` non testée | 3 tests ([tests/test_regles.py](../../tests/test_regles.py)) |
 
-Tests : [tests/test_synthese.py](../tests/test_synthese.py) (5 tests, modèle simulé).
+Tests : [tests/test_synthese.py](../../tests/test_synthese.py) (5 tests, modèle simulé).
 
 ## 2. Une règle essayée et **non retenue**
 

@@ -1,10 +1,10 @@
 # Statuts de validation et croisement ACLED / UCDP (fragilités 3.3 et 8)
 
-Branche `modification-safa`, travail du 6 novembre 2026. Il traite le point 3.3 de [FRAGILITES.md](FRAGILITES.md) (les statuts ne voulaient pas dire ce qu'ils disaient) et prépare le point 8 (conflits mal couverts par GDELT).
+Branche `modification-safa`, travail du 6 novembre 2026. Il traite le point 3.3 de [FRAGILITES.md](../qualite/FRAGILITES.md) (les statuts ne voulaient pas dire ce qu'ils disaient) et prépare le point 8 (conflits mal couverts par GDELT).
 
 ## 1. Le problème
 
-`regles.statut()` renvoyait `corrobore` dès que le **score** atteignait 50. Le cahier des charges ([docs/SKILL.md](../docs/SKILL.md)) définit pourtant :
+`regles.statut()` renvoyait `corrobore` dès que le **score** atteignait 50. Le cahier des charges ([docs/SKILL.md](../../docs/SKILL.md)) définit pourtant :
 
 | Statut | Définition du cahier des charges |
 |---|---|
@@ -19,8 +19,8 @@ Un évènement à une seule source pouvait donc être « corroboré », et `conf
 
 | Information | Valeurs | Calcul | Fichier |
 |---|---|---|---|
-| Pertinence (le score) | `pertinent` (≥ 60), `a_verifier` (50 à 60), `rejete` | `regles.pertinence(score)` | [python/regles.py](../python/regles.py) |
-| Validation | `confirme`, `corrobore`, `non_verifie` | `validation.statuts(evenements, references)` | [python/validation.py](../python/validation.py) |
+| Pertinence (le score) | `pertinent` (≥ 60), `a_verifier` (50 à 60), `rejete` | `regles.pertinence(score)` | [python/regles.py](../../python/regles.py) |
+| Validation | `confirme`, `corrobore`, `non_verifie` | `validation.statuts(evenements, references)` | [python/validation.py](../../python/validation.py) |
 
 `statut()` est renommée `pertinence()`. Les anciens noms de seuils (`SEUIL_CORROBORE`, `SEUIL_NON_VERIFIE`) restent comme alias pour les scripts de mesure, avec un commentaire qui précise qu'ils ne désignent **pas** des statuts. Les seuils ont été recalibrés le même jour (50 → 60, voir [SCORE.md](SCORE.md)).
 
@@ -31,7 +31,7 @@ Un évènement à une seule source pouvait donc être « corroboré », et `conf
 
 Un premier essai par **région entière** rendait 75 % des évènements « corroborés » : dans une région en guerre, trois journaux parlent toujours de quelque chose en 48 h. Avec la clé par lieu précis : **29 %** des évènements nettoyés (2 877 sur 9 896, fenêtre du 27/10 au 05/11).
 
-**`confirme` : ACLED ou UCDP, par leurs API seulement** (choix de l'utilisatrice). [python/references.py](../python/references.py) :
+**`confirme` : ACLED ou UCDP, par leurs API seulement** (choix de l'utilisatrice). [python/references.py](../../python/references.py) :
 - **UCDP** : API GED (`ucdpapi.pcr.uu.se`), jeu « candidate » mensuel ; jeton dans l'en-tête `x-ucdp-access-token`.
 - **ACLED** : jeton OAuth (`acleddata.com/oauth/token`) obtenu avec le compte, puis lecture paginée de `api/acled/read`.
 - Identifiants **lus dans l'environnement** (`UCDP_TOKEN`, `UCDP_VERSION`, `ACLED_EMAIL`, `ACLED_PASSWORD`), jamais écrits dans le code. Le fichier `.env` est ignoré par git.
@@ -54,7 +54,7 @@ Un tiers des évènements affichés (533 sur 1 731) sont corroborés. Le cahier 
 
 ## 4. Limites
 
-- **Accès par démarche personnelle** (vérifié le 06/11/2026, voir [FRAGILITES.md](FRAGILITES.md), 10.12) : UCDP demande un jeton par e-mail, ACLED une inscription. UCDP publie aussi un CSV téléchargeable sans jeton, mais avec un mois de retard : il ne confirmerait pas les évènements récents. Source par fichier non codée.
+- **Accès par démarche personnelle** (vérifié le 06/11/2026, voir [FRAGILITES.md](../qualite/FRAGILITES.md), 10.12) : UCDP demande un jeton par e-mail, ACLED une inscription. UCDP publie aussi un CSV téléchargeable sans jeton, mais avec un mois de retard : il ne confirmerait pas les évènements récents. Source par fichier non codée.
 - **Pas encore de jeton** : le 06/11/2026, UCDP répond « API token required » et ACLED « authentication required ». Les deux clients sont testés avec des réponses simulées (8 tests), **jamais contre les vraies API**. Les noms de champs suivent les documentations publiques, à vérifier au premier appel réel.
 - **`UCDP_VERSION`** : le numéro de version du jeu « candidate » change chaque mois ; il faut le relever sur le site de l'UCDP.
 - **Sources pas vraiment indépendantes** : une dépêche AP ou Reuters reprise par trois journaux compte pour trois sources. Rien ne le détecte.

@@ -8,14 +8,14 @@ Branche `modification-safa`, travail du 6 novembre 2026. Il traite les points 4.
 
 | Problème | Correction | Fichier |
 |---|---|---|
-| 4.1 : 19 pertinents, résultats sans incertitude affichée | Intervalles de confiance à 95 % (Wilson) dans l'évaluation du premier échantillon | [python/statistiques.py](../python/statistiques.py), [python/evaluer_calibrage.py](../python/evaluer_calibrage.py) |
-| 4.1 : règles et seuil décidés sur les mêmes 100 événements | **Deuxième échantillon** de 150 événements, d'un autre moment (jours 02 et 03/11 exclus, événements du premier exclus), règles gelées (empreinte de `regles.py` notée) | [python/echantillon_validation.py](../python/echantillon_validation.py), [calibrage/echantillon_validation.csv](../calibrage/echantillon_validation.csv) |
+| 4.1 : 19 pertinents, résultats sans incertitude affichée | Intervalles de confiance à 95 % (Wilson) dans l'évaluation du premier échantillon | [python/statistiques.py](../../python/statistiques.py), [python/evaluer_calibrage.py](../../python/evaluer_calibrage.py) |
+| 4.1 : règles et seuil décidés sur les mêmes 100 événements | **Deuxième échantillon** de 150 événements, d'un autre moment (jours 02 et 03/11 exclus, événements du premier exclus), règles gelées (empreinte de `regles.py` notée) | [python/echantillon_validation.py](../../python/echantillon_validation.py), [calibrage/echantillon_validation.csv](../../calibrage/echantillon_validation.csv) |
 | 4.1 : 19 % de pertinents seulement | **Tirage stratifié par score** (écarté par un filtre 25, score < 30 : 30, 30 à 50 : 40, ≥ 50 : 55), avec poids pour retrouver les vraies proportions | idem |
-| 4.1 : un événement par article | Tirage **par événement** (la carte affiche des événements) ; l'incertitude est calculée en rééchantillonnant les **articles** pour ne pas la sous-estimer | [python/evaluer_validation.py](../python/evaluer_validation.py) |
-| 4.2 : pas de critère écrit | [calibrage/CRITERES.md](../calibrage/CRITERES.md) (règle explicite pour les analyses et commentaires, cas limites, procédure) | |
+| 4.1 : un événement par article | Tirage **par événement** (la carte affiche des événements) ; l'incertitude est calculée en rééchantillonnant les **articles** pour ne pas la sous-estimer | [python/evaluer_validation.py](../../python/evaluer_validation.py) |
+| 4.2 : pas de critère écrit | [calibrage/CRITERES.md](../../calibrage/CRITERES.md) (règle explicite pour les analyses et commentaires, cas limites, procédure) | |
 | 4.2 : un seul annotateur | Deux colonnes `annotateur1` / `annotateur2`, accord brut et kappa de Cohen, liste des désaccords | `evaluer_validation.py` |
 | 4.2 : étiquette ajustée au score | Fichier à annoter **sans score, strate ni poids** ; ceux-ci sont dans `echantillon_validation_cles.csv` | |
-| Outils | 6 tests (Wilson, pondération, rééchantillonnage par article, kappa) : [tests/test_statistiques.py](../tests/test_statistiques.py). Suite : 45 tests, 2 échecs attendus (point 2.2) | |
+| Outils | 6 tests (Wilson, pondération, rééchantillonnage par article, kappa) : [tests/test_statistiques.py](../../tests/test_statistiques.py). Suite : 45 tests, 2 échecs attendus (point 2.2) | |
 
 ## 2. L'incertitude du premier échantillon, maintenant visible
 
@@ -27,7 +27,7 @@ Branche `modification-safa`, travail du 6 novembre 2026. Il traite les points 4.
 | **50** | 25 | 13 | **52 % [33-70]** | **68 % [46-85]** |
 | 60 | 13 | 9 | 69 % [42-87] | 47 % [27-68] |
 
-Le seuil de 50 donne une précision comprise entre un tiers et 70 %, un rappel entre 46 et 85 %. Les écarts entre variantes mesurés jusqu'ici (2 à 6 points) sont **bien en dessous de cette incertitude** : aucune de ces corrections ne peut être jugée meilleure ou pire sur ce seul échantillon. Les documents [RELOCALISATION.md](RELOCALISATION.md), [FILTRE_CRIME.md](FILTRE_CRIME.md) et [FENETRE_ZONE.md](FENETRE_ZONE.md) donnent des chiffres sans intervalle : à lire avec ce constat.
+Le seuil de 50 donne une précision comprise entre un tiers et 70 %, un rappel entre 46 et 85 %. Les écarts entre variantes mesurés jusqu'ici (2 à 6 points) sont **bien en dessous de cette incertitude** : aucune de ces corrections ne peut être jugée meilleure ou pire sur ce seul échantillon. Les documents [RELOCALISATION.md](../pipeline/RELOCALISATION.md), [FILTRE_CRIME.md](../pipeline/FILTRE_CRIME.md) et [FENETRE_ZONE.md](../pipeline/FENETRE_ZONE.md) donnent des chiffres sans intervalle : à lire avec ce constat.
 
 ## 3. Le deuxième échantillon
 
@@ -63,7 +63,7 @@ Pour savoir si l'écart vient des critères ou du score, il faudrait réétiquet
 
 ### Troisième échantillon, d'une autre semaine (étape 5, 06/11/2026)
 
-Le deuxième échantillon vient du même corpus que celui où les corrections ont été relues. Pour une mesure plus neuve, un **troisième échantillon** a été tiré sur une période **sans recouvrement** : 13 au 19/10/2026 (168 fichiers horaires, nouveau mode `periode` de [scripts/telecharger_echantillon.sh](../scripts/telecharger_echantillon.sh)). Même méthode, même graine, mêmes effectifs par strate, règles inchangées (empreinte `428539e2a5`).
+Le deuxième échantillon vient du même corpus que celui où les corrections ont été relues. Pour une mesure plus neuve, un **troisième échantillon** a été tiré sur une période **sans recouvrement** : 13 au 19/10/2026 (168 fichiers horaires, nouveau mode `periode` de [scripts/telecharger_echantillon.sh](../../scripts/telecharger_echantillon.sh)). Même méthode, même graine, mêmes effectifs par strate, règles inchangées (empreinte `428539e2a5`).
 
 ```bash
 bash scripts/telecharger_echantillon.sh periode 20261013 20261019 validation2
@@ -93,7 +93,7 @@ Les deux mesures sont **cohérentes** : une précision autour de 20 % et un rapp
 ### Premier échantillon réétiqueté et recalibrage (06/11/2026)
 
 - Colonne `opinion_criteres` ajoutée au premier échantillon (Claude, critères stricts ; `Opinion` et `opinion_revisee` intactes) : **9 pertinents**, 2 « ? » ; 8 anciens « y » deviennent « n » (analyses, déclarations, essais de missiles : n°11, 14, 25, 36, 37, 68, 73, 77). `evaluer_calibrage.py` l'évalue aussi.
-- Le score a été recalibré avec ces échantillons : réglage sur le deuxième, mesure unique sur le troisième (précision 22 % → 45 %). Voir [SCORE.md](SCORE.md).
+- Le score a été recalibré avec ces échantillons : réglage sur le deuxième, mesure unique sur le troisième (précision 22 % → 45 %). Voir [SCORE.md](../pipeline/SCORE.md).
 
 ## 4. Limites
 

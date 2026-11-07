@@ -1,6 +1,6 @@
 # Critères d'étiquetage (à lire avant d'annoter)
 
-Proposition du 6 novembre 2026, à valider par les annotateurs **avant** d'ouvrir l'échantillon. Elle répond au point 4.2 de [FRAGILITES.md](../reprise/FRAGILITES.md) : le premier échantillon a été classé sans critère écrit, et des articles du même genre ont reçu des étiquettes différentes (n°86 « n », n°14, 36 et 37 « y », tous des textes sur la guerre des États-Unis contre l'Iran).
+Proposition du 6 novembre 2026, à valider par les annotateurs **avant** d'ouvrir l'échantillon. Elle répond au point 4.2 de [FRAGILITES.md](../reprise/qualite/FRAGILITES.md) : le premier échantillon a été classé sans critère écrit, et des articles du même genre ont reçu des étiquettes différentes (n°86 « n », n°14, 36 et 37 « y », tous des textes sur la guerre des États-Unis contre l'Iran).
 
 **Une fois validés, ces critères ne changent plus pendant l'annotation.** Un cas non prévu se note « ? » (colonne `commentaire`) et se tranche à la fin, pour tous les cas du même genre à la fois.
 
