@@ -98,15 +98,18 @@ Ce document couvre les critères, les prérequis et la **phase 1** de la consign
 
 1. ~~Corriger les fins de ligne~~ **fait**. ~~Commiter~~ **fait** avec ce document.
 2. Coller le texte « à quoi ça sert / problème résolu » en tête du `README.md` (étape 3), ranger l'ancien contenu.
-3. Ranger le dépôt selon votre décision (section 6).
-4. Pousser sur GitHub (après accord sur les droits).
+3. Ranger le dépôt (reporté, voir section 6).
+4. Pousser sur GitHub (pas encore : décision du 7 novembre).
 5. Lever le doute sur les « appels API » (étape 4).
 6. Vérifier le `Dockerfile` pour de vrai : sur une machine avec Docker (`./deploy.sh docker --smoke`), ou par l'intégration continue une fois le dépôt poussé. Idem pour Linux.
 
-## 6. Décisions à confirmer
+## 6. Décisions
 
-1. **Streamlit** : la consigne parle d'« une application Streamlit ». Vous avez décidé de livrer du HTML. Je vous conseille de **confirmer avec le professeur** que cela convient, puisque le critère noté est le déploiement et non le contenu.
-2. **GitHub** : le dépôt `origin` appartient à `romanecrmld`. Pousser les branches vers ce dépôt, ou utiliser un autre dépôt pour le rendu ?
-3. **Rangement** : garder `docs/`, `reprise/`, `calibrage/` à la racine, ou les regrouper dans un seul dossier (par exemple `analyse/`) ?
-4. **Appels API** : accepter l'option A, ou demander au professeur ?
+**Prises le 7 novembre 2026 :**
+1. **HTML ou Streamlit** : HTML, au choix de l'assistant, parce que c'est le plus simple et que c'est déjà fait et testé. Pas de confirmation demandée au professeur pour l'instant.
+2. **Poussée sur GitHub** : **pas encore**. Les branches `modification-safa` et `deploiement-html` restent locales.
+3. **Rangement des dossiers d'analyse** : reporté.
+
+**Encore ouvertes :**
+4. **Appels API** (étape 4) : voir l'explication dans le suivi de conversation ; recommandation : garder le téléchargement de GDELT et l'expliquer dans le README, éventuellement ajouter un petit vrai appel API.
 5. **Date limite** : la consigne dit « janvier 2025 » (sans doute 2027) ; le README du projet disait mi-décembre 2026.
