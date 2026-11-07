@@ -97,7 +97,35 @@ async function lireJson(nom) {
   return r.json();
 }
 
+function afficherPresse(p) {
+  const resume = document.getElementById('presse-resume');
+  const liste = document.getElementById('presse-articles');
+  liste.replaceChildren();
+  if (!p || !p.disponible) {
+    resume.textContent = 'Service de presse indisponible' + (p && p.raison ? ` (${p.raison}).` : '.');
+    return;
+  }
+  const sites = (p.domaines || []).slice(0, 3).map(d => `${d[0]} (${d[1]})`).join(', ');
+  resume.textContent = `${p.articles}${p.plafonne ? '+' : ''} articles sur des conflits armés` +
+    (sites ? ` · surtout ${sites}` : '') + (p.interroge_a ? ` · interrogé à ${new Date(p.interroge_a).toLocaleTimeString('fr-FR')}` : '');
+  for (const a of (p.recents || [])) {
+    const li = element('li');
+    const lien = lienSur(a.url);
+    if (lien) {
+      const l = element('a', a.titre || a.domaine);
+      l.href = lien;
+      l.target = '_blank';
+      l.rel = 'noopener noreferrer';
+      li.appendChild(l);
+    } else {
+      li.textContent = a.titre || a.domaine;
+    }
+    liste.appendChild(li);
+  }
+}
+
 async function charger() {
+  lireJson('presse.json').then(afficherPresse).catch(() => afficherPresse(null));
   try {
     donnees = await lireJson('conflits.json');
     absents = await lireJson('absents.json').catch(() => ({ evenements: [] }));

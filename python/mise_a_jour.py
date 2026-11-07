@@ -136,7 +136,7 @@ class Verrou:
         shutil.rmtree(self.chemin, ignore_errors=True)
 
 
-def mise_a_jour(dossier, sortie, heures, ouvrir=_ouvrir_http, maintenant=None, calculer=True, conserver=None):
+def mise_a_jour(dossier, sortie, heures, ouvrir=_ouvrir_http, maintenant=None, calculer=True, conserver=None, api=True):
     """Télécharge, nettoie le dossier, puis calcule les données. Renvoie un dict de compteurs.
 
     `conserver` : heures de fichiers gardées dans le dossier (défaut : `heures`). Une première mise à jour courte
@@ -169,6 +169,18 @@ def mise_a_jour(dossier, sortie, heures, ouvrir=_ouvrir_http, maintenant=None, c
             carte_donnees.main(dossier, sortie, heures)
         elif calculer:
             print("Aucun fichier disponible (réseau ?) : données précédentes conservées.", file=sys.stderr)
+        if calculer and api:
+            # Appel d'API (question à GDELT DOC) : un refus ou une panne n'empêche JAMAIS la mise à jour.
+            # `api` peut être une fonction (tests) qui reçoit le dossier de sortie et renvoie le dictionnaire de l'appel.
+            try:
+                if callable(api):
+                    presse = api(sortie)
+                else:
+                    import api_gdelt
+                    presse = api_gdelt.mettre_a_jour(sortie)
+                resultat["api"] = "ok" if presse["disponible"] else presse["raison"]
+            except Exception as e:                                       # filet de sécurité : l'API est un plus
+                resultat["api"] = f"erreur ({e})"
     return resultat
 
 
@@ -187,6 +199,8 @@ def main(argv=None):
         return 1
     print(f"Fichiers : {r['telecharge']} téléchargés, {r['present']} déjà présents, {r['absent']} absents, "
           f"{r['abandonne']} abandonnés, {r['supprime']} supprimés ({r['disponibles']} disponibles)")
+    if "api" in r:
+        print(f"API GDELT DOC : {r['api']}")
     return 0 if r["disponibles"] else 2
 
 

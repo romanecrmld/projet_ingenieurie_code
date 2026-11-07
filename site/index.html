@@ -36,6 +36,11 @@
       <label><input type="checkbox" name="pertinence" value="a_verifier"> à vérifier (50 à 60)</label>
     </fieldset>
     <label><input type="checkbox" id="absents"> conflits connus d'ACLED/UCDP absents de GDELT</label>
+    <section id="presse" aria-live="polite">
+      <h2>Dans la presse <small>(API GDELT, 24 h)</small></h2>
+      <p id="presse-resume">Chargement…</p>
+      <ul id="presse-articles"></ul>
+    </section>
     <p class="limites">Codage automatique (GDELT), titres tirés des adresses, presse surtout anglophone :
       une absence sur la carte ne veut pas dire une absence de conflit.
       <a href="https://www.gdeltproject.org/" rel="noopener noreferrer" target="_blank">GDELT</a>.</p>

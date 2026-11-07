@@ -4,7 +4,7 @@
 
 Il sert :
   - les fichiers de `site/` (index.html, carte.js, style.css) ;
-  - `/conflits.json` et `/absents.json`, lus dans le dossier de données (écrit par python/mise_a_jour.py), ce qui garde
+  - `/conflits.json`, `/absents.json` et `/presse.json`, lus dans le dossier de données (écrit par python/mise_a_jour.py), ce qui garde
     `site/` en lecture seule et sans fichier généré ;
   - `/sante` : réponse JSON 200 tant que le serveur tourne, utilisée par les contrôles de santé (Docker, deploy.sh).
 
@@ -31,7 +31,7 @@ from pathlib import Path
 
 RACINE = Path(__file__).resolve().parent.parent
 EXTENSIONS = {".html", ".js", ".css", ".json", ".ico", ".svg", ".png", ".txt", ".map"}
-DONNEES_GENEREES = {"/conflits.json", "/absents.json"}
+DONNEES_GENEREES = {"/conflits.json", "/absents.json", "/presse.json"}
 CSP = ("default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self' https://unpkg.com; "
        "img-src 'self' data: https://server.arcgisonline.com https://unpkg.com; connect-src 'self'; "
        "base-uri 'none'; form-action 'none'; frame-ancestors 'none'")

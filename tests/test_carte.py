@@ -77,6 +77,19 @@ class TestSecuriteSite(unittest.TestCase):
         self.assertIsNone(re.search(r"<script(?![^>]*\bsrc=)[^>]*>", html))
         self.assertIn("Content-Security-Policy", html)
 
+    def test_panneau_de_presse_sans_html_injecte(self):
+        """Les titres de l'API viennent d'un tiers : textContent et liens http(s) seulement."""
+        js = (SITE / "carte.js").read_text(encoding="utf-8")
+        debut = js.index("function afficherPresse")
+        fin = js.index("async function charger")
+        bloc = js[debut:fin]
+        self.assertNotRegex(bloc, r"innerHTML|insertAdjacentHTML|document\.write")
+        self.assertIn("textContent", bloc)
+        self.assertIn("lienSur(a.url)", bloc)
+        self.assertIn("noopener noreferrer", bloc)
+        html = (SITE / "index.html").read_text(encoding="utf-8")
+        self.assertIn('id="presse"', html)
+
     def test_liens_externes_isoles(self):
         js = (SITE / "carte.js").read_text(encoding="utf-8")
         self.assertIn("noopener noreferrer", js)

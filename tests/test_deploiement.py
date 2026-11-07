@@ -89,9 +89,44 @@ class TestTelechargement(unittest.TestCase):
         sortie = self.dossier / "app"
         sortie.mkdir()
         (sortie / "conflits.json").write_text('{"evenements": []}', encoding="utf-8")
-        r = M.mise_a_jour(self.dossier, sortie, 1, ouvrir=panne, maintenant=NOW)
+        r = M.mise_a_jour(self.dossier, sortie, 1, ouvrir=panne, maintenant=NOW, api=False)
         self.assertEqual(r["disponibles"], 0)
         self.assertEqual(json.loads((sortie / "conflits.json").read_text(encoding="utf-8")), {"evenements": []})
+
+
+class TestApiDansLaMiseAJour(unittest.TestCase):
+    """L'appel d'API est un plus : son échec ne doit jamais empêcher la mise à jour (réponses simulées, aucun réseau)."""
+
+    def setUp(self):
+        self.dossier = Path(tempfile.mkdtemp())
+        # un fichier GDELT minimal pour que le calcul des données ait lieu
+        self.zip = zip_valide(b"")
+
+    def tearDown(self):
+        shutil.rmtree(self.dossier, ignore_errors=True)
+
+    def lancer(self, api):
+        return M.mise_a_jour(self.dossier / "donnees", self.dossier / "app", 1, ouvrir=lambda u: self.zip,
+                             maintenant=NOW, api=api)
+
+    def test_api_reussie(self):
+        r = self.lancer(lambda sortie: {"disponible": True, "articles": 12})
+        self.assertEqual(r["api"], "ok")
+
+    def test_api_refusee_n_arrete_pas_la_mise_a_jour(self):
+        r = self.lancer(lambda sortie: {"disponible": False, "raison": "limite de débit atteinte (code 429)"})
+        self.assertIn("429", r["api"])
+        self.assertEqual(r["disponibles"], 4)                                   # les fichiers sont bien là
+
+    def test_api_qui_plante_n_arrete_pas_la_mise_a_jour(self):
+        def plante(sortie):
+            raise RuntimeError("bug imprévu")
+        r = self.lancer(plante)
+        self.assertIn("bug imprévu", r["api"])
+        self.assertEqual(r["disponibles"], 4)
+
+    def test_api_desactivee(self):
+        self.assertNotIn("api", self.lancer(False))
 
 
 class TestVerrou(unittest.TestCase):
@@ -152,6 +187,7 @@ class TestServeurHtml(unittest.TestCase):
         (cls.site / "brouillon.tmp").write_text("x", encoding="utf-8")
         (cls.dossier / "hors_site.txt").write_text("ne doit jamais sortir", encoding="utf-8")
         (cls.donnees / "conflits.json").write_text('{"evenements": []}', encoding="utf-8")
+        (cls.donnees / "presse.json").write_text('{"disponible": true, "articles": 3}', encoding="utf-8")
         cls.serveur = S.creer_serveur(cls.site, cls.donnees, "127.0.0.1", 0)
         cls.port = cls.serveur.server_address[1]
         cls.fil = threading.Thread(target=cls.serveur.serve_forever, daemon=True)
@@ -182,6 +218,11 @@ class TestServeurHtml(unittest.TestCase):
         self.assertEqual((r.status, json.loads(corps)), (200, {"evenements": []}))
         self.assertEqual(r.getheader("Cache-Control"), "no-store")
         self.assertEqual(self.requete("/absents.json")[0].status, 404)          # pas encore généré : 404, pas d'erreur
+
+    def test_presse_json_servi_sans_cache(self):
+        r, corps = self.requete("/presse.json")
+        self.assertEqual((r.status, json.loads(corps)["articles"]), (200, 3))
+        self.assertEqual(r.getheader("Cache-Control"), "no-store")
 
     def test_sante(self):
         r, corps = self.requete("/sante")

@@ -42,7 +42,9 @@ Puis ouvrir <http://localhost:8080/>. `Ctrl+C` arrête tout.
 
 **Ce que fait `./deploy.sh local`** : cherche Python 3.10+, crée `.venv`, installe `requirements.txt` (seulement s'il a changé), télécharge les premières données (3 h, pour démarrer vite), lance la mise à jour complète (24 h) en arrière-plan toutes les 15 minutes, puis le serveur HTML, et attend qu'il réponde sur `/sante`.
 
-**Mise à jour des données** : `python/mise_a_jour.py` (lancé par `maj.sh`) télécharge les fichiers GDELT des 24 dernières heures (verrou, 3 essais au plus par fichier), applique les règles de `python/regles.py` et écrit `data/app/conflits.json`. Un passage seul : `UNE_FOIS=1 bash maj.sh`.
+**Mise à jour des données** : `python/mise_a_jour.py` (lancé par `maj.sh`) télécharge par requêtes HTTPS les fichiers GDELT des 24 dernières heures (verrou, 3 essais au plus par fichier), applique les règles de `python/regles.py` et écrit `data/app/conflits.json`. Un passage seul : `UNE_FOIS=1 bash maj.sh`.
+
+**Appel d'API** : à chaque mise à jour, `python/api_gdelt.py` pose une question à l'**API REST publique de GDELT** (articles des dernières 24 h portant le thème « conflit armé ») et écrit `data/app/presse.json`, affiché dans le panneau « Dans la presse » de la page. Une seule requête par passage (GDELT en tolère une toutes les 5 secondes) ; si le service refuse ou n'est pas joignable, la mise à jour continue et la page affiche que le service est indisponible. Désactivable avec `API_GDELT=0`.
 
 **La page** : chaque événement est un point, coloré selon son statut (confirmé, corroboré, non vérifié). Des cases à cocher filtrent par statut et par pertinence. Un clic affiche le titre, le lieu, la date, les acteurs, le score, le nombre de sources et un lien vers l'article. La page relit les données chaque minute.
 
@@ -80,6 +82,7 @@ projet/
 │   ├── centres_pays.py           centres de pays de référence (API Wikidata) -> ref/centres_pays.csv
 │   ├── serveur.py                serveur HTTP de l'interface (bibliothèque standard, en-têtes de sécurité, /sante)
 │   ├── mise_a_jour.py            téléchargement GDELT (verrou, essais limités) puis calcul des données
+│   ├── api_gdelt.py              appel de l'API REST de GDELT (panneau « Dans la presse »)
 │   ├── carte_donnees.py          données de la carte : data/app/conflits.json et absents.json
 │   ├── recalibrer.py             recalibrage du score (réglage puis test unique)
 │   ├── manifeste.py              manifeste SHA-256 d'un corpus, et vérification

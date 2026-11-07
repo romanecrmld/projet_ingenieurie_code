@@ -6,6 +6,11 @@ body { font: 13px/1.4 system-ui, sans-serif; }
 #panneau fieldset { border: 0; padding: 0; margin: 6px 0; }
 #panneau legend { font-weight: 600; padding: 0; }
 #panneau label { display: block; }
+#presse { border-top: 1px solid #ddd; margin-top: 8px; padding-top: 6px; }
+#presse h2 { font-size: 13px; margin: 0 0 4px; }
+#presse small { font-weight: normal; color: #555; }
+#presse-articles { margin: 4px 0 0; padding-left: 16px; font-size: 12px; }
+#presse-articles li { margin-bottom: 3px; }
 .limites { color: #555; font-size: 11px; margin: 6px 0 0; }
 .popup-titre { font-weight: 600; }
 .popup-meta { color: #555; }

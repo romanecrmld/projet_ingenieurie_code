@@ -69,8 +69,11 @@ Ce document couvre les critères, les prérequis et la **phase 1** de la consign
 - **Reste :** coller ce texte en tête du README, ranger l'ancien contenu du README dans `docs/`.
 
 ### Étape 4. Gérer les données via appels API
-- **État : partiel, avec un doute à lever.**
-  - Les données viennent de **requêtes HTTPS vers le serveur public de GDELT** (`python/mise_a_jour.py` : un fichier compressé toutes les 15 minutes, sans clé). Les centres de pays viennent de l'**API de Wikidata** (`python/centres_pays.py`, appelée ponctuellement, résultat versionné).
+- **État : un vrai appel d'API est codé et branché ; sa réponse réelle n'a jamais été observée.**
+  - **Nouveau (7 novembre) : `python/api_gdelt.py`** pose une question à l'**API REST publique de GDELT (DOC 2.0)** : les articles des dernières 24 h sur le thème « conflit armé » (`theme:ARMEDCONFLICT sourcelang:english`). La réponse en JSON donne le nombre d'articles, les principaux sites et pays, les derniers titres ; elle est affichée dans le panneau « Dans la presse » de la page. Une seule requête par mise à jour (GDELT en tolère une toutes les 5 secondes), le programme s'identifie, un refus ou une panne ne bloque rien (la page garde la dernière bonne réponse ou affiche « indisponible »).
+  - **Ce qui est vérifié :** 14 tests avec des réponses simulées (réponse normale, plafond de 250 articles, aucune correspondance, limite de débit en texte, erreurs réseau, réponses inattendues, liens `javascript:` neutralisés, un seul appel, 5 s entre deux appels, conservation de la dernière bonne réponse) ; le déploiement de bout en bout avec l'API en refus ; la page reçoit bien l'état « indisponible ».
+  - **Ce qui ne l'est PAS :** **l'API a répondu `429` (limite de débit) à toutes mes tentatives**, y compris la première de la journée avec une seule requête et le nom du projet dans l'en-tête, donc je n'ai **jamais vu une réponse réelle de succès**. Le format lu (`articles`, `title`, `seendate`, `domain`, `sourcecountry`, `url`) suit la documentation publique de l'API, pas une réponse observée. À vérifier au premier appel qui aboutit ; si le format diffère, seul `resumer()` est à corriger. Je n'ai volontairement pas cherché à contourner le refus.
+  - Les données de conflits viennent de **requêtes HTTPS vers le serveur public de GDELT** (`python/mise_a_jour.py` : un fichier compressé toutes les 15 minutes, sans clé). Les centres de pays viennent de l'**API de Wikidata** (`python/centres_pays.py`, appelée ponctuellement, résultat versionné).
   - Ce n'est **pas** une API REST au sens strict, ni Google Drive.
   - Les clients **UCDP et ACLED** (`python/references.py`) sont codés mais **jamais appelés pour de vrai** : les deux demandent un jeton obtenu par e-mail ou inscription.
 - **Options :**
@@ -78,11 +81,11 @@ Ce document couvre les critères, les prérequis et la **phase 1** de la consign
   | Option | Avantage | Inconvénient |
   |---|---|---|
   | A. Garder le téléchargement HTTPS de GDELT et le justifier dans le README | Déjà fait, testé, sans clé | Peut ne pas compter comme « appel API » |
-  | B. Ajouter l'API DOC de GDELT (sans clé) | Vraie API REST | Limite d'une requête toutes les 5 secondes ; erreur 429 reçue en l'essayant, donc non testée |
+  | B. Ajouter l'API DOC de GDELT (sans clé) | Vraie API REST | **Fait le 7 novembre** ; limite d'une requête toutes les 5 secondes, erreur 429 reçue à chaque essai : succès jamais observé |
   | C. UCDP ou ACLED | Vraie API, données de référence | Jeton à demander par e-mail, délai inconnu |
   | D. Google Drive (l'exemple de la consigne) | Correspond à l'exemple | Rien dans le projet n'en a besoin ; il faudrait déposer un fichier sur Drive et l'appeler, ce qui reste artificiel |
 
-- **Ma recommandation :** A, en le disant clairement dans le README, et demander au professeur si cela suffit.
+- **Ma recommandation :** garder A + B ensemble : le téléchargement de fichiers fait tourner l'application, l'API fournit l'appel REST demandé par la consigne, et le README le dit clairement.
 
 ## 4. Ce que le passage à l'HTML a changé et corrigé
 
@@ -100,7 +103,7 @@ Ce document couvre les critères, les prérequis et la **phase 1** de la consign
 2. Coller le texte « à quoi ça sert / problème résolu » en tête du `README.md` (étape 3), ranger l'ancien contenu.
 3. Ranger le dépôt (reporté, voir section 6).
 4. Pousser sur GitHub (pas encore : décision du 7 novembre).
-5. Lever le doute sur les « appels API » (étape 4).
+5. Vérifier l'appel d'API avec une réponse réelle (étape 4) : lancer `python3 python/api_gdelt.py` plus tard, ou depuis une autre connexion ; si le format diffère de la documentation, corriger `resumer()`.
 6. Vérifier le `Dockerfile` pour de vrai : sur une machine avec Docker (`./deploy.sh docker --smoke`), ou par l'intégration continue une fois le dépôt poussé. Idem pour Linux.
 
 ## 6. Décisions
@@ -111,5 +114,5 @@ Ce document couvre les critères, les prérequis et la **phase 1** de la consign
 3. **Rangement des dossiers d'analyse** : reporté.
 
 **Encore ouvertes :**
-4. **Appels API** (étape 4) : voir l'explication dans le suivi de conversation ; recommandation : garder le téléchargement de GDELT et l'expliquer dans le README, éventuellement ajouter un petit vrai appel API.
+4. **Appels API** (étape 4) : un vrai appel d'API REST (GDELT DOC) a été ajouté le 7 novembre, à la demande de l'utilisatrice. **Reste à vérifier avec une réponse réelle** quand le service cessera de répondre 429 depuis cette machine.
 5. **Date limite** : la consigne dit « janvier 2025 » (sans doute 2027) ; le README du projet disait mi-décembre 2026.
