@@ -30,9 +30,9 @@ Ce document couvre les critères, les prérequis et la **phase 1** de la consign
 ## 3. Phase 1 : les quatre étapes
 
 ### Étape 1. L'application existe
-- **État : fait.** L'interface est `site/` (page HTML, carte Leaflet, filtres par statut et pertinence), servie par `python/serveur.py` (bibliothèque standard, aucune dépendance).
+- **État : fait.** L'interface est `site/` : **deux pages HTML**, la carte (`index.html`, Leaflet) et un tableau de bord (`dashboard.html`, graphiques en HTML et SVG écrits à la main), avec un thème clair/sombre, servies par `python/serveur.py` (bibliothèque standard, aucune dépendance).
 - Le serveur est testé (13 tests) et a été vérifié en conditions réelles : page, script et données servis avec les bons en-têtes ; `python/serveur.py` et `../` renvoient 404 ; `/sante` répond ; arrêt propre.
-- **Limite honnête :** le JavaScript de la page n'a jamais été exécuté dans un navigateur (aucun outil pour cela ici). Il est vérifié seulement par des tests statiques.
+- **Vérifié dans un vrai navigateur (7 novembre) :** les deux pages ont été ouvertes dans Edge sans fenêtre et photographiées, en clair et en sombre : la page s'affiche, le JavaScript s'exécute, les données et la réponse de l'API apparaissent. Ce que je n'ai pas pu faire : tester le survol, le clavier et le clic (les captures sont immobiles). Les 25 tests de la page sont statiques (pas de HTML injecté, pas de style en ligne, identifiants cohérents, thème, palette).
 
 ### Étape 2. Structurer le code proprement sur GitHub
 - **État : presque.** La structure :
@@ -72,7 +72,7 @@ Ce document couvre les critères, les prérequis et la **phase 1** de la consign
 - **État : un vrai appel d'API est codé et branché ; sa réponse réelle n'a jamais été observée.**
   - **Nouveau (7 novembre) : `python/api_gdelt.py`** pose une question à l'**API REST publique de GDELT (DOC 2.0)** : les articles des dernières 24 h sur le thème « conflit armé » (`theme:ARMEDCONFLICT sourcelang:english`). La réponse en JSON donne le nombre d'articles, les principaux sites et pays, les derniers titres ; elle est affichée dans le panneau « Dans la presse » de la page. Une seule requête par mise à jour (GDELT en tolère une toutes les 5 secondes), le programme s'identifie, un refus ou une panne ne bloque rien (la page garde la dernière bonne réponse ou affiche « indisponible »).
   - **Ce qui est vérifié :** 14 tests avec des réponses simulées (réponse normale, plafond de 250 articles, aucune correspondance, limite de débit en texte, erreurs réseau, réponses inattendues, liens `javascript:` neutralisés, un seul appel, 5 s entre deux appels, conservation de la dernière bonne réponse) ; le déploiement de bout en bout avec l'API en refus ; la page reçoit bien l'état « indisponible ».
-  - **Ce qui ne l'est PAS :** **l'API a répondu `429` (limite de débit) à toutes mes tentatives**, y compris la première de la journée avec une seule requête et le nom du projet dans l'en-tête, donc je n'ai **jamais vu une réponse réelle de succès**. Le format lu (`articles`, `title`, `seendate`, `domain`, `sourcecountry`, `url`) suit la documentation publique de l'API, pas une réponse observée. À vérifier au premier appel qui aboutit ; si le format diffère, seul `resumer()` est à corriger. Je n'ai volontairement pas cherché à contourner le refus.
+  - **Réponse réelle observée (7 novembre, 08h31 UTC) :** après des refus `429` répétés, l'API a répondu avec succès à la mise à jour lancée par `./deploy.sh local` : **250 articles** (le plafond de l'API), avec les champs lus par le code (`url`, `title`, `seendate`, `domain`, `sourcecountry`). Le format de la documentation est donc **confirmé sur une vraie réponse**, et le panneau « Dans la presse » s'affiche avec de vraies données. Les refus `429` précédents venaient probablement d'une limitation temporaire de GDELT ; le repli (« service indisponible », dernière bonne réponse conservée) reste nécessaire. Je n'ai volontairement pas cherché à contourner les refus.
   - Les données de conflits viennent de **requêtes HTTPS vers le serveur public de GDELT** (`python/mise_a_jour.py` : un fichier compressé toutes les 15 minutes, sans clé). Les centres de pays viennent de l'**API de Wikidata** (`python/centres_pays.py`, appelée ponctuellement, résultat versionné).
   - Ce n'est **pas** une API REST au sens strict, ni Google Drive.
   - Les clients **UCDP et ACLED** (`python/references.py`) sont codés mais **jamais appelés pour de vrai** : les deux demandent un jeton obtenu par e-mail ou inscription.
@@ -103,7 +103,7 @@ Ce document couvre les critères, les prérequis et la **phase 1** de la consign
 2. Coller le texte « à quoi ça sert / problème résolu » en tête du `README.md` (étape 3), ranger l'ancien contenu.
 3. Ranger le dépôt (reporté, voir section 6).
 4. Pousser sur GitHub (pas encore : décision du 7 novembre).
-5. Vérifier l'appel d'API avec une réponse réelle (étape 4) : lancer `python3 python/api_gdelt.py` plus tard, ou depuis une autre connexion ; si le format diffère de la documentation, corriger `resumer()`.
+5. ~~Vérifier l'appel d'API avec une réponse réelle~~ **fait le 7 novembre** (250 articles reçus, format conforme).
 6. Vérifier le `Dockerfile` pour de vrai : sur une machine avec Docker (`./deploy.sh docker --smoke`), ou par l'intégration continue une fois le dépôt poussé. Idem pour Linux.
 
 ## 6. Décisions
@@ -114,5 +114,5 @@ Ce document couvre les critères, les prérequis et la **phase 1** de la consign
 3. **Rangement des dossiers d'analyse** : reporté.
 
 **Encore ouvertes :**
-4. **Appels API** (étape 4) : un vrai appel d'API REST (GDELT DOC) a été ajouté le 7 novembre, à la demande de l'utilisatrice. **Reste à vérifier avec une réponse réelle** quand le service cessera de répondre 429 depuis cette machine.
+4. **Appels API** (étape 4) : un vrai appel d'API REST (GDELT DOC) a été ajouté le 7 novembre, à la demande de l'utilisatrice. **Vérifié avec une réponse réelle le 7 novembre** (voir l'étape 4).
 5. **Date limite** : la consigne dit « janvier 2025 » (sans doute 2027) ; le README du projet disait mi-décembre 2026.

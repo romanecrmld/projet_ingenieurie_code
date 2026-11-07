@@ -61,38 +61,94 @@ class TestPreparation(unittest.TestCase):
 
 
 class TestSecuriteSite(unittest.TestCase):
-    def test_pas_de_html_venu_des_donnees(self):
-        js = (SITE / "carte.js").read_text(encoding="utf-8")
-        self.assertNotRegex(js, r"innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(")
-        self.assertIn("textContent", js)
-        self.assertIn("u.protocol === 'http:' || u.protocol === 'https:'", js)   # pas de lien javascript:
+    """Deux pages (carte et tableau de bord) : mêmes règles de sécurité, vérifiées statiquement."""
 
-    def test_leaflet_fige_avec_empreinte(self):
-        html = (SITE / "index.html").read_text(encoding="utf-8")
+    PAGES = ("index.html", "dashboard.html")
+    SCRIPTS = ("commun.js", "carte.js", "dashboard.js")
+
+    def lire(self, nom):
+        return (SITE / nom).read_text(encoding="utf-8")
+
+    def test_les_deux_pages_et_leurs_fichiers_existent(self):
+        for nom in self.PAGES + self.SCRIPTS + ("style.css",):
+            self.assertTrue((SITE / nom).exists(), nom)
+        for page in self.PAGES:                                              # chaque script ou feuille appelé existe
+            for chemin in re.findall(r'(?:src|href)="([^":]+\.(?:js|css))"', self.lire(page)):
+                self.assertTrue((SITE / chemin).exists(), f"{page} appelle {chemin}")
+
+    def test_navigation_entre_les_pages(self):
+        js = self.lire("commun.js")
+        self.assertIn("'index.html'", js)
+        self.assertIn("'dashboard.html'", js)
+        self.assertIn("C.entete('carte')", self.lire("carte.js"))
+        self.assertIn("C.entete('tableau')", self.lire("dashboard.js"))
+
+    def test_pas_de_html_venu_des_donnees(self):
+        for nom in self.SCRIPTS:
+            js = self.lire(nom)
+            with self.subTest(script=nom):
+                self.assertNotRegex(js, r"innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(|new Function")
+                self.assertNotRegex(js, r"setAttribute\(\s*['\"]style['\"]")     # la politique de sécurité interdit les styles en ligne
+        self.assertIn("textContent", self.lire("commun.js"))
+
+    def test_liens_seulement_http_et_isoles(self):
+        js = self.lire("commun.js")
+        self.assertIn("u.protocol === 'http:' || u.protocol === 'https:'", js)   # pas de lien javascript:
+        self.assertIn("noopener noreferrer", js)
+        for nom in ("carte.js", "dashboard.js"):                                  # les pages passent par C.lien, jamais par href direct
+            self.assertNotRegex(self.lire(nom), r"\.href\s*=")
+
+    def test_leaflet_fige_avec_empreinte_sur_la_carte_seulement(self):
+        html = self.lire("index.html")
         for f in ("leaflet.js", "leaflet.css"):
             self.assertRegex(html, rf'leaflet@1\.9\.4/dist/{f}"\s+integrity="sha256-')
+        self.assertNotIn("unpkg", self.lire("dashboard.html"))                    # le tableau de bord n'a aucune dépendance externe
 
-    def test_pas_de_script_en_ligne_et_csp(self):
-        html = (SITE / "index.html").read_text(encoding="utf-8")
-        self.assertIsNone(re.search(r"<script(?![^>]*\bsrc=)[^>]*>", html))
-        self.assertIn("Content-Security-Policy", html)
+    def test_pas_de_script_ni_style_en_ligne_et_csp(self):
+        for page in self.PAGES:
+            html = self.lire(page)
+            with self.subTest(page=page):
+                self.assertIsNone(re.search(r"<script(?![^>]*\bsrc=)[^>]*>", html))
+                self.assertIsNone(re.search(r"<style[\s>]", html))
+                self.assertIsNone(re.search(r"\sstyle=", html))                 # un attribut style serait bloqué par la politique
+                self.assertIsNone(re.search(r"\son[a-z]+=", html))              # pas de onclick= et assimilés
+                self.assertIn("Content-Security-Policy", html)
+                self.assertIn("default-src 'self'", html)
+
+    def test_chaque_identifiant_demande_par_le_code_existe(self):
+        """Une faute de frappe dans getElementById ferait échouer la page en silence : on la détecte ici."""
+        dynamiques = {"maj"}                                                      # créés par commun.js
+        for page, script in (("index.html", "carte.js"), ("dashboard.html", "dashboard.js")):
+            html, js = self.lire(page), self.lire(script)
+            for ident in set(re.findall(r"getElementById\('([^']+)'\)", js)) - dynamiques:
+                with self.subTest(page=page, identifiant=ident):
+                    self.assertIn(f'id="{ident}"', html)
+        self.assertIn('id="entete"', self.lire("index.html"))
+        self.assertIn('id="entete"', self.lire("dashboard.html"))
 
     def test_panneau_de_presse_sans_html_injecte(self):
         """Les titres de l'API viennent d'un tiers : textContent et liens http(s) seulement."""
-        js = (SITE / "carte.js").read_text(encoding="utf-8")
-        debut = js.index("function afficherPresse")
-        fin = js.index("async function charger")
-        bloc = js[debut:fin]
+        js = self.lire("commun.js")
+        debut = js.index("function presseCourte")
+        bloc = js[debut:js.index("window.Conflits", debut)]
         self.assertNotRegex(bloc, r"innerHTML|insertAdjacentHTML|document\.write")
         self.assertIn("textContent", bloc)
-        self.assertIn("lienSur(a.url)", bloc)
-        self.assertIn("noopener noreferrer", bloc)
-        html = (SITE / "index.html").read_text(encoding="utf-8")
-        self.assertIn('id="presse"', html)
+        self.assertIn("lien(a.titre", bloc)
+        self.assertIn('id="presse"', self.lire("dashboard.html").replace('id="g-presse"', 'id="presse"'))
+        self.assertIn('id="presse-resume"', self.lire("index.html"))
 
-    def test_liens_externes_isoles(self):
-        js = (SITE / "carte.js").read_text(encoding="utf-8")
-        self.assertIn("noopener noreferrer", js)
+    def test_theme_clair_sombre(self):
+        css = self.lire("style.css")
+        self.assertIn("prefers-color-scheme: dark", css)
+        self.assertIn(':root[data-theme="dark"]', css)
+        self.assertIn("themechange", self.lire("commun.js"))
+        self.assertIn("themechange", self.lire("carte.js"))                       # le fond de carte suit le thème
+
+    def test_palette_validee(self):
+        """Couleurs de la palette de référence (validées avec validate_palette.py en clair et en sombre)."""
+        css = self.lire("style.css")
+        for couleur in ("#2a78d6", "#eb6834", "#3987e5", "#d95926"):
+            self.assertIn(couleur, css)
 
 
 if __name__ == "__main__":

@@ -1,7 +1,7 @@
 """Tests du client de l'API GDELT DOC (python/api_gdelt.py). Aucun appel réseau : les réponses sont simulées.
 
-Attention : ces tests vérifient le comportement face à des réponses SIMULÉES, d'après la documentation de l'API. Ils ne
-prouvent pas que la vraie API renvoie exactement ce format (elle a répondu « 429 » lors des essais manuels).
+Ces tests vérifient le comportement face à des réponses SIMULÉES. Le format simulé a été confirmé le 7 novembre 2026 sur une
+vraie réponse de l'API (250 articles ; champs url, title, seendate, domain, sourcecountry) ; les refus « 429 » restent possibles.
 """
 import json
 import shutil

@@ -1,17 +1,280 @@
-html, body, #carte { height: 100%; margin: 0; }
-body { font: 13px/1.4 system-ui, sans-serif; }
-#panneau { position: absolute; top: 10px; right: 10px; z-index: 1000; max-width: 280px;
-           background: #fff; padding: 8px 12px; border-radius: 6px; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
-#panneau h1 { font-size: 15px; margin: 0 0 4px; }
-#panneau fieldset { border: 0; padding: 0; margin: 6px 0; }
-#panneau legend { font-weight: 600; padding: 0; }
-#panneau label { display: block; }
-#presse { border-top: 1px solid #ddd; margin-top: 8px; padding-top: 6px; }
-#presse h2 { font-size: 13px; margin: 0 0 4px; }
-#presse small { font-weight: normal; color: #555; }
-#presse-articles { margin: 4px 0 0; padding-left: 16px; font-size: 12px; }
-#presse-articles li { margin-bottom: 3px; }
-.limites { color: #555; font-size: 11px; margin: 6px 0 0; }
-.popup-titre { font-weight: 600; }
-.popup-meta { color: #555; }
-@media (max-width: 600px) { #panneau { left: 10px; right: 10px; max-width: none; } }
+/* Carte des conflits : feuille de style commune aux deux pages (carte et tableau de bord).
+   Couleurs : palette de référence de la compétence dataviz, validée (python validate_palette.py) en clair et en sombre.
+   Le mode sombre suit le réglage du système (prefers-color-scheme). Aucun style en ligne : la politique de sécurité
+   du site les interdit, tout passe par des classes et des variables CSS. */
+
+:root {
+  color-scheme: light dark;
+  --page: #f9f9f7;
+  --surface: #fcfcfb;
+  --texte: #0b0b0b;
+  --texte-2: #52514e;
+  --muted: #898781;
+  --grille: #e1e0d9;
+  --axe: #c3c2b7;
+  --bord: rgba(11, 11, 11, 0.10);
+  --ombre: 0 1px 2px rgba(11, 11, 11, 0.06), 0 4px 16px rgba(11, 11, 11, 0.06);
+  --lien: #1c5cab;
+  --blanc: #ffffff;
+  /* Statuts de validation : couleur = identité, fixée par entité (jamais selon le rang) */
+  --c-corrobore: #2a78d6;      /* emplacement 1 de la palette : bleu */
+  --c-confirme: #eb6834;       /* emplacement 2 : orange */
+  --c-non-verifie: #898781;    /* gris neutre : le contexte, pas un emplacement de la palette */
+  --serie: #2a78d6;
+  --rayon: 12px;
+}
+
+/* Thème sombre : suit le réglage du système, sauf si le bouton de l'en-tête a imposé un thème (data-theme). */
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --page: #0d0d0d;
+    --surface: #1a1a19;
+    --texte: #f0efec;
+    --texte-2: #c3c2b7;
+    --muted: #898781;
+    --grille: #2c2c2a;
+    --axe: #383835;
+    --bord: rgba(255, 255, 255, 0.10);
+    --ombre: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 16px rgba(0, 0, 0, 0.35);
+    --lien: #6da7ec;
+    --c-corrobore: #3987e5;
+    --c-confirme: #d95926;
+    --serie: #3987e5;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0d0d0d;
+  --surface: #1a1a19;
+  --texte: #f0efec;
+  --texte-2: #c3c2b7;
+  --muted: #898781;
+  --grille: #2c2c2a;
+  --axe: #383835;
+  --bord: rgba(255, 255, 255, 0.10);
+  --ombre: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 16px rgba(0, 0, 0, 0.35);
+  --lien: #6da7ec;
+  --c-corrobore: #3987e5;
+  --c-confirme: #d95926;
+  --serie: #3987e5;
+}
+:root[data-theme="light"] { color-scheme: light; }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--page);
+  color: var(--texte);
+  font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--lien); text-decoration: none; }
+a:hover { text-decoration: underline; }
+h1, h2, h3 { margin: 0; font-weight: 600; letter-spacing: -0.01em; }
+:focus-visible { outline: 2px solid var(--serie); outline-offset: 2px; border-radius: 4px; }
+
+/* ---------- En-tête et navigation ---------- */
+.entete {
+  position: sticky; top: 0; z-index: 2000;
+  height: 56px; padding: 0 20px;
+  display: flex; align-items: center; gap: 24px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--bord);
+}
+.marque { display: flex; align-items: center; gap: 10px; font-weight: 650; font-size: 15px; color: var(--texte); }
+.marque:hover { text-decoration: none; }
+.marque .pastille {
+  width: 22px; height: 22px; border-radius: 7px; position: relative;
+  background: var(--c-corrobore);
+}
+.marque .pastille::after {
+  content: ""; position: absolute; inset: 6px; border-radius: 50%;
+  background: var(--surface);
+}
+.onglets { display: flex; gap: 4px; }
+.onglets a {
+  padding: 7px 14px; border-radius: 999px;
+  color: var(--texte-2); font-weight: 550;
+}
+.onglets a:hover { background: var(--page); text-decoration: none; color: var(--texte); }
+.onglets a[aria-current="page"] { background: var(--texte); color: var(--surface); }
+.maj { margin-left: auto; color: var(--texte-2); font-size: 12.5px; white-space: nowrap; }
+
+/* ---------- Pastilles de statut (couleur + texte, jamais la couleur seule) ---------- */
+.pastille-statut { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.pastille-statut::before {
+  content: ""; width: 9px; height: 9px; border-radius: 50%;
+  background: var(--c-non-verifie);
+}
+.pastille-statut.s-corrobore::before { background: var(--c-corrobore); }
+.pastille-statut.s-confirme::before { background: var(--c-confirme); }
+
+/* ---------- Page carte ---------- */
+.page-carte { height: 100%; display: flex; flex-direction: column; }
+.page-carte .zone-carte { position: relative; flex: 1; min-height: 0; }
+#carte { position: absolute; inset: 0; background: var(--page); }
+.panneau {
+  position: absolute; top: 16px; right: 16px; z-index: 1000;
+  width: 310px; max-height: calc(100% - 32px); overflow: auto;
+  background: var(--surface); color: var(--texte);
+  border: 1px solid var(--bord); border-radius: var(--rayon);
+  box-shadow: var(--ombre); padding: 16px;
+}
+.panneau h2 { font-size: 15px; margin-bottom: 2px; }
+.panneau .info { color: var(--texte-2); font-size: 12.5px; margin: 0 0 12px; }
+.groupe { margin: 0 0 12px; padding: 0; border: 0; }
+.groupe legend { font-size: 11.5px; font-weight: 650; color: var(--texte-2); text-transform: uppercase; letter-spacing: 0.04em; padding: 0; margin-bottom: 6px; }
+.choix { display: flex; align-items: center; gap: 8px; padding: 3px 0; cursor: pointer; }
+.choix input { accent-color: var(--serie); margin: 0; width: 15px; height: 15px; }
+.choix .nombre { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
+.separateur { height: 1px; background: var(--grille); margin: 12px 0; border: 0; }
+.limites { color: var(--texte-2); font-size: 11.5px; margin: 10px 0 0; }
+.presse h3 { font-size: 13px; margin-bottom: 4px; }
+.presse h3 small { font-weight: 400; color: var(--texte-2); }
+.presse .resume { margin: 0 0 6px; font-size: 12.5px; color: var(--texte-2); }
+.presse ul { margin: 0; padding-left: 16px; font-size: 12.5px; }
+.presse li { margin-bottom: 4px; }
+
+/* Fenêtres d'information des points */
+.leaflet-popup-content-wrapper { border-radius: 10px; background: var(--surface); color: var(--texte); box-shadow: var(--ombre); }
+.leaflet-popup-tip { background: var(--surface); }
+.leaflet-popup-content { margin: 12px 14px; font: 13px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.popup-titre { font-weight: 650; font-size: 13.5px; margin-bottom: 2px; }
+.popup-meta { color: var(--texte-2); font-size: 12px; }
+.popup-ligne { margin-top: 6px; }
+
+/* ---------- Page tableau de bord ---------- */
+.contenu { max-width: 1200px; margin: 0 auto; padding: 20px; transition: opacity .2s; }
+.contenu.rafraichit { opacity: 0.6; }
+.titre-page { margin: 4px 0 2px; font-size: 22px; }
+.sous-titre { margin: 0 0 16px; color: var(--texte-2); }
+
+/* Filtres : une seule rangée au-dessus de tout ce qu'ils règlent */
+.filtres { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center; margin-bottom: 16px; }
+.filtre { display: flex; align-items: center; gap: 10px; }
+.filtre > span { font-size: 12px; color: var(--texte-2); font-weight: 600; }
+.segments { display: inline-flex; background: var(--surface); border: 1px solid var(--bord); border-radius: 999px; padding: 3px; }
+.segments button {
+  border: 0; background: transparent; color: var(--texte-2); font: inherit; font-weight: 550;
+  padding: 5px 13px; border-radius: 999px; cursor: pointer;
+}
+.segments button:hover { color: var(--texte); }
+.segments button[aria-pressed="true"] { background: var(--texte); color: var(--surface); }
+
+.grille { display: grid; gap: 16px; }
+.grille.haut { grid-template-columns: 1.15fr 2fr; }
+.grille.deux { grid-template-columns: 1fr 1fr; }
+.grille.kpis { grid-template-columns: repeat(2, 1fr); }
+@media (max-width: 920px) {
+  .grille.haut, .grid-deux, .grille.deux { grid-template-columns: 1fr; }
+  .entete { gap: 12px; padding: 0 12px; }
+  .maj { display: none; }
+  .panneau { top: auto; bottom: 12px; right: 12px; left: 12px; width: auto; max-height: 45%; }
+}
+
+.carte-graphique {
+  background: var(--surface); border: 1px solid var(--bord); border-radius: var(--rayon);
+  box-shadow: var(--ombre); padding: 18px 20px;
+}
+.carte-graphique header { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+.carte-graphique h2 { font-size: 15px; }
+.carte-graphique .sous { color: var(--texte-2); font-size: 12.5px; margin-top: 1px; }
+.bascule {
+  margin-left: auto; flex: none; border: 1px solid var(--bord); background: transparent; color: var(--texte-2);
+  font: inherit; font-size: 12px; padding: 3px 10px; border-radius: 999px; cursor: pointer;
+}
+.bascule:hover { color: var(--texte); background: var(--page); }
+
+/* Chiffre phare et tuiles */
+.phare { display: flex; flex-direction: column; justify-content: center; }
+.phare .valeur { font-size: 64px; line-height: 1; font-weight: 650; letter-spacing: -0.03em; }
+.phare .legende { color: var(--texte-2); margin-top: 8px; }
+.tuile .valeur { font-size: 28px; font-weight: 650; line-height: 1.1; letter-spacing: -0.02em; }
+.tuile .libelle { color: var(--texte-2); font-size: 12.5px; margin-bottom: 6px; }
+.tuile .detail { color: var(--texte-2); font-size: 12px; margin-top: 4px; }
+.tuile.carte-graphique { padding: 16px 18px; }
+
+/* Classement horizontal : un trait fin, 4 px arrondis au bout, la valeur au bout de la barre */
+.classement { display: grid; gap: 7px; }
+.ligne-classement {
+  display: grid; grid-template-columns: minmax(90px, 30%) 1fr; align-items: center; gap: 12px;
+  border-radius: 6px; padding: 2px 4px; margin: 0 -4px;
+}
+.ligne-classement:hover, .ligne-classement:focus-visible { background: var(--page); }
+.ligne-classement .nom { color: var(--texte); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; }
+.ligne-classement .piste { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ligne-classement .barre { height: 14px; width: calc(var(--w, 0) * 0.78%); background: var(--serie); border-radius: 0 4px 4px 0; min-width: 2px; }
+.ligne-classement:hover .barre, .ligne-classement:focus-visible .barre { filter: brightness(1.12); }
+.ligne-classement .val { color: var(--texte-2); font-variant-numeric: tabular-nums; font-size: 12.5px; }
+
+/* Barre segmentée (une répartition en 3 parts) */
+.segmentee { display: flex; gap: 2px; height: 28px; }
+.segmentee .part {
+  border-radius: 4px; display: flex; align-items: center; padding-left: 8px;
+  color: var(--blanc); font-weight: 600; font-size: 12.5px; min-width: 0; overflow: hidden;
+}
+.segmentee .part:hover, .segmentee .part:focus-visible { filter: brightness(1.12); }
+.segmentee .part.s-corrobore { background: var(--c-corrobore); }
+.segmentee .part.s-confirme { background: var(--c-confirme); }
+.segmentee .part.s-non-verifie { background: var(--c-non-verifie); }
+.legende-liste { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 12px; font-size: 12.5px; color: var(--texte-2); }
+.legende-liste .cle { display: inline-flex; align-items: center; gap: 6px; }
+.legende-liste .cle::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--c-non-verifie); }
+.legende-liste .cle.s-corrobore::before { background: var(--c-corrobore); }
+.legende-liste .cle.s-confirme::before { background: var(--c-confirme); }
+
+/* Courbe */
+.courbe { position: relative; }
+.courbe svg { display: block; width: 100%; height: auto; overflow: visible; }
+.courbe .grille-trait { stroke: var(--grille); stroke-width: 1; }
+.courbe .axe-trait { stroke: var(--axe); stroke-width: 1; }
+.courbe .etiquette { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.courbe .ligne { fill: none; stroke: var(--serie); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.courbe .zone { fill: var(--serie); opacity: 0.10; stroke: none; }
+.courbe .repere { stroke: var(--axe); stroke-width: 1; }
+.courbe .point { fill: var(--serie); stroke: var(--surface); stroke-width: 2; }
+.courbe .zone-survol { fill: transparent; }
+
+/* Infobulle (valeur d'abord, libellé ensuite) */
+.infobulle {
+  position: fixed; z-index: 3000; pointer-events: none; max-width: 260px;
+  background: var(--surface); color: var(--texte); border: 1px solid var(--bord); border-radius: 8px;
+  box-shadow: var(--ombre); padding: 8px 10px; font-size: 12.5px;
+}
+.infobulle[hidden] { display: none; }
+.infobulle .t-valeur { font-size: 15px; font-weight: 650; }
+.infobulle .t-libelle { color: var(--texte-2); }
+.infobulle .t-cle { display: inline-block; width: 12px; height: 2px; vertical-align: middle; margin-right: 6px; background: var(--serie); }
+
+/* Tableaux (vue tableau des graphiques, liste des évènements) */
+.tableau { width: 100%; border-collapse: collapse; font-size: 13px; }
+.tableau th { text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--texte-2); font-weight: 650; padding: 6px 10px; border-bottom: 1px solid var(--axe); }
+.tableau td { padding: 8px 10px; border-bottom: 1px solid var(--grille); vertical-align: top; }
+.tableau td.num, .tableau th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.tableau tr:hover td { background: var(--page); }
+.defilement { overflow-x: auto; }
+
+.vide { color: var(--texte-2); padding: 24px 0; text-align: center; }
+.pied { color: var(--texte-2); font-size: 12px; padding: 8px 4px 28px; }
+
+/* Définitions sous la barre de fiabilité */
+.definitions { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--grille); display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; }
+.definitions dt { font-weight: 600; }
+.definitions dd { margin: 0; color: var(--texte-2); }
+
+/* Mise en page de la page tableau de bord */
+.contenu > .grille, .contenu > section, .contenu > .filtres { margin-bottom: 16px; }
+.phare-mini { font-size: 36px; line-height: 1.1; font-weight: 650; letter-spacing: -0.02em; }
+.titres-presse { margin: 8px 0 0; padding-left: 18px; }
+.titres-presse li { margin-bottom: 6px; }
+.titres-presse .sous { color: var(--texte-2); font-size: 12.5px; }
+.carte-graphique .sous + ul, .carte-graphique .sous + div { margin-top: 4px; }
+
+/* Bouton de thème (clair / sombre) */
+.theme {
+  border: 1px solid var(--bord); background: transparent; color: var(--texte-2);
+  width: 34px; height: 34px; border-radius: 50%; font-size: 16px; line-height: 1; cursor: pointer;
+}
+.theme:hover { background: var(--page); color: var(--texte); }
+.maj + .theme { margin-left: 4px; }

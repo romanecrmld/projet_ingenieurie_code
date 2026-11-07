@@ -1,143 +1,116 @@
-// Carte des conflits : lit conflits.json (écrit par python/carte_donnees.py) et l'affiche avec Leaflet.
-// Sécurité (fragilité 9) : aucune donnée GDELT n'est insérée comme HTML. Les popups sont construites avec
-// textContent, et un lien n'est créé que pour une adresse http(s).
+// Page « Carte » : lit conflits.json (écrit par python/mise_a_jour.py) et l'affiche avec Leaflet.
+// Le code commun (lecture, liens sûrs, couleurs) est dans commun.js. Aucune donnée n'est insérée comme HTML.
 'use strict';
 
-const COULEURS = { confirme: '#1a7f37', corrobore: '#d1242f', non_verifie: '#fb8500' };
-const ABSENT = '#6f42c1';
+(function () {
+  const C = window.Conflits;
+  const ORDRE = { non_verifie: 0, corrobore: 1, confirme: 2 };      // le plus important est dessiné au-dessus
+  const FOND = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas';
 
-const carte = L.map('carte', { worldCopyJump: true }).setView([20, 0], 2);
-L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-  attribution: 'Tuiles &copy; Esri &middot; Données : GDELT, ACLED, UCDP', maxZoom: 18
-}).addTo(carte);
-const couche = L.layerGroup().addTo(carte);
-const coucheAbsents = L.layerGroup();
+  C.entete('carte');
+  // maxBounds : la vue ne dépasse jamais le haut ni le bas du monde (pas de bande vide au-dessus de la carte)
+  const carte = L.map('carte', { worldCopyJump: true, zoomControl: false, minZoom: 2,
+    maxBounds: [[-85, -540], [85, 540]], maxBoundsViscosity: 1 }).setView([20, 10], 2);
+  carte.panInsideBounds(carte.options.maxBounds, { animate: false });
+  L.control.zoom({ position: 'bottomleft' }).addTo(carte);
 
-let donnees = { evenements: [] };
-let absents = { evenements: [] };
-
-function lienSur(adresse) {
-  try {
-    const u = new URL(adresse);
-    return (u.protocol === 'http:' || u.protocol === 'https:') ? u.href : null;
-  } catch (e) {
-    return null;
+  // Fond gris clair (ou sombre) : les points colorés ressortent mieux que sur l'imagerie satellite
+  let fonds = [];
+  function poserFond() {
+    fonds.forEach(f => carte.removeLayer(f));
+    const theme = C.themeActuel() === 'dark' ? 'World_Dark_Gray' : 'World_Light_Gray';
+    fonds = [
+      L.tileLayer(`${FOND}/${theme}_Base/MapServer/tile/{z}/{y}/{x}`, { maxZoom: 16 }),
+      L.tileLayer(`${FOND}/${theme}_Reference/MapServer/tile/{z}/{y}/{x}`, { maxZoom: 16, opacity: 0.9 }),
+    ];
+    fonds.forEach(f => f.addTo(carte));
+    carte.attributionControl.setPrefix('');
+    carte.attributionControl.addAttribution('Fond : Esri · Données : GDELT, ACLED, UCDP');
   }
-}
+  poserFond();
 
-function element(balise, texte, classe) {
-  const n = document.createElement(balise);
-  if (texte !== undefined) n.textContent = texte;
-  if (classe) n.className = classe;
-  return n;
-}
+  const couche = L.layerGroup().addTo(carte);
+  const coucheAbsents = L.layerGroup();
+  let donnees = { evenements: [] };
+  let absents = { evenements: [] };
 
-function dateLisible(aaaammjj) {
-  const s = String(aaaammjj || '');
-  return s.length >= 8 ? `${s.slice(6, 8)}/${s.slice(4, 6)}/${s.slice(0, 4)}` : s;
-}
-
-function popup(e) {
-  const div = element('div');
-  div.appendChild(element('div', e.titre || e.lieu, 'popup-titre'));
-  div.appendChild(element('div', `${e.lieu} · ${dateLisible(e.date)} · code ${e.code}`, 'popup-meta'));
-  if (e.acteurs) div.appendChild(element('div', e.acteurs));
-  const statut = { confirme: 'confirmé', corrobore: 'corroboré', non_verifie: 'non vérifié' }[e.statut] || e.statut;
-  div.appendChild(element('div', `Score ${e.score} · ${statut} · ${e.sources_48h} source(s) en 48 h`));
-  if (e.relocalise) div.appendChild(element('div', `Déplacé : GDELT le plaçait à ${e.lieu_gdelt}`, 'popup-meta'));
-  const lien = lienSur(e.source);
-  if (lien) {
-    const a = element('a', e.domaine || 'source');
-    a.href = lien;
-    a.target = '_blank';
-    a.rel = 'noopener noreferrer';
-    div.appendChild(a);
+  function cochees(nom) {
+    return new Set([...document.querySelectorAll(`input[name="${nom}"]:checked`)].map(i => i.value));
   }
-  return div;
-}
 
-function cochees(nom) {
-  return new Set([...document.querySelectorAll(`input[name="${nom}"]:checked`)].map(i => i.value));
-}
-
-function afficher() {
-  const statuts = cochees('statut');
-  const pertinences = cochees('pertinence');
-  couche.clearLayers();
-  let n = 0;
-  for (const e of donnees.evenements) {
-    if (!statuts.has(e.statut) || !pertinences.has(e.pertinence)) continue;
-    if (!Number.isFinite(e.lat) || !Number.isFinite(e.lon)) continue;
-    L.circleMarker([e.lat, e.lon], {
-      radius: e.statut === 'non_verifie' ? 5 : 7, color: COULEURS[e.statut] || '#888', weight: 1, fillOpacity: 0.7
-    }).bindPopup(() => popup(e)).addTo(couche);
-    n += 1;
+  function popup(e) {
+    const div = C.element('div');
+    div.appendChild(C.element('div', C.capitaliser(e.titre || e.lieu), 'popup-titre'));
+    div.appendChild(C.element('div', `${e.lieu} · ${C.dateLisible(e.date)}`, 'popup-meta'));
+    if (e.acteurs) div.appendChild(C.element('div', e.acteurs, 'popup-meta'));
+    const ligne = C.element('div', null, 'popup-ligne');
+    ligne.appendChild(C.pastilleStatut(e.statut));
+    ligne.appendChild(C.element('span', ` · score ${e.score} · ${e.sources_48h} source(s) en 48 h`, 'popup-meta'));
+    div.appendChild(ligne);
+    if (e.relocalise) div.appendChild(C.element('div', `Déplacé : GDELT le plaçait à ${e.lieu_gdelt}`, 'popup-meta popup-ligne'));
+    const l = C.element('div', null, 'popup-ligne');
+    l.appendChild(C.lien(e.domaine || 'source', e.source));
+    div.appendChild(l);
+    return div;
   }
-  coucheAbsents.clearLayers();
-  for (const r of absents.evenements) {
-    const lat = Number(r.lat), lon = Number(r.lon);
-    if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
-    const d = element('div');
-    d.appendChild(element('div', `${r.acteurs || ''}`, 'popup-titre'));
-    d.appendChild(element('div', `${String(r.source).toUpperCase()} · ${r.pays || ''} · ${r.date}`, 'popup-meta'));
-    d.appendChild(element('div', 'Absent des articles indexés par GDELT'));
-    L.circleMarker([lat, lon], { radius: 5, color: ABSENT, weight: 1, fillOpacity: 0.6 })
-      .bindPopup(() => d).addTo(coucheAbsents);
-  }
-  const maj = donnees.mise_a_jour ? new Date(donnees.mise_a_jour).toLocaleString('fr-FR') : '?';
-  document.getElementById('fenetre').textContent = `(${donnees.heures || 24} h)`;
-  document.getElementById('info').textContent =
-    `${n} évènements affichés sur ${donnees.evenements.length} · mise à jour ${maj}` +
-    (donnees.references_disponibles ? '' : ' · ACLED/UCDP non disponibles (statut « confirmé » absent)');
-}
 
-async function lireJson(nom) {
-  const r = await fetch(`${nom}?t=${Date.now()}`, { cache: 'no-store' });   // évite une ancienne version en cache
-  if (!r.ok) throw new Error(`${nom} : ${r.status}`);
-  return r.json();
-}
+  function afficher() {
+    const statuts = cochees('statut');
+    const pertinences = cochees('pertinence');
+    const anneau = C.couleur('--surface');                           // anneau de 2 px de la couleur du fond
+    const choisis = donnees.evenements.filter(e => pertinences.has(e.pertinence));
 
-function afficherPresse(p) {
-  const resume = document.getElementById('presse-resume');
-  const liste = document.getElementById('presse-articles');
-  liste.replaceChildren();
-  if (!p || !p.disponible) {
-    resume.textContent = 'Service de presse indisponible' + (p && p.raison ? ` (${p.raison}).` : '.');
-    return;
-  }
-  const sites = (p.domaines || []).slice(0, 3).map(d => `${d[0]} (${d[1]})`).join(', ');
-  resume.textContent = `${p.articles}${p.plafonne ? '+' : ''} articles sur des conflits armés` +
-    (sites ? ` · surtout ${sites}` : '') + (p.interroge_a ? ` · interrogé à ${new Date(p.interroge_a).toLocaleTimeString('fr-FR')}` : '');
-  for (const a of (p.recents || [])) {
-    const li = element('li');
-    const lien = lienSur(a.url);
-    if (lien) {
-      const l = element('a', a.titre || a.domaine);
-      l.href = lien;
-      l.target = '_blank';
-      l.rel = 'noopener noreferrer';
-      li.appendChild(l);
-    } else {
-      li.textContent = a.titre || a.domaine;
+    const nombres = {};
+    for (const e of choisis) nombres[e.statut] = (nombres[e.statut] || 0) + 1;
+    document.querySelectorAll('.nombre[data-statut]').forEach(n => { n.textContent = C.formater(nombres[n.dataset.statut] || 0); });
+
+    couche.clearLayers();
+    const visibles = choisis.filter(e => statuts.has(e.statut) && Number.isFinite(e.lat) && Number.isFinite(e.lon))
+      .sort((a, b) => ORDRE[a.statut] - ORDRE[b.statut]);
+    for (const e of visibles) {
+      const couleur = C.couleur(`--c-${e.statut.replace('_', '-')}`) || C.couleur('--c-non-verifie');
+      const rayon = (e.statut === 'non_verifie' ? 5 : e.statut === 'corrobore' ? 7 : 8) - (e.pertinence === 'a_verifier' ? 1 : 0);
+      L.circleMarker([e.lat, e.lon], { radius: rayon, color: anneau, weight: 2, fillColor: couleur, fillOpacity: 0.9 })
+        .bindPopup(() => popup(e), { maxWidth: 300 }).addTo(couche);
     }
-    liste.appendChild(li);
-  }
-}
 
-async function charger() {
-  lireJson('presse.json').then(afficherPresse).catch(() => afficherPresse(null));
-  try {
-    donnees = await lireJson('conflits.json');
-    absents = await lireJson('absents.json').catch(() => ({ evenements: [] }));
-    afficher();
-  } catch (err) {
-    document.getElementById('info').textContent = `Données indisponibles (${err.message}). Nouvel essai dans une minute.`;
-  }
-}
+    coucheAbsents.clearLayers();
+    for (const r of absents.evenements) {
+      const lat = Number(r.lat), lon = Number(r.lon);
+      if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
+      const d = C.element('div');
+      d.appendChild(C.element('div', r.acteurs || '', 'popup-titre'));
+      d.appendChild(C.element('div', `${String(r.source).toUpperCase()} · ${r.pays || ''} · ${r.date}`, 'popup-meta'));
+      d.appendChild(C.element('div', 'Absent des articles indexés par GDELT', 'popup-ligne'));
+      L.circleMarker([lat, lon], { radius: 5, color: anneau, weight: 2, fillColor: C.couleur('--texte-2'), fillOpacity: 0.8 })
+        .bindPopup(() => d).addTo(coucheAbsents);
+    }
 
-document.querySelectorAll('#panneau input[name]').forEach(i => i.addEventListener('change', afficher));
-document.getElementById('absents').addEventListener('change', ev => {
-  if (ev.target.checked) coucheAbsents.addTo(carte); else carte.removeLayer(coucheAbsents);
-});
-charger();
-setInterval(charger, 60 * 1000);
+    const n = visibles.length;
+    document.getElementById('info').textContent =
+      `${C.formater(n)} évènement${n > 1 ? 's' : ''} affiché${n > 1 ? 's' : ''} sur ${C.formater(donnees.evenements.length)}` +
+      (donnees.references_disponibles ? '' : ' · statut « confirmé » indisponible (pas d\'accès ACLED/UCDP)');
+    C.afficherMaj(donnees);
+  }
+
+  async function charger() {
+    C.lireJson('presse.json').then(p => C.presseCourte(p, document.getElementById('presse-resume'),
+      document.getElementById('presse-articles'), 4)).catch(() => C.presseCourte(null,
+      document.getElementById('presse-resume'), document.getElementById('presse-articles')));
+    try {
+      donnees = await C.lireJson('conflits.json');
+      absents = await C.lireJson('absents.json').catch(() => ({ evenements: [] }));
+      afficher();
+    } catch (err) {
+      document.getElementById('info').textContent = `Données indisponibles (${err.message}). Nouvel essai dans une minute.`;
+    }
+  }
+
+  document.querySelectorAll('.panneau input[name]').forEach(i => i.addEventListener('change', afficher));
+  document.getElementById('absents').addEventListener('change', ev => {
+    if (ev.target.checked) coucheAbsents.addTo(carte); else carte.removeLayer(coucheAbsents);
+  });
+  document.addEventListener('themechange', () => { poserFond(); afficher(); });   // le fond et les couleurs suivent le thème
+  charger();
+  setInterval(charger, 60 * 1000);
+})();

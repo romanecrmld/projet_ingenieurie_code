@@ -4,8 +4,9 @@
   <meta charset="utf-8">
   <title>Carte des conflits</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <!-- Politique de sécurité : scripts et styles seulement d'ici et de unpkg (Leaflet), images des tuiles Esri.
-       Aucun script en ligne : tout le code est dans carte.js. -->
+       Aucun script ni style en ligne : tout le code est dans les fichiers .js et .css. -->
   <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self' https://unpkg.com;
                  img-src 'self' data: https://server.arcgisonline.com https://unpkg.com; connect-src 'self';
@@ -17,34 +18,47 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
           integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous" defer></script>
   <link rel="stylesheet" href="style.css">
+  <script src="commun.js" defer></script>
   <script src="carte.js" defer></script>
 </head>
-<body>
-  <div id="carte" role="region" aria-label="Carte des conflits"></div>
-  <aside id="panneau">
-    <h1>Conflits <span id="fenetre"></span></h1>
-    <p id="info" aria-live="polite">Chargement…</p>
-    <fieldset>
-      <legend>Validation</legend>
-      <label><input type="checkbox" name="statut" value="confirme" checked> confirmé (ACLED/UCDP)</label>
-      <label><input type="checkbox" name="statut" value="corrobore" checked> corroboré (3 sources en 48 h)</label>
-      <label><input type="checkbox" name="statut" value="non_verifie" checked> non vérifié</label>
-    </fieldset>
-    <fieldset>
-      <legend>Pertinence (score)</legend>
-      <label><input type="checkbox" name="pertinence" value="pertinent" checked> pertinent (≥ 60)</label>
-      <label><input type="checkbox" name="pertinence" value="a_verifier"> à vérifier (50 à 60)</label>
-    </fieldset>
-    <label><input type="checkbox" id="absents"> conflits connus d'ACLED/UCDP absents de GDELT</label>
-    <section id="presse" aria-live="polite">
-      <h2>Dans la presse <small>(API GDELT, 24 h)</small></h2>
-      <p id="presse-resume">Chargement…</p>
-      <ul id="presse-articles"></ul>
-    </section>
-    <p class="limites">Codage automatique (GDELT), titres tirés des adresses, presse surtout anglophone :
-      une absence sur la carte ne veut pas dire une absence de conflit.
-      <a href="https://www.gdeltproject.org/" rel="noopener noreferrer" target="_blank">GDELT</a>.</p>
-  </aside>
+<body class="page-carte">
+  <header id="entete" class="entete"></header>
+  <main class="zone-carte">
+    <div id="carte" role="region" aria-label="Carte des conflits"></div>
+    <aside class="panneau" aria-label="Filtres et légende">
+      <h2>Évènements récents</h2>
+      <p id="info" class="info" aria-live="polite">Chargement…</p>
+
+      <fieldset class="groupe">
+        <legend>Validation</legend>
+        <label class="choix"><input type="checkbox" name="statut" value="confirme" checked>
+          <span class="pastille-statut s-confirme">Confirmé</span><span class="nombre" data-statut="confirme"></span></label>
+        <label class="choix"><input type="checkbox" name="statut" value="corrobore" checked>
+          <span class="pastille-statut s-corrobore">Corroboré</span><span class="nombre" data-statut="corrobore"></span></label>
+        <label class="choix"><input type="checkbox" name="statut" value="non_verifie" checked>
+          <span class="pastille-statut">Non vérifié</span><span class="nombre" data-statut="non_verifie"></span></label>
+      </fieldset>
+
+      <fieldset class="groupe">
+        <legend>Pertinence</legend>
+        <label class="choix"><input type="checkbox" name="pertinence" value="pertinent" checked> Pertinent (score ≥ 60)</label>
+        <label class="choix"><input type="checkbox" name="pertinence" value="a_verifier"> À vérifier (50 à 59)</label>
+      </fieldset>
+
+      <label class="choix"><input type="checkbox" id="absents"> Conflits absents de GDELT (ACLED, UCDP)</label>
+
+      <hr class="separateur">
+      <section class="presse" aria-live="polite">
+        <h3>Dans la presse <small>(API GDELT, 24 h)</small></h3>
+        <p id="presse-resume" class="resume">Chargement…</p>
+        <ul id="presse-articles"></ul>
+      </section>
+
+      <p class="limites">Codage automatique (GDELT), titres tirés des adresses, presse surtout anglophone :
+        une absence sur la carte ne veut pas dire une absence de conflit.
+        <a href="https://www.gdeltproject.org/" rel="noopener noreferrer" target="_blank">GDELT</a>.</p>
+    </aside>
+  </main>
   <noscript>Cette carte a besoin de JavaScript.</noscript>
 </body>
 </html>

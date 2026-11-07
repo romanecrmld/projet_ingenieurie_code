@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Tableau de bord · Carte des conflits</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <!-- Cette page n'a besoin d'aucune bibliothèque externe : scripts, styles et données viennent d'ici seulement. -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self';
+                 base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <link rel="stylesheet" href="style.css">
+  <script src="commun.js" defer></script>
+  <script src="dashboard.js" defer></script>
+</head>
+<body>
+  <header id="entete" class="entete"></header>
+  <main class="contenu" id="contenu">
+    <h1 class="titre-page">Tableau de bord</h1>
+    <p class="sous-titre">Conflits armés relevés dans la presse mondiale (GDELT), filtrés et notés. Mise à jour toutes les 15 minutes.</p>
+
+    <div class="filtres" id="filtres" role="group" aria-label="Filtres : ils règlent tout ce qui se trouve en dessous"></div>
+
+    <div class="grille haut">
+      <section class="carte-graphique phare" id="phare" aria-live="polite">
+        <div class="valeur" id="phare-valeur">…</div>
+        <div class="legende" id="phare-legende">Chargement…</div>
+      </section>
+      <div class="grille kpis" id="kpis"></div>
+    </div>
+
+    <div class="grille deux">
+      <section class="carte-graphique" id="g-pays"></section>
+      <section class="carte-graphique" id="g-temps"></section>
+    </div>
+    <div class="grille deux">
+      <section class="carte-graphique" id="g-statut"></section>
+      <section class="carte-graphique" id="g-sites"></section>
+    </div>
+    <section class="carte-graphique" id="g-presse"></section>
+    <section class="carte-graphique" id="g-liste"></section>
+
+    <p class="pied">Codage automatique de GDELT, presse surtout anglophone, titres tirés des adresses des articles : ce sont des indicateurs, pas des comptes officiels.
+      Les filtres règlent tout sauf le panneau « Dans la presse », qui vient d'une autre source.</p>
+  </main>
+  <noscript>Ce tableau de bord a besoin de JavaScript.</noscript>
+</body>
+</html>

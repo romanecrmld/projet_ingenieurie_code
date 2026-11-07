@@ -30,6 +30,8 @@ git clone <dépôt> && cd <dépôt>
 
 Puis ouvrir <http://localhost:8080/>. `Ctrl+C` arrête tout.
 
+Le site a **deux pages** : la **carte** (`/`) et le **tableau de bord** (`/dashboard.html`). Le thème clair ou sombre suit le système, ou se choisit avec le bouton ☾/☀ de l'en-tête (le choix est mémorisé).
+
 | Commande | Effet |
 |---|---|
 | `./deploy.sh` | Docker si le démon répond, sinon environnement virtuel local |
@@ -46,7 +48,9 @@ Puis ouvrir <http://localhost:8080/>. `Ctrl+C` arrête tout.
 
 **Appel d'API** : à chaque mise à jour, `python/api_gdelt.py` pose une question à l'**API REST publique de GDELT** (articles des dernières 24 h portant le thème « conflit armé ») et écrit `data/app/presse.json`, affiché dans le panneau « Dans la presse » de la page. Une seule requête par passage (GDELT en tolère une toutes les 5 secondes) ; si le service refuse ou n'est pas joignable, la mise à jour continue et la page affiche que le service est indisponible. Désactivable avec `API_GDELT=0`.
 
-**La page** : chaque événement est un point, coloré selon son statut (confirmé, corroboré, non vérifié). Des cases à cocher filtrent par statut et par pertinence. Un clic affiche le titre, le lieu, la date, les acteurs, le score, le nombre de sources et un lien vers l'article. La page relit les données chaque minute.
+**La carte** : chaque événement est un point sur un fond gris, coloré selon son statut (corroboré en bleu, confirmé en orange, non vérifié en gris). Des cases à cocher filtrent par statut et par pertinence. Un clic affiche le titre, le lieu, la date, les acteurs, le score, le nombre de sources et un lien vers l'article.
+
+**Le tableau de bord** : une rangée de filtres (pertinence, validation, période) qui règlent tout le reste ; un chiffre phare et quatre tuiles ; les pays les plus cités ; les évènements par heure ; la répartition par statut ; les sites qui publient le plus ; la réponse de l'API (« Dans la presse ») ; les évènements les mieux notés. Chaque graphique a une infobulle et une **version en tableau** (bouton « Voir en tableau »). Les graphiques sont écrits à la main en HTML et SVG, sans bibliothèque. Les deux pages relisent les données chaque minute.
 
 Pour un serveur public (nginx, systemd) : [deploiement/DEPLOIEMENT.md](deploiement/DEPLOIEMENT.md).
 
