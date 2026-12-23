@@ -32,3 +32,4 @@ matieres_premieres/data/
 # Totaux de pages vues relevés sur ce poste (outils/statistiques.py) : sans quoi « deploy.sh --publier » refuserait
 statistiques.csv
 statistiques.csv.tmp
+.claude/
