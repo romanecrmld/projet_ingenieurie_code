@@ -1,0 +1,84 @@
+name: tests-macos
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: tests (macOS)
+    runs-on: macos-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Tests (sans réseau)
+        working-directory: matieres_premieres
+        run: python -m unittest discover -s tests -v
+
+      - name: Syntaxe des scripts Bash
+        shell: bash
+        run: |
+          for f in deploy.sh matieres_premieres/*.sh outils/outils.sh docker/entrypoint.sh; do
+            echo "bash -n $f"
+            bash -n "$f"
+          done
+
+      - name: Vérifier les droits exécutables dans Git
+        shell: bash
+        run: |
+          for f in deploy.sh outils/outils.sh docker/entrypoint.sh matieres_premieres/lancer_mp.sh matieres_premieres/telecharger.sh matieres_premieres/pare_feu.sh; do
+            mode=$(git ls-files --stage "$f" | cut -c1-6)
+            echo "$f -> $mode"
+            [ "$mode" = "100755" ]
+          done
+
+      - name: Test de déploiement local
+        shell: bash
+        run: ./deploy.sh --local --smoke --sans-donnees
+
+  sans-python:
+    name: sans Python (macOS), Python portable
+    runs-on: macos-latest
+    continue-on-error: true
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Masquer Python
+        shell: bash
+        run: |
+          faux="$RUNNER_TEMP/faux"
+          mkdir -p "$faux"
+          printf '#!/bin/sh\nexit 1\n' > "$faux/python3"
+          cp "$faux/python3" "$faux/python"
+          chmod +x "$faux/python3" "$faux/python"
+          echo "$faux" >> "$GITHUB_PATH"
+
+      - name: Vérifier que Python est masqué
+        shell: bash
+        run: |
+          if python3 -c 'print(1)' 2>/dev/null || python -c 'print(1)' 2>/dev/null; then
+            echo "ERREUR : un Python fonctionne encore"
+            exit 1
+          fi
+          echo "OK : aucun Python utilisable"
+
+      - name: Installer Python portable et démarrer la carte
+        shell: bash
+        run: bash deploy.sh --local --installer-python --smoke --sans-donnees
+
+      - name: Vérifier la version de Python portable
+        shell: bash
+        run: |
+          echo "VERSION : $(cat .python/VERSION)"
+          grep -q ",$(cat .python/VERSION)," outils/python_portable.csv
+          ls .python/python

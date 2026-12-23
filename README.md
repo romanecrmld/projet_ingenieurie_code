@@ -177,6 +177,8 @@ cd projet_ingenieurie_code
 
 ### 2. Lancer l'application
 
+**Sous Windows :** lancer toutes les commandes de ce README dans **Git Bash** (fourni avec [Git pour Windows](https://git-scm.com/downloads/win)), et non dans PowerShell ou l'invite de commandes.
+
 ```bash
 ./deploy.sh
 ```
@@ -308,6 +310,8 @@ sudo ./matieres_premieres/pare_feu.sh --reseau 192.168.1.0/24 --appliquer
 
 Sans `--appliquer`, le script affiche les commandes sans modifier le pare-feu. L'option `--retirer` permet de supprimer la règle.
 
+**Attention :** en mode Docker, les ports publiés contournent `ufw` : cette règle ne protège donc pas la carte. Pour limiter l'accès avec `pare_feu.sh`, lancer la carte en mode local (`HOTE=0.0.0.0 ./deploy.sh restart --local`).
+
 **Connexions sortantes**
 
 Une connexion Internet est nécessaire pour télécharger les données et récupérer les taux de change.
@@ -382,6 +386,8 @@ python3 -m unittest discover -s tests
 ```
 
 La CI GitHub rejoue les tests sous Linux à chaque envoi, et sous Linux, macOS et Windows lorsqu'elle est lancée à la main.
+
+Pour lancer uniquement les tests macOS : onglet **Actions** du dépôt GitHub, workflow `tests-macos`, puis **Run workflow**.
 
 
 ## Pour aller plus loin
